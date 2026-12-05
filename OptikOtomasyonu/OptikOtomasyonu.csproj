@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>OptikOtomasyonu</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Öğrenci Bilgileri: Ahmed Al Hamed (225541606) -->
+    <Description>Optik Mağazası Otomasyonu - Nesne Tabanlı Programlama Dönem Ödevi</Description>
+    <ApplicationIcon />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- DevExpress WinForms Bileşenleri ve Tasarım Desteği -->
+    <PackageReference Include="DevExpress.Win.Design" Version="24.1.*" />
+
+    <!-- Entity Framework Core ve SQLite Veritabanı Sağlayıcısı -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- AI Entegrasyonu ve JSON İşleme (Gemini API için) -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Veritabanı dosyasının çıktı dizinine kopyalanması -->
+    <None Update="optik_magaza.db">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
