@@ -87,31 +87,42 @@ namespace OptikOtomasyonu.Forms
 
             // Layout Grupları ve Yerleşim
             var root = _layoutControl.Root;
+            root.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+            root.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 100 });
+            root.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 55 });
+            root.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 45 });
             
             var groupGrafikler = root.AddGroup();
             groupGrafikler.Text = "Satış ve Stok Analizi";
             groupGrafikler.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+            groupGrafikler.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
+            groupGrafikler.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
+            groupGrafikler.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 100 });
             
             // Grafiklerin yerleşimi (Yan yana)
             var itemCiro = groupGrafikler.AddItem("Ciro Grafiği", _chartCiro);
             itemCiro.TextVisible = false;
-            itemCiro.SizeConstraintsType = SizeConstraintsType.Custom;
-            itemCiro.Height = 350;
+            itemCiro.SizeConstraintsType = SizeConstraintsType.Default;
 
             var itemStok = groupGrafikler.AddItem("Stok Grafiği", _chartStok);
             itemStok.TextVisible = false;
-            itemStok.SizeConstraintsType = SizeConstraintsType.Custom;
-            itemStok.Height = 350;
+            itemStok.SizeConstraintsType = SizeConstraintsType.Default;
+            itemStok.OptionsTableLayoutItem.ColumnIndex = 1;
 
             var groupTablolar = root.AddGroup();
             groupTablolar.Text = "Operasyonel Detaylar";
+            groupTablolar.OptionsTableLayoutItem.RowIndex = 1;
             groupTablolar.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
+            groupTablolar.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
+            groupTablolar.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
+            groupTablolar.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 100 });
 
             var itemKritik = groupTablolar.AddItem("Kritik Stok", _gridKritikStok);
             itemKritik.TextVisible = false;
             
             var itemSatislar = groupTablolar.AddItem("Son Satışlar", _gridSonSatislar);
             itemSatislar.TextVisible = false;
+            itemSatislar.OptionsTableLayoutItem.ColumnIndex = 1;
         }
 
         private void VerileriYukle()

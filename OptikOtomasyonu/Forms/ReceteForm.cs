@@ -96,6 +96,7 @@ namespace OptikOtomasyonu.Forms
 
             btnAiOneri = new SimpleButton { Text = "AI Ürün Önerisi Al", Location = new System.Drawing.Point(240, y), Size = new System.Drawing.Size(120, 35), Appearance = { BackColor = System.Drawing.Color.LightCyan, Font = new System.Drawing.Font("Segoe UI", 9, System.Drawing.FontStyle.Bold) } };
             btnAiOneri.Click += BtnAiOneri_Click;
+            pnlInput.Controls.AddRange(new Control[] { btnKaydet, btnTemizle, btnSil, btnAiOneri });
 
             // Liste Paneli
             gcReceteler = new GridControl { Dock = DockStyle.Fill };

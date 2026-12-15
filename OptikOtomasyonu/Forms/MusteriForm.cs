@@ -214,6 +214,11 @@ namespace OptikOtomasyonu.Forms
                 var m = await _db.Musteriler.FindAsync(secili.Id);
                 if (m != null)
                 {
+                    if (await _db.Satislar.AnyAsync(s => s.MusteriId == m.Id))
+                    {
+                        XtraMessageBox.Show("A customer with sales history cannot be deleted.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                     _db.Musteriler.Remove(m);
                     await _db.SaveChangesAsync();
                     VerileriYukle();
@@ -236,6 +241,11 @@ namespace OptikOtomasyonu.Forms
             if (string.IsNullOrWhiteSpace(txtAdSoyad.Text))
             {
                 XtraMessageBox.Show("Ad Soyad alanı boş bırakılamaz.", "Doğrulama", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            if (!txtTcKimlikNo.Text.All(char.IsDigit) || string.IsNullOrWhiteSpace(txtTelefon.Text))
+            {
+                XtraMessageBox.Show("The identity number must contain only digits and a phone number is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
             return true;

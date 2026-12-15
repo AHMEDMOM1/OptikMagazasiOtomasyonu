@@ -17,7 +17,7 @@ namespace OptikOtomasyonu.Entities
 
         // IKayitVarligi implementation
         public int Id { get; set; }
-        public DateTime OlusturmaTarihi { get; set; }
+        public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
         public string Barkod
         {

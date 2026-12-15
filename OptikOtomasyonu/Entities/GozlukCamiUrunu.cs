@@ -82,6 +82,9 @@ public class GozlukCamiUrunu : OptikUrun
     /// <returns>Hesaplanan indirimli fiyat.</returns>
     public override decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
     {
+        if (indirimYuzdesi < 0 || indirimYuzdesi > 100)
+            throw new GecersizVeriException("Discount must be between 0 and 100.");
+
         if (CamIndeksi >= 1.67)
         {
             // Yüksek indeksli camlarda maksimum indirim %15 ile sınırlandırılır

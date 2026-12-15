@@ -21,14 +21,14 @@ namespace OptikOtomasyonu.Services
             try
             {
                 string envKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
-                if (!string.IsNullOrEmpty(envKey)) return envKey;
+                if (!string.IsNullOrWhiteSpace(envKey)) return envKey;
 
-                return JsonAyarOku("GeminiApiKey") ?? "GEMINI_ANAHTARI_YOK";
+                return JsonAyarOku("GeminiApiKey");
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Gemini API anahtarı okunurken hata: " + ex.Message);
-                return "HATA_OLUSTU";
+                return null;
             }
         }
 
@@ -43,14 +43,14 @@ namespace OptikOtomasyonu.Services
                 string envKey = Environment.GetEnvironmentVariable("NVIDIA_API_KEY") 
                                 ?? Environment.GetEnvironmentVariable("FREELLMAPI_API_KEY");
 
-                if (!string.IsNullOrEmpty(envKey)) return envKey;
+                if (!string.IsNullOrWhiteSpace(envKey)) return envKey;
 
-                return JsonAyarOku("AiApiKey") ?? "AI_ANAHTARI_YOK";
+                return JsonAyarOku("AiApiKey");
             }
             catch (Exception ex)
             {
                 Console.WriteLine("AI API anahtarı okunurken hata: " + ex.Message);
-                return "HATA_OLUSTU";
+                return null;
             }
         }
 

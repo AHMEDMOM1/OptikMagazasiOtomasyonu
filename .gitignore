@@ -58,3 +58,6 @@ _ReSharper*/
 TestResults/
 *.trx
 *.coverage
+
+# Local code review graph and caches
+graphify-out/

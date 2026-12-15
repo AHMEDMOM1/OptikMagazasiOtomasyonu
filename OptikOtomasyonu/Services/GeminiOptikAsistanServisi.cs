@@ -1,4 +1,5 @@
 using System.Text;
+using System.Net.Http;
 using System.Text.Json;
 using System.Net.Http.Headers;
 using OptikOtomasyonu.Entities;
@@ -9,14 +10,15 @@ namespace OptikOtomasyonu.Services;
 /// Optik mağazası için yapay zeka destekli asistan servisi.
 /// NVIDIA Nemotron (Birincil) ve Google Gemini 3 Flash (Yedek) API'lerini kullanır.
 /// </summary>
-public class GeminiOptikAsistanServisi
+public class GeminiOptikAsistanServisi : IDisposable
 {
     private readonly HttpClient _httpClient;
+    private readonly bool _httpClientSahibi;
 
-    public GeminiOptikAsistanServisi()
+    public GeminiOptikAsistanServisi(HttpClient httpClient = null)
     {
-        _httpClient = new HttpClient();
-        _httpClient.Timeout = TimeSpan.FromSeconds(30);
+        _httpClientSahibi = httpClient == null;
+        _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
     }
 
     /// <summary>
@@ -71,7 +73,7 @@ public class GeminiOptikAsistanServisi
             string baseUrl = AppAyarlar.AiBaseUrlGetir();
             string modelName = AppAyarlar.AiModelAdiGetir();
 
-            if (!string.IsNullOrEmpty(apiKey) && !string.IsNullOrEmpty(baseUrl))
+            if (!string.IsNullOrWhiteSpace(apiKey) && !string.IsNullOrWhiteSpace(baseUrl))
             {
                 var requestBody = new
                 {
@@ -84,13 +86,14 @@ public class GeminiOptikAsistanServisi
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
                 request.Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.SendAsync(request);
+                using var response = await _httpClient.SendAsync(request);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var json = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(json);
-                    return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+                    string cevap = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+                    if (!string.IsNullOrWhiteSpace(cevap)) return cevap;
                 }
             }
         }
@@ -103,7 +106,7 @@ public class GeminiOptikAsistanServisi
         try
         {
             string geminiKey = AppAyarlar.GeminiApiAnahtariGetir();
-            if (!string.IsNullOrEmpty(geminiKey))
+            if (!string.IsNullOrWhiteSpace(geminiKey))
             {
                 string geminiUrl = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={geminiKey}";
                 
@@ -112,14 +115,15 @@ public class GeminiOptikAsistanServisi
                     contents = new[] { new { parts = new[] { new { text = prompt } } } } 
                 };
 
-                var response = await _httpClient.PostAsync(geminiUrl, 
-                    new StringContent(JsonSerializer.Serialize(geminiBody), Encoding.UTF8, "application/json"));
+                using var content = new StringContent(JsonSerializer.Serialize(geminiBody), Encoding.UTF8, "application/json");
+                using var response = await _httpClient.PostAsync(geminiUrl, content);
 
                 if (response.IsSuccessStatusCode)
                 {
                     var json = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(json);
-                    return doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+                    string cevap = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
+                    if (!string.IsNullOrWhiteSpace(cevap)) return cevap;
                 }
             }
         }
@@ -129,6 +133,11 @@ public class GeminiOptikAsistanServisi
         }
 
         throw new Exception("Yapay zeka servisleri şu an yanıt vermiyor.");
+    }
+
+    public void Dispose()
+    {
+        if (_httpClientSahibi) _httpClient.Dispose();
     }
 
     /// <summary>

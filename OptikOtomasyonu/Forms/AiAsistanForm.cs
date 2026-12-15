@@ -92,21 +92,21 @@ namespace OptikOtomasyonu.Forms
 
             lblDurum = new LabelControl 
             { 
-                Text = "Sistem Hazır. AI bağlantısı aktif.", 
+                Text = "Ready. Offline advice is available when AI is not configured.",
                 Appearance = { ForeColor = Color.Gray, Font = new Font(Appearance.Font, FontStyle.Italic) } 
             };
 
             // Layout Yapılandırması
-            var groupRecete = layoutControl.Root.AddGroupElement("Reçete Analizi ve Stil Danışmanlığı");
+            var groupRecete = layoutControl.Root.AddGroup("Reçete Analizi ve Stil Danışmanlığı");
             groupRecete.AddItem("Reçete Seçimi:", lueReceteler);
             groupRecete.AddItem("", btnOneriGetir);
 
-            var groupSoru = layoutControl.Root.AddGroupElement("Mağaza Performans & Stok Sorgulama");
+            var groupSoru = layoutControl.Root.AddGroup("Mağaza Performans & Stok Sorgulama");
             groupSoru.AddItem("Sorunuz:", meSoru);
             groupSoru.AddItem("", btnSoruSor);
 
-            var groupCevap = layoutControl.Root.AddGroupElement("Yapay Zeka Asistan Yanıtı");
-            groupCevap.AddItem("", meAiCevap).ControlAlignment = DevExpress.Utils.HorzAlignment.Fill;
+            var groupCevap = layoutControl.Root.AddGroup("Yapay Zeka Asistan Yanıtı");
+            groupCevap.AddItem("", meAiCevap);
             groupCevap.AddItem("", lblDurum);
         }
 

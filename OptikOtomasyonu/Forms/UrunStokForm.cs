@@ -164,10 +164,14 @@ namespace OptikOtomasyonu.Forms
                 string model = XtraInputBox.Show("Model adı giriniz:", "Yeni Ürün", "Aviator");
                 
                 string fiyatStr = XtraInputBox.Show("Birim Fiyat (₺):", "Yeni Ürün", "1500");
-                decimal.TryParse(fiyatStr, out decimal fiyat);
+                if (fiyatStr == null) return;
+                if (!decimal.TryParse(fiyatStr, out decimal fiyat) || fiyat < 0)
+                    throw new GecersizVeriException("Enter a valid, nonnegative price.");
 
                 string stokStr = XtraInputBox.Show("Başlangıç Stok Adedi:", "Yeni Ürün", "10");
-                int.TryParse(stokStr, out int stok);
+                if (stokStr == null) return;
+                if (!int.TryParse(stokStr, out int stok) || stok < 0)
+                    throw new GecersizVeriException("Enter a valid, nonnegative stock quantity.");
 
                 OptikUrun yeniUrun = null;
 
@@ -176,7 +180,7 @@ namespace OptikOtomasyonu.Forms
                     yeniUrun = new CerceveUrunu
                     {
                         Barkod = barkod, Marka = marka, ModelAdi = model, BirimFiyat = fiyat, StokAdedi = stok,
-                        MalzemeTipi = "Asetat", YuzTipiUyumu = "Oval", EkartmanOlcusu = "54-18-140"
+                        MalzemeTipi = "Asetat", YuzTipiUyumu = "Oval", EkartmanOlcusu = 54
                     };
                 }
                 else if (tip == "Cam")

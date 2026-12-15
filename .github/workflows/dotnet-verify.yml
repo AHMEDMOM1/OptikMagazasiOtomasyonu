@@ -1,93 +1,42 @@
-name: .NET 8 Roslyn & SQLite Runtime Verification
+name: Windows build and runtime tests
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  verify-oop-and-runtime:
+  verify:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup .NET 8.0 SDK
+      - name: Setup .NET 8 SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Roslyn AST check and EF Core SQLite runtime smoke tests
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $repoRoot = (Get-Location).Path
-          $workDir = Join-Path $env:RUNNER_TEMP 'OptikCiVerifier'
-          if (Test-Path $workDir) { Remove-Item -Recurse -Force $workDir }
-          New-Item -ItemType Directory -Path "$workDir/Src" | Out-Null
-          @'
-          <Project Sdk="Microsoft.NET.Sdk">
-            <PropertyGroup>
-              <OutputType>Exe</OutputType>
-              <TargetFramework>net8.0-windows</TargetFramework>
-              <UseWindowsForms>true</UseWindowsForms>
-              <ImplicitUsings>enable</ImplicitUsings>
-              <Nullable>disable</Nullable>
-            </PropertyGroup>
-            <ItemGroup>
-              <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
-              <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
-            </ItemGroup>
-          </Project>
-          '@ | Set-Content -Path "$workDir/OptikCiVerifier.csproj" -Encoding UTF8
-          foreach ($folder in @('Entities', 'Data', 'Services')) {
-            if (Test-Path "$repoRoot/OptikOtomasyonu/$folder") {
-              Copy-Item "$repoRoot/OptikOtomasyonu/$folder/*.cs" -Destination "$workDir/Src/" -Force
-            }
-          }
-          @'
-          using System;
-          using System.IO;
-          using System.Linq;
-          using System.Threading.Tasks;
-          using Microsoft.CodeAnalysis;
-          using Microsoft.CodeAnalysis.CSharp;
-          using OptikOtomasyonu.Data;
-          using OptikOtomasyonu.Services;
+      - name: Restore actual solution
+        run: dotnet restore OptikMagazasiOtomasyonu.sln
 
-          public static class CiProgram
-          {
-              public static async Task<int> Main(string[] args)
-              {
-                  string repoRoot = args[0];
-                  var csFiles = Directory.GetFiles(Path.Combine(repoRoot, "OptikOtomasyonu"), "*.cs", SearchOption.AllDirectories);
-                  int syntaxErrors = 0;
-                  foreach (var file in csFiles)
-                  {
-                      var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(file));
-                      foreach (var diag in tree.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error))
-                      {
-                          Console.Error.WriteLine($"SYNTAX ERROR in {file}: {diag}");
-                          syntaxErrors++;
-                      }
-                  }
-                  if (syntaxErrors > 0) return 1;
-                  Console.WriteLine($"Roslyn syntax check passed across {csFiles.Length} C# files.");
+      - name: Build application and tests
+        run: dotnet build OptikMagazasiOtomasyonu.sln --configuration Release --no-restore
 
-                  using var db = new OptikDbContext();
-                  VeritabaniBaslatici.BaslatVeOrnekVeriEkle(db);
-                  var urunServis = new UrunYonetimServisi(db);
-                  var satisServis = new SatisServisi(db);
-                  var urunler = urunServis.TumUrunleriGetir();
-                  urunServis.KategoriStokOzetiGetir();
-                  satisServis.KategoriBazliCiroGetir();
-                  if (urunler == null || urunler.Count == 0) throw new Exception("Seeded products list is empty!");
-                  var ai = new GeminiOptikAsistanServisi();
-                  string yanit = await ai.MagazaSorusuSorAsync("Stok durumu nedir?", "Toplam urun: " + urunler.Count);
-                  if (string.IsNullOrWhiteSpace(yanit)) throw new Exception("AI fallback returned empty text!");
-                  Console.WriteLine("EF Core SQLite seeding, OOP services and AI fallback runtime tests passed!");
-                  return 0;
-              }
-          }
-          '@ | Set-Content -Path "$workDir/VerifyRunner.cs" -Encoding UTF8
-          dotnet run --project "$workDir/OptikCiVerifier.csproj" -- "$repoRoot"
+      - name: Run SQLite, pricing, AI fallback and Windows Forms tests
+        run: dotnet test OptikMagazasiOtomasyonu.sln --configuration Release --no-build --logger "trx;LogFileName=windows-tests.trx" --blame-hang-timeout 2m
+
+      - name: Audit dependencies
+        run: dotnet list OptikMagazasiOtomasyonu.sln package --vulnerable --include-transitive
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-results
+          path: '**/TestResults/**'

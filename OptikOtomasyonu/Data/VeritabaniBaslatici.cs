@@ -26,6 +26,8 @@ namespace OptikOtomasyonu.Data
                 // Eğer veritabanında ürün varsa, zaten örnek veri eklenmiş demektir, işlemi sonlandır.
                 if (db.Urunler.Any()) return;
 
+                using var transaction = db.Database.BeginTransaction();
+
                 // 1. Örnek Müşteriler (Encapsulation: Property set metotları validasyon yapar)
                 var musteri1 = new Musteri
                 {
@@ -75,7 +77,7 @@ namespace OptikOtomasyonu.Data
                     StokAdedi = 10,
                     MalzemeTipi = "Metal",
                     YuzTipiUyumu = "Oval",
-                    EkartmanOlcusu = "58mm",
+                    EkartmanOlcusu = 58,
                     OlusturmaTarihi = DateTime.Now
                 };
 
@@ -147,16 +149,17 @@ namespace OptikOtomasyonu.Data
 
                 db.Satislar.Add(satis);
                 db.SaveChanges();
+                transaction.Commit();
             }
             catch (GecersizVeriException ex)
             {
                 // OOP Rubric: Özel exception yönetimi
-                throw new Exception("Örnek veri oluşturulurken kısıtlama hatası: " + ex.Message);
+                throw new Exception("Örnek veri oluşturulurken kısıtlama hatası: " + ex.Message, ex);
             }
             catch (Exception ex)
             {
                 // Genel hata yönetimi
-                throw new Exception("Veritabanı başlatma hatası: " + ex.Message);
+                throw new Exception("Veritabanı başlatma hatası: " + ex.Message, ex);
             }
         }
     }

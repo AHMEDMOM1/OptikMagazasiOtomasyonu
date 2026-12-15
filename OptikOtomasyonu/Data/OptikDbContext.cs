@@ -64,7 +64,7 @@ namespace OptikOtomasyonu.Data
             // Satış -> Reçete (Opsiyonel İlişki 0..1 : N)
             // Bir satış bir reçeteye bağlı olabilir (Numaralı gözlük) veya olmayabilir (Güneş gözlüğü).
             modelBuilder.Entity<SatisKaydi>()
-                .HasOne<GozRecetesi>()
+                .HasOne(s => s.GozRecetesi)
                 .WithMany()
                 .HasForeignKey(s => s.GozRecetesiId)
                 .IsRequired(false)
@@ -95,6 +95,11 @@ namespace OptikOtomasyonu.Data
             modelBuilder.Entity<OptikUrun>()
                 .Property(u => u.Barkod)
                 .IsRequired();
+
+            // Reject sales based on stock values changed by another connection.
+            modelBuilder.Entity<OptikUrun>()
+                .Property(u => u.StokAdedi)
+                .IsConcurrencyToken();
 
             // SQLite 'decimal' tipini tam desteklemediği için double dönüşümü yapılır.
             // Bu işlem finansal hesaplamaların veritabanında saklanabilmesini sağlar.

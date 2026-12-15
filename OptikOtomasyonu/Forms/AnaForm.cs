@@ -65,7 +65,7 @@ namespace OptikOtomasyonu.Forms
             var ribbon = new RibbonControl
             {
                 Dock = DockStyle.Top,
-                ShowApplicationButton = false
+                ShowApplicationButton = DefaultBoolean.False
             };
 
             var sayfa = new RibbonPage("Mağaza Yönetimi");
@@ -296,6 +296,7 @@ namespace OptikOtomasyonu.Forms
                 return;
 
             _veritabaniKapatildi = true;
+            _aiServis?.Dispose();
             _db.Dispose();
         }
 

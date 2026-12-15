@@ -26,23 +26,3 @@ public interface IKayitVarligi
     /// <returns>Nesnenin kullanıcıya gösterilecek kısa özeti.</returns>
     string OzetBilgiGetir();
 }
-
-/// <summary>
-/// Finansal hesaplama gerektiren ürünler için kullanılan arayüzdür.
-/// KDV ve indirim hesaplama mantığını standartlaştırır.
-/// </summary>
-public interface IFiyatHesaplanabilir
-{
-    /// <summary>
-    /// Ürünün birim fiyatı üzerinden KDV dahil nihai satış fiyatını hesaplar.
-    /// </summary>
-    /// <returns>KDV dahil fiyat.</returns>
-    decimal KdvDahilFiyatHesapla();
-
-    /// <summary>
-    /// Belirli bir yüzde oranında indirim uygulandıktan sonraki fiyatı hesaplar.
-    /// </summary>
-    /// <param name="indirimYuzdesi">Uygulanacak indirim oranı (Örn: 10.00).</param>
-    /// <returns>İndirimli satış fiyatı.</returns>
-    decimal IndirimliFiyatHesapla(decimal indirimYuzdesi);
-}

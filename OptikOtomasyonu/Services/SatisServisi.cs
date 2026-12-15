@@ -30,9 +30,20 @@ public class SatisServisi
 
         // Veritabanı işlemi için transaction başlatıyoruz (Atomik işlem)
         using var transaction = _db.Database.BeginTransaction();
+        var oncekiStoklar = new Dictionary<OptikUrun, (int adet, bool degistirildi)>();
+        SatisKaydi satis = null;
         try
         {
-            var satis = new SatisKaydi
+            if (!_db.Musteriler.Any(m => m.Id == musteriId))
+                throw new GecersizVeriException("Customer not found.");
+
+            if (receteId.HasValue && !_db.Receteler.Any(r => r.Id == receteId && r.MusteriId == musteriId))
+                throw new GecersizVeriException("The prescription must belong to the selected customer.");
+
+            if (sepet.Any(i => i.adet <= 0 || i.indirimYuzdesi < 0 || i.indirimYuzdesi > 100))
+                throw new GecersizVeriException("Quantity must be positive and discount must be between 0 and 100.");
+
+            satis = new SatisKaydi
             {
                 MusteriId = musteriId,
                 GozRecetesiId = receteId,
@@ -50,6 +61,8 @@ public class SatisServisi
                 
                 if (urun == null)
                     throw new GecersizVeriException($"{item.urunId} ID'li ürün bulunamadı.");
+
+                oncekiStoklar.TryAdd(urun, (urun.StokAdedi, _db.Entry(urun).Property(u => u.StokAdedi).IsModified));
 
                 // Stok Kontrolü
                 if (urun.StokAdedi < item.adet)
@@ -84,6 +97,19 @@ public class SatisServisi
         catch (Exception)
         {
             transaction.Rollback();
+            // A database rollback does not undo tracked in-memory changes.
+            // Restore them so retrying with the same context cannot save a failed sale.
+            if (satis != null)
+            {
+                foreach (var kalem in satis.Kalemler.ToList())
+                    _db.Entry(kalem).State = EntityState.Detached;
+                _db.Entry(satis).State = EntityState.Detached;
+            }
+            foreach (var oncekiStok in oncekiStoklar)
+            {
+                oncekiStok.Key.StokAdedi = oncekiStok.Value.adet;
+                _db.Entry(oncekiStok.Key).Property(u => u.StokAdedi).IsModified = oncekiStok.Value.degistirildi;
+            }
             throw; // Hatayı yukarı fırlat (UI katmanında yakalanacak)
         }
     }
@@ -123,6 +149,8 @@ public class SatisServisi
     {
         return _db.Satislar
             .Where(s => s.SatisTarihi >= baslangicTarihi)
-            .Sum(s => s.ToplamTutar);
+            .Select(s => s.ToplamTutar)
+            .AsEnumerable()
+            .Sum();
     }
 }

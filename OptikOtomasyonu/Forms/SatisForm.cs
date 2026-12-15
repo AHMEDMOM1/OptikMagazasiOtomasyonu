@@ -169,6 +169,7 @@ namespace OptikOtomasyonu.Forms
             else
             {
                 lueRecete.Properties.DataSource = null;
+                lueRecete.EditValue = null;
             }
         }
 
@@ -193,7 +194,7 @@ namespace OptikOtomasyonu.Forms
                     UrunId = urun.Id,
                     UrunAdi = urun.Marka + " " + urun.ModelAdi,
                     Adet = talepEdilenAdet,
-                    BirimFiyat = urun.BirimFiyat,
+                    BirimFiyat = urun.IndirimliFiyatHesapla(seIndirim.Value),
                     IndirimYuzdesi = seIndirim.Value
                 };
 
@@ -213,7 +214,7 @@ namespace OptikOtomasyonu.Forms
             lblToplamTutar.Text = string.Format("Toplam: {0:N2} TL", toplam);
         }
 
-        private async void SatisiTamamla_Click(object sender, EventArgs e)
+        private void SatisiTamamla_Click(object sender, EventArgs e)
         {
             if (lueMusteri.EditValue == null)
             {
@@ -266,7 +267,7 @@ namespace OptikOtomasyonu.Forms
             public int Adet { get; set; }
             public decimal BirimFiyat { get; set; }
             public decimal IndirimYuzdesi { get; set; }
-            public decimal SatirToplami => (BirimFiyat * Adet) * (1 - (IndirimYuzdesi / 100m));
+            public decimal SatirToplami => BirimFiyat * Adet;
         }
     }
 }
