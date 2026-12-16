@@ -1,279 +1,401 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
+using System.Drawing;
 using System.Linq;
-using System.Windows.Forms;
-using Microsoft.EntityFrameworkCore;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
-using DevExpress.XtraEditors.Controls;
+using Microsoft.EntityFrameworkCore;
 using OptikOtomasyonu.Data;
 using OptikOtomasyonu.Entities;
-using OptikOtomasyonu.Ui;
+using OptikOtomasyonu.UI;
 
 namespace OptikOtomasyonu.Forms
 {
     /// <summary>
-    /// Müşteri bilgilerinin yönetildiği, CRUD (Ekle, Sil, Güncelle, Listele) işlemlerini gerçekleştiren form.
+    /// Müşteri ekranının sunum sorumluluğunu üstlenir; verileri EF Core üzerinden yönetir.
     /// </summary>
     public class MusteriForm : XtraForm
     {
         private readonly OptikDbContext _db;
-
-        // UI Bileşenleri
-        private GridControl gcMusteriler;
-        private GridView gvMusteriler;
-        private TextEdit txtTcKimlikNo;
-        private TextEdit txtAdSoyad;
-        private TextEdit txtTelefon;
-        private TextEdit txtEposta;
-        private ComboBoxEdit cmbYuzSekli;
-        private SimpleButton btnEkle;
-        private SimpleButton btnGuncelle;
-        private SimpleButton btnSil;
-        private SimpleButton btnTemizle;
-        private SimpleButton btnYenile;
+        private readonly GridControl _grid = new();
+        private readonly GridView _view = new();
+        private readonly TextEdit _arama = new();
+        private readonly TextEdit _tc = new();
+        private readonly TextEdit _adSoyad = new();
+        private readonly TextEdit _telefon = new();
+        private readonly TextEdit _eposta = new();
+        private readonly ComboBoxEdit _yuzSekli = new();
+        private LabelControl _toplamDeger;
+        private LabelControl _receteliDeger;
+        private LabelControl _buAyDeger;
+        private LabelControl _siparisDeger;
+        private List<Musteri> _musteriler = new();
 
         public MusteriForm(OptikDbContext db)
         {
-            _db = db;
+            _db = db ?? throw new ArgumentNullException(nameof(db));
+
             InitializeUi();
-            VerileriYukle();
+            Yukle();
         }
 
+        /// <summary>
+        /// Formun kontrollerini ve Stitch tasarım sistemine uygun düzenini oluşturur.
+        /// </summary>
         private void InitializeUi()
         {
-            this.Text = "Customers | OPTIKA";
-            this.Size = new System.Drawing.Size(1240, 760);
-            this.MinimumSize = new System.Drawing.Size(1120, 720);
-            this.StartPosition = FormStartPosition.CenterScreen;
+            StitchTemaYonetici.FormuStille(this, "Müşteriler");
+            MinimumSize = new Size(1050, 700);
+            Size = new Size(1280, 820);
 
-            // Sol Panel: Veri Giriş Alanı
-            var pnlGiris = new GroupControl
+            var header = StitchTemaYonetici.UstBaslikOlustur(
+                "Müşteriler", "Müşteri kayıtlarını ve optik geçmişini yönetin");
+            header.Dock = System.Windows.Forms.DockStyle.Top;
+            header.Height = 82;
+            Controls.Add(header);
+
+            var content = new PanelControl
             {
-                Text = "Customer details",
-                Dock = DockStyle.Left,
-                Width = 354,
-                Padding = new Padding(10)
+                Dock = System.Windows.Forms.DockStyle.Fill,
+                BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder,
+                Padding = new System.Windows.Forms.Padding(20),
+                BackColor = StitchTemaYonetici.TuvalArkaPlan
             };
+            Controls.Add(content);
 
-            int y = 48;
-            int labelX = 18;
-            int controlX = 122;
-            int spacing = 48;
-
-            // Form Kontrolleri
-            txtTcKimlikNo = CreateLabeledTextEdit("Identity no.", pnlGiris, ref y, labelX, controlX, spacing);
-            txtTcKimlikNo.Properties.MaxLength = 11;
-
-            txtAdSoyad = CreateLabeledTextEdit("Full name", pnlGiris, ref y, labelX, controlX, spacing);
-            txtTelefon = CreateLabeledTextEdit("Phone", pnlGiris, ref y, labelX, controlX, spacing);
-            txtEposta = CreateLabeledTextEdit("Email", pnlGiris, ref y, labelX, controlX, spacing);
-
-            new LabelControl { Text = "Face shape", Location = new System.Drawing.Point(labelX, y), Parent = pnlGiris };
-            cmbYuzSekli = new ComboBoxEdit { Location = new System.Drawing.Point(controlX, y), Width = 208, Parent = pnlGiris };
-            cmbYuzSekli.Properties.Items.AddRange(new[] { "Oval", "Round", "Square", "Heart", "Long" });
-            cmbYuzSekli.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-
-            // Butonlar
-            y += 50;
-            btnEkle = new SimpleButton { Text = "Add customer", Location = new System.Drawing.Point(labelX, y), Width = 312, Height = 38, Parent = pnlGiris };
-            btnEkle.Appearance.BackColor = System.Drawing.Color.LightGreen;
-
-            y += 50;
-            btnGuncelle = new SimpleButton { Text = "Update selected", Location = new System.Drawing.Point(labelX, y), Width = 152, Height = 36, Parent = pnlGiris };
-            btnSil = new SimpleButton { Text = "Delete selected", Location = new System.Drawing.Point(labelX + 160, y), Width = 152, Height = 36, Parent = pnlGiris };
-
-            y += 48;
-            btnTemizle = new SimpleButton { Text = "Clear form", Location = new System.Drawing.Point(labelX, y), Width = 152, Height = 36, Parent = pnlGiris };
-            btnYenile = new SimpleButton { Text = "Refresh list", Location = new System.Drawing.Point(labelX + 160, y), Width = 152, Height = 36, Parent = pnlGiris };
-
-            // Sağ Panel: Grid Liste
-            gcMusteriler = new GridControl { Dock = DockStyle.Fill };
-            gvMusteriler = new GridView(gcMusteriler);
-            gcMusteriler.MainView = gvMusteriler;
-            gvMusteriler.OptionsBehavior.Editable = false;
-            gvMusteriler.OptionsView.ShowAutoFilterRow = true; // Arama satırı
-
-            this.Controls.Add(gcMusteriler);
-            this.Controls.Add(pnlGiris);
-
-            // Event Tanımlamaları
-            btnEkle.Click += BtnEkle_Click;
-            btnGuncelle.Click += BtnGuncelle_Click;
-            btnSil.Click += BtnSil_Click;
-            btnTemizle.Click += (s, e) => FormuTemizle();
-            btnYenile.Click += (s, e) => VerileriYukle();
-            gvMusteriler.FocusedRowChanged += GvMusteriler_FocusedRowChanged;
-            gvMusteriler.CustomColumnDisplayText += (_, e) =>
+            var toolbar = new PanelControl
             {
-                if (e.Column.FieldName == "YuzSekli")
-                    e.DisplayText = OptikTema.DisplayFaceShape(e.Value as string);
+                Dock = System.Windows.Forms.DockStyle.Top,
+                Height = 48,
+                BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder,
+                Padding = new System.Windows.Forms.Padding(0, 5, 0, 8)
             };
-            OptikTema.FrameWorkspace(this, "Customer management", "Customer profiles, contact details and preferences");
+            content.Controls.Add(toolbar);
+
+            _arama.Properties.NullValuePrompt = "Müşteri adı, telefon veya T.C. kimlik no ile ara";
+            _arama.Size = new Size(360, 32);
+            _arama.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            _arama.Location = new Point(Math.Max(0, toolbar.ClientSize.Width - 380), 5);
+            _arama.EditValueChanged += (_, _) => GridFiltrele();
+            toolbar.Controls.Add(_arama);
+            toolbar.Resize += (_, _) =>
+                _arama.Location = new Point(Math.Max(0, toolbar.ClientSize.Width - 380), 5);
+
+            var kpiPanel = new System.Windows.Forms.FlowLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Top,
+                Height = 102,
+                WrapContents = false,
+                BackColor = StitchTemaYonetici.TuvalArkaPlan,
+                Padding = new System.Windows.Forms.Padding(0, 0, 0, 10)
+            };
+            content.Controls.Add(kpiPanel);
+
+            kpiPanel.Controls.Add(StitchTemaYonetici.KpiKartiOlustur(
+                "Toplam Müşteri", "0", "Kayıtlı", StitchTemaYonetici.TuvalArkaPlan,
+                StitchTemaYonetici.MetinSoluk, out _toplamDeger));
+            kpiPanel.Controls.Add(StitchTemaYonetici.KpiKartiOlustur(
+                "Reçeteli Müşteri", "0", "Optik geçmiş", StitchTemaYonetici.YesilTamamBg,
+                StitchTemaYonetici.YesilTamamYazi, out _receteliDeger));
+            kpiPanel.Controls.Add(StitchTemaYonetici.KpiKartiOlustur(
+                "Bu Ay Yeni", "0", "Yeni kayıt", StitchTemaYonetici.AltinVipBg,
+                StitchTemaYonetici.AltinVipYazi, out _buAyDeger));
+            kpiPanel.Controls.Add(StitchTemaYonetici.KpiKartiOlustur(
+                "Toplam Sipariş", "0", "Satış adedi", StitchTemaYonetici.TuvalArkaPlan,
+                StitchTemaYonetici.MetinSoluk, out _siparisDeger));
+
+            var editor = new PanelControl
+            {
+                Dock = System.Windows.Forms.DockStyle.Top,
+                Height = 146,
+                Padding = new System.Windows.Forms.Padding(12),
+                Margin = new System.Windows.Forms.Padding(0, 0, 0, 12)
+            };
+            StitchTemaYonetici.KartPanelStille(editor);
+            content.Controls.Add(editor);
+
+            var fields = new System.Windows.Forms.FlowLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Top,
+                Height = 66,
+                WrapContents = false,
+                BackColor = Color.White
+            };
+            editor.Controls.Add(fields);
+
+            AlanEkle(fields, "T.C. Kimlik No", _tc, 150);
+            _tc.Properties.MaxLength = 11;
+            AlanEkle(fields, "Ad Soyad", _adSoyad, 220);
+            AlanEkle(fields, "Telefon", _telefon, 160);
+            AlanEkle(fields, "E-posta", _eposta, 220);
+
+            var facePanel = new System.Windows.Forms.Panel { Width = 150, Height = 58 };
+            facePanel.Controls.Add(new LabelControl { Text = "Yüz Şekli", Location = new Point(0, 0) });
+            _yuzSekli.Properties.Items.AddRange(new[] { "Oval", "Yuvarlak", "Kare", "Kalp", "Uzun" });
+            _yuzSekli.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            _yuzSekli.Location = new Point(0, 22);
+            _yuzSekli.Size = new Size(140, 30);
+            facePanel.Controls.Add(_yuzSekli);
+            fields.Controls.Add(facePanel);
+
+            var buttons = new System.Windows.Forms.FlowLayoutPanel
+            {
+                Dock = System.Windows.Forms.DockStyle.Bottom,
+                Height = 42,
+                FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft,
+                BackColor = Color.White
+            };
+            editor.Controls.Add(buttons);
+
+            var sil = new SimpleButton { Text = "Sil", Width = 90, Height = 34 };
+            var guncelle = new SimpleButton { Text = "Güncelle", Width = 105, Height = 34 };
+            var ekle = new SimpleButton { Text = "Ekle", Width = 90, Height = 34 };
+            StitchTemaYonetici.TehlikeButonStille(sil);
+            StitchTemaYonetici.IkincilButonStille(guncelle);
+            StitchTemaYonetici.BirincilButonStille(ekle);
+            sil.Click += (_, _) => Sil();
+            guncelle.Click += (_, _) => Guncelle();
+            ekle.Click += (_, _) => Ekle();
+            buttons.Controls.AddRange(new System.Windows.Forms.Control[] { sil, guncelle, ekle });
+
+            _grid.Dock = System.Windows.Forms.DockStyle.Fill;
+            _grid.MainView = _view;
+            _grid.ViewCollection.Add(_view);
+            _view.OptionsBehavior.Editable = false;
+            _view.OptionsSelection.EnableAppearanceFocusedCell = false;
+            _view.OptionsView.ShowGroupPanel = false;
+            _view.OptionsView.ShowIndicator = false;
+            _view.RowHeight = 40;
+            _view.FocusedRowChanged += (_, _) => SeciliKaydiFormaYukle();
+            StitchTemaYonetici.GridStille(_view);
+            content.Controls.Add(_grid);
         }
 
-        private TextEdit CreateLabeledTextEdit(string label, Control parent, ref int y, int lx, int cx, int step)
+        /// <summary>
+        /// Etiket ve giriş alanını birlikte oluşturarak tekrar eden arayüz kodunu azaltır.
+        /// </summary>
+        private static void AlanEkle(System.Windows.Forms.Control parent, string baslik, TextEdit editor, int width)
         {
-            new LabelControl { Text = label, Location = new System.Drawing.Point(lx, y), Parent = parent };
-            var txt = new TextEdit { Location = new System.Drawing.Point(cx, y), Width = 208, Parent = parent };
-            y += step;
-            return txt;
+            var panel = new System.Windows.Forms.Panel { Width = width, Height = 58 };
+            panel.Controls.Add(new LabelControl { Text = baslik, Location = new Point(0, 0) });
+            editor.Location = new Point(0, 22);
+            editor.Size = new Size(width - 10, 30);
+            panel.Controls.Add(editor);
+            parent.Controls.Add(panel);
         }
 
-        private void VerileriYukle()
+        /// <summary>
+        /// Müşterileri ilişkili kayıtlarıyla getirir ve özet göstergeleri günceller.
+        /// </summary>
+        private void Yukle()
         {
             try
             {
-                // Veritabanından güncel listeyi çek
-                var liste = _db.Musteriler.AsNoTracking().ToList();
-                gcMusteriler.DataSource = liste;
-                OptikTema.SetColumnCaptions(gvMusteriler,
-                    ("AdSoyad", "Customer name"), ("TcKimlikNo", "Identity number"),
-                    ("Telefon", "Phone"), ("Eposta", "Email"), ("YuzSekli", "Face shape"),
-                    ("OlusturmaTarihi", "Added"));
-                foreach (string field in new[] { "Id", "Receteler", "Satislar", "SonRecete", "ToplamHarcama" })
-                    if (gvMusteriler.Columns[field] != null) gvMusteriler.Columns[field].Visible = false;
-                gvMusteriler.BestFitColumns();
-                gvMusteriler.OptionsDetail.EnableMasterViewMode = false;
+                _musteriler = _db.Musteriler
+                    .AsNoTracking()
+                    .Include(m => m.Receteler)
+                    .Include(m => m.Satislar)
+                    .OrderBy(m => m.AdSoyad)
+                    .ToList();
+
+                _toplamDeger.Text = _musteriler.Count.ToString();
+                _receteliDeger.Text = _musteriler.Count(m => m.Receteler?.Any() == true).ToString();
+                _buAyDeger.Text = _musteriler.Count(m =>
+                    m.OlusturmaTarihi.Year == DateTime.Today.Year &&
+                    m.OlusturmaTarihi.Month == DateTime.Today.Month).ToString();
+                _siparisDeger.Text = _musteriler.Sum(m => m.Satislar?.Count ?? 0).ToString();
+                GridFiltrele();
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The customer list could not be loaded: {ex.Message}", "Load error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Müşteriler yüklenemedi: {ex.Message}", "Veri Hatası");
             }
         }
 
-        private void GvMusteriler_FocusedRowChanged(object sender, DevExpress.XtraGrid.Views.Base.FocusedRowChangedEventArgs e)
+        /// <summary>
+        /// Arama metnine göre bellekteki müşteri listesini filtreleyip tabloya bağlar.
+        /// </summary>
+        private void GridFiltrele()
         {
-            if (gvMusteriler.GetFocusedRow() is Musteri m)
-            {
-                txtTcKimlikNo.Text = m.TcKimlikNo;
-                txtAdSoyad.Text = m.AdSoyad;
-                txtTelefon.Text = m.Telefon;
-                txtEposta.Text = m.Eposta;
-                cmbYuzSekli.Text = OptikTema.DisplayFaceShape(m.YuzSekli);
-            }
+            var arama = _arama.Text?.Trim() ?? string.Empty;
+            var satirlar = _musteriler
+                .Where(m => string.IsNullOrEmpty(arama) ||
+                            (m.AdSoyad ?? string.Empty).Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
+                            (m.Telefon ?? string.Empty).Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
+                            (m.TcKimlikNo ?? string.Empty).Contains(arama, StringComparison.CurrentCultureIgnoreCase))
+                .Select(m => new
+                {
+                    m.Id,
+                    m.TcKimlikNo,
+                    m.AdSoyad,
+                    m.Telefon,
+                    m.Eposta,
+                    m.YuzSekli,
+                    ReceteSayisi = m.Receteler?.Count ?? 0,
+                    SiparisSayisi = m.Satislar?.Count ?? 0
+                })
+                .ToList();
+
+            _grid.DataSource = satirlar;
+            _view.BestFitColumns();
         }
 
-        private async void BtnEkle_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Form doğrulamasından geçen müşteri nesnesini oluşturup veritabanına ekler.
+        /// </summary>
+        private void Ekle()
         {
-            if (!ValidasyonKontrol()) return;
-
             try
             {
-                var yeniMusteri = new Musteri
+                if (!FormGecerli()) return;
+
+                _db.Musteriler.Add(new Musteri
                 {
-                    TcKimlikNo = txtTcKimlikNo.Text.Trim(),
-                    AdSoyad = txtAdSoyad.Text.Trim(),
-                    Telefon = txtTelefon.Text.Trim(),
-                    Eposta = txtEposta.Text.Trim(),
-                    YuzSekli = OptikTema.StoredFaceShape(cmbYuzSekli.Text),
-                    OlusturmaTarihi = DateTime.Now
-                };
-
-                _db.Musteriler.Add(yeniMusteri);
-                await _db.SaveChangesAsync();
-
-                XtraMessageBox.Show("Customer saved successfully.", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                VerileriYukle();
+                    TcKimlikNo = _tc.Text.Trim(),
+                    AdSoyad = _adSoyad.Text.Trim(),
+                    Telefon = _telefon.Text.Trim(),
+                    Eposta = _eposta.Text.Trim(),
+                    YuzSekli = _yuzSekli.Text
+                });
+                _db.SaveChanges();
                 FormuTemizle();
+                Yukle();
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The customer could not be added: {ex.Message}", "Save error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Müşteri eklenemedi: {ex.Message}", "Kayıt Hatası");
             }
         }
 
-        private async void BtnGuncelle_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Seçili müşteri nesnesinin alanlarını formdan gelen yeni değerlerle günceller.
+        /// </summary>
+        private void Guncelle()
         {
-            if (!(gvMusteriler.GetFocusedRow() is Musteri secili))
-            {
-                XtraMessageBox.Show("Select a customer to update.", "Selection required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (!ValidasyonKontrol()) return;
-
             try
             {
-                var m = await _db.Musteriler.FindAsync(secili.Id);
-                if (m != null)
-                {
-                    m.TcKimlikNo = txtTcKimlikNo.Text.Trim();
-                    m.AdSoyad = txtAdSoyad.Text.Trim();
-                    m.Telefon = txtTelefon.Text.Trim();
-                    m.Eposta = txtEposta.Text.Trim();
-                    m.YuzSekli = OptikTema.StoredFaceShape(cmbYuzSekli.Text);
+                if (!FormGecerli() || !SeciliId(out var id)) return;
 
-                    await _db.SaveChangesAsync();
-                    XtraMessageBox.Show("Customer details updated.", "Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    VerileriYukle();
+                var musteri = _db.Musteriler.Find(id);
+                if (musteri == null)
+                {
+                    XtraMessageBox.Show(this, "Güncellenecek müşteri bulunamadı.", "Kayıt Bulunamadı");
+                    return;
                 }
+
+                musteri.TcKimlikNo = _tc.Text.Trim();
+                musteri.AdSoyad = _adSoyad.Text.Trim();
+                musteri.Telefon = _telefon.Text.Trim();
+                musteri.Eposta = _eposta.Text.Trim();
+                musteri.YuzSekli = _yuzSekli.Text;
+                _db.SaveChanges();
+                Yukle();
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The customer could not be updated: {ex.Message}", "Update error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Müşteri güncellenemedi: {ex.Message}", "Kayıt Hatası");
             }
         }
 
-        private async void BtnSil_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Kullanıcı onayından sonra seçili müşteri kaydını siler.
+        /// </summary>
+        private void Sil()
         {
-            if (!(gvMusteriler.GetFocusedRow() is Musteri secili)) return;
-
-            var onay = XtraMessageBox.Show($"Delete {secili.AdSoyad} from the customer list?", "Confirm deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (onay != DialogResult.Yes) return;
-
             try
             {
-                var m = await _db.Musteriler.FindAsync(secili.Id);
-                if (m != null)
+                if (!SeciliId(out var id)) return;
+                if (XtraMessageBox.Show(this, "Seçili müşteri silinsin mi?", "Silme Onayı",
+                        System.Windows.Forms.MessageBoxButtons.YesNo) != System.Windows.Forms.DialogResult.Yes)
+                    return;
+
+                var musteri = _db.Musteriler.Find(id);
+                if (musteri == null)
                 {
-                    if (await _db.Satislar.AnyAsync(s => s.MusteriId == m.Id))
-                    {
-                        XtraMessageBox.Show("A customer with sales history cannot be deleted.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                    _db.Musteriler.Remove(m);
-                    await _db.SaveChangesAsync();
-                    VerileriYukle();
-                    FormuTemizle();
+                    XtraMessageBox.Show(this, "Silinecek müşteri bulunamadı.", "Kayıt Bulunamadı");
+                    return;
                 }
+
+                _db.Musteriler.Remove(musteri);
+                _db.SaveChanges();
+                FormuTemizle();
+                Yukle();
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The customer could not be deleted: {ex.Message}", "Delete error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Müşteri silinemedi. İlişkili kayıtları kontrol edin: {ex.Message}", "Silme Hatası");
             }
         }
 
-        private bool ValidasyonKontrol()
+        /// <summary>
+        /// Zorunlu müşteri alanlarını doğrular; geçersiz girişte kullanıcıya bilgi verir.
+        /// </summary>
+        private bool FormGecerli()
         {
-            if (string.IsNullOrWhiteSpace(txtTcKimlikNo.Text) || txtTcKimlikNo.Text.Length != 11)
+            var tc = _tc.Text?.Trim() ?? string.Empty;
+            if (tc.Length != 11 || !tc.All(c => c >= '0' && c <= '9'))
             {
-                XtraMessageBox.Show("Enter an 11-digit identity number.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                XtraMessageBox.Show(this, "T.C. Kimlik No 11 rakamdan oluşmalıdır.", "Eksik veya Hatalı Bilgi");
+                _tc.Focus();
                 return false;
             }
-            if (string.IsNullOrWhiteSpace(txtAdSoyad.Text))
+
+            if (string.IsNullOrWhiteSpace(_adSoyad.Text))
             {
-                XtraMessageBox.Show("Full name is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                XtraMessageBox.Show(this, "Ad Soyad alanı zorunludur.", "Eksik Bilgi");
+                _adSoyad.Focus();
                 return false;
             }
-            if (!txtTcKimlikNo.Text.All(char.IsDigit) || string.IsNullOrWhiteSpace(txtTelefon.Text))
-            {
-                XtraMessageBox.Show("The identity number must contain only digits and a phone number is required.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return false;
-            }
+
             return true;
         }
 
+        /// <summary>
+        /// Grid satırındaki anahtar değeri güvenli biçimde alır.
+        /// </summary>
+        private bool SeciliId(out int id)
+        {
+            id = 0;
+            var value = _view.GetFocusedRowCellValue("Id");
+            if (value == null || value == DBNull.Value || !int.TryParse(value.ToString(), out id))
+            {
+                XtraMessageBox.Show(this, "Önce listeden bir müşteri seçin.", "Seçim Gerekli");
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Griddeki geçerli seçimi forma aktarır; seçim yokken kullanıcıya uyarı göstermez.
+        /// </summary>
+        private void SeciliKaydiFormaYukle()
+        {
+            var value = _view.GetFocusedRowCellValue("Id");
+            if (value == null || value == DBNull.Value || !int.TryParse(value.ToString(), out var id))
+                return;
+
+            var musteri = _musteriler.FirstOrDefault(m => m.Id == id);
+            if (musteri == null) return;
+
+            _tc.Text = musteri.TcKimlikNo;
+            _adSoyad.Text = musteri.AdSoyad;
+            _telefon.Text = musteri.Telefon;
+            _eposta.Text = musteri.Eposta;
+            _yuzSekli.Text = musteri.YuzSekli;
+        }
+
+        /// <summary>
+        /// Yeni müşteri girişi için form alanlarını sıfırlar.
+        /// </summary>
         private void FormuTemizle()
         {
-            txtTcKimlikNo.Text = "";
-            txtAdSoyad.Text = "";
-            txtTelefon.Text = "";
-            txtEposta.Text = "";
-            cmbYuzSekli.SelectedIndex = -1;
-            txtTcKimlikNo.Focus();
+            _tc.Text = string.Empty;
+            _adSoyad.Text = string.Empty;
+            _telefon.Text = string.Empty;
+            _eposta.Text = string.Empty;
+            _yuzSekli.EditValue = null;
         }
     }
 }
