@@ -33,7 +33,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Ödeme tipi boş bırakılamaz (Nakit, Kredi Kartı vb.).");
+                    throw new GecersizVeriException("Payment method is required.");
                 _odemeTipi = value;
             }
         }
@@ -46,7 +46,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0)
-                    throw new GecersizVeriException("Satış toplam tutarı negatif olamaz.");
+                    throw new GecersizVeriException("Sale total cannot be negative.");
                 _toplamTutar = value;
             }
         }

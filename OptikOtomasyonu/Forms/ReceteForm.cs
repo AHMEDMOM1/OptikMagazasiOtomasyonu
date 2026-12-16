@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using OptikOtomasyonu.Data;
 using OptikOtomasyonu.Entities;
 using OptikOtomasyonu.Services;
+using OptikOtomasyonu.Ui;
 
 namespace OptikOtomasyonu.Forms
 {
@@ -42,59 +43,60 @@ namespace OptikOtomasyonu.Forms
 
         private void InitializeUi()
         {
-            this.Text = "Reçete Yönetimi ve AI Optik Danışmanı";
-            this.Size = new System.Drawing.Size(1200, 750);
+            this.Text = "Prescriptions | OPTIKA";
+            this.Size = new System.Drawing.Size(1280, 880);
+            this.MinimumSize = new System.Drawing.Size(1160, 800);
             this.StartPosition = FormStartPosition.CenterScreen;
 
             var mainLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
-            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 402));
+            mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
             // Giriş Paneli
-            var pnlInput = new GroupControl { Text = "Reçete Bilgileri", Dock = DockStyle.Fill };
-            int y = 35, step = 32;
+            var pnlInput = new GroupControl { Text = "Prescription details", Dock = DockStyle.Fill, AutoScroll = true };
+            int y = 35, step = 40;
 
-            lueMusteri = CreateControl<LookUpEdit>(pnlInput, "Müşteri:", ref y, step);
+            lueMusteri = CreateControl<LookUpEdit>(pnlInput, "Customer", ref y, step);
             lueMusteri.Properties.DisplayMember = "AdSoyad";
             lueMusteri.Properties.ValueMember = "Id";
-            lueMusteri.Properties.NullText = "Müşteri Seçiniz...";
-            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("AdSoyad", "Müşteri Adı"));
-            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("TcKimlikNo", "TC No"));
+            lueMusteri.Properties.NullText = "Select a customer…";
+            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("AdSoyad", "Customer name"));
+            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("TcKimlikNo", "Identity number"));
 
-            txtReceteNo = CreateControl<TextEdit>(pnlInput, "Reçete No:", ref y, step);
-            txtDoktorAdi = CreateControl<TextEdit>(pnlInput, "Doktor:", ref y, step);
-            deMuayeneTarihi = CreateControl<DateEdit>(pnlInput, "Muayene Tarihi:", ref y, step);
+            txtReceteNo = CreateControl<TextEdit>(pnlInput, "Record no.", ref y, step);
+            txtDoktorAdi = CreateControl<TextEdit>(pnlInput, "Doctor", ref y, step);
+            deMuayeneTarihi = CreateControl<DateEdit>(pnlInput, "Exam date", ref y, step);
             deMuayeneTarihi.DateTime = DateTime.Now;
 
             // Göz Değerleri
             y += 5;
-            seSagSph = CreateSpinEdit(pnlInput, "Sağ SPH:", ref y, step, -20, 20, 0.25m);
-            seSagCyl = CreateSpinEdit(pnlInput, "Sağ CYL:", ref y, step, -10, 10, 0.25m);
-            seSagAks = CreateSpinEdit(pnlInput, "Sağ AKS:", ref y, step, 0, 180, 1m);
-            
-            y += 5;
-            seSolSph = CreateSpinEdit(pnlInput, "Sol SPH:", ref y, step, -20, 20, 0.25m);
-            seSolCyl = CreateSpinEdit(pnlInput, "Sol CYL:", ref y, step, -10, 10, 0.25m);
-            seSolAks = CreateSpinEdit(pnlInput, "Sol AKS:", ref y, step, 0, 180, 1m);
-            
-            y += 5;
-            sePd = CreateSpinEdit(pnlInput, "PD Mesafesi:", ref y, step, 40, 80, 0.5m);
+            seSagSph = CreateSpinEdit(pnlInput, "Right SPH", ref y, step, -20, 20, 0.25m);
+            seSagCyl = CreateSpinEdit(pnlInput, "Right CYL", ref y, step, -10, 10, 0.25m);
+            seSagAks = CreateSpinEdit(pnlInput, "Right axis", ref y, step, 0, 180, 1m);
 
-            new LabelControl { Parent = pnlInput, Text = "Notlar:", Location = new System.Drawing.Point(10, y + 5) };
+            y += 5;
+            seSolSph = CreateSpinEdit(pnlInput, "Left SPH", ref y, step, -20, 20, 0.25m);
+            seSolCyl = CreateSpinEdit(pnlInput, "Left CYL", ref y, step, -10, 10, 0.25m);
+            seSolAks = CreateSpinEdit(pnlInput, "Left axis", ref y, step, 0, 180, 1m);
+
+            y += 5;
+            sePd = CreateSpinEdit(pnlInput, "PD (mm)", ref y, step, 40, 80, 0.5m);
+
+            new LabelControl { Parent = pnlInput, Text = "Notes", Location = new System.Drawing.Point(10, y + 5) };
             meNotlar = new MemoEdit { Parent = pnlInput, Bounds = new System.Drawing.Rectangle(110, y, 250, 60) };
             y += 70;
 
-            btnKaydet = new SimpleButton { Text = "Kaydet", Location = new System.Drawing.Point(110, y), Size = new System.Drawing.Size(120, 35), Appearance = { Font = new System.Drawing.Font("Segoe UI", 9, System.Drawing.FontStyle.Bold) } };
+            btnKaydet = new SimpleButton { Text = "Save record", Location = new System.Drawing.Point(110, y), Size = new System.Drawing.Size(120, 35), Appearance = { Font = new System.Drawing.Font("Segoe UI", 9, System.Drawing.FontStyle.Bold) } };
             btnKaydet.Click += (s, e) => Kaydet();
 
-            btnTemizle = new SimpleButton { Text = "Temizle", Location = new System.Drawing.Point(240, y), Size = new System.Drawing.Size(120, 35) };
+            btnTemizle = new SimpleButton { Text = "Clear form", Location = new System.Drawing.Point(240, y), Size = new System.Drawing.Size(120, 35) };
             btnTemizle.Click += (s, e) => FormuTemizle();
             y += 45;
 
-            btnSil = new SimpleButton { Text = "Seçili Reçeteyi Sil", Location = new System.Drawing.Point(110, y), Size = new System.Drawing.Size(120, 35), Appearance = { ForeColor = System.Drawing.Color.Maroon } };
+            btnSil = new SimpleButton { Text = "Delete record", Location = new System.Drawing.Point(110, y), Size = new System.Drawing.Size(120, 35), Appearance = { ForeColor = System.Drawing.Color.Maroon } };
             btnSil.Click += (s, e) => Sil();
 
-            btnAiOneri = new SimpleButton { Text = "AI Ürün Önerisi Al", Location = new System.Drawing.Point(240, y), Size = new System.Drawing.Size(120, 35), Appearance = { BackColor = System.Drawing.Color.LightCyan, Font = new System.Drawing.Font("Segoe UI", 9, System.Drawing.FontStyle.Bold) } };
+            btnAiOneri = new SimpleButton { Text = "Get lens advice", Location = new System.Drawing.Point(240, y), Size = new System.Drawing.Size(120, 35), Appearance = { BackColor = System.Drawing.Color.LightCyan, Font = new System.Drawing.Font("Segoe UI", 9, System.Drawing.FontStyle.Bold) } };
             btnAiOneri.Click += BtnAiOneri_Click;
             pnlInput.Controls.AddRange(new Control[] { btnKaydet, btnTemizle, btnSil, btnAiOneri });
 
@@ -103,12 +105,14 @@ namespace OptikOtomasyonu.Forms
             gvReceteler = new GridView(gcReceteler);
             gcReceteler.MainView = gvReceteler;
             gvReceteler.OptionsBehavior.Editable = false;
+            gvReceteler.OptionsView.ColumnAutoWidth = false;
             gvReceteler.OptionsView.ShowAutoFilterRow = true;
             gvReceteler.FocusedRowChanged += GvReceteler_FocusedRowChanged;
 
             mainLayout.Controls.Add(pnlInput, 0, 0);
             mainLayout.Controls.Add(gcReceteler, 1, 0);
             this.Controls.Add(mainLayout);
+            OptikTema.FrameWorkspace(this, "Prescription records", "Optical measurements, patient history and lens advice");
         }
 
         private T CreateControl<T>(Control parent, string label, ref int y, int step) where T : Control, new()
@@ -140,12 +144,22 @@ namespace OptikOtomasyonu.Forms
                     .Include(r => r.Musteri)
                     .OrderByDescending(r => r.MuayeneTarihi)
                     .ToList();
-                
+
+                OptikTema.SetColumnCaptions(gvReceteler,
+                    ("ReceteNo", "Prescription no."), ("MusteriId", "Customer ID"),
+                    ("Musteri", "Customer"), ("DoktorAdi", "Prescribing doctor"),
+                    ("MuayeneTarihi", "Exam date"), ("SagSph", "Right SPH"),
+                    ("SagCyl", "Right CYL"), ("SagAks", "Right axis"),
+                    ("SolSph", "Left SPH"), ("SolCyl", "Left CYL"),
+                    ("SolAks", "Left axis"), ("PdMesafesi", "PD (mm)"));
+                foreach (string field in new[] { "Id", "OlusturmaTarihi", "MusteriId", "Notlar" })
+                    if (gvReceteler.Columns[field] != null) gvReceteler.Columns[field].Visible = false;
+
                 gvReceteler.BestFitColumns();
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show("Veri yükleme hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show("The prescription list could not be loaded: " + ex.Message, "Load error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -153,8 +167,8 @@ namespace OptikOtomasyonu.Forms
         {
             try
             {
-                if (lueMusteri.EditValue == null) throw new GecersizVeriException("Lütfen bir müşteri seçiniz.");
-                if (string.IsNullOrWhiteSpace(txtReceteNo.Text)) throw new GecersizVeriException("Reçete numarası boş bırakılamaz.");
+                if (lueMusteri.EditValue == null) throw new GecersizVeriException("Select a customer.");
+                if (string.IsNullOrWhiteSpace(txtReceteNo.Text)) throw new GecersizVeriException("Prescription number is required.");
 
                 var yeniRecete = new GozRecetesi
                 {
@@ -175,20 +189,20 @@ namespace OptikOtomasyonu.Forms
 
                 _db.Receteler.Add(yeniRecete);
                 _db.SaveChanges();
-                
-                XtraMessageBox.Show("Reçete başarıyla kaydedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                XtraMessageBox.Show("Prescription saved successfully.", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 VerileriYukle();
                 FormuTemizle();
             }
-            catch (GecersizVeriException ex) { XtraMessageBox.Show(ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-            catch (Exception ex) { XtraMessageBox.Show("Kayıt hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (GecersizVeriException ex) { XtraMessageBox.Show(ex.Message, "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { XtraMessageBox.Show("The prescription could not be saved: " + ex.Message, "Save error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
         }
 
         private void Sil()
         {
             if (gvReceteler.GetFocusedRow() is not GozRecetesi secili) return;
 
-            if (XtraMessageBox.Show($"{secili.ReceteNo} numaralı reçeteyi silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (XtraMessageBox.Show($"Delete prescription {secili.ReceteNo}?", "Confirm deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
@@ -196,7 +210,7 @@ namespace OptikOtomasyonu.Forms
                     _db.SaveChanges();
                     VerileriYukle();
                 }
-                catch (Exception ex) { XtraMessageBox.Show("Silme hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+                catch (Exception ex) { XtraMessageBox.Show("The prescription could not be deleted: " + ex.Message, "Delete error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
             }
         }
 
@@ -237,7 +251,7 @@ namespace OptikOtomasyonu.Forms
             {
                 if (lueMusteri.EditValue == null)
                 {
-                    XtraMessageBox.Show("Lütfen önce bir müşteri seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    XtraMessageBox.Show("Select a customer before requesting advice.", "Selection required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -258,13 +272,13 @@ namespace OptikOtomasyonu.Forms
                 btnAiOneri.Enabled = false;
                 this.Cursor = Cursors.WaitCursor;
 
-                string oneri = await _aiServis.ReceteyeGoreOneriAlAsync(geciciRecete, musteri.YuzSekli);
+                string oneri = await _aiServis.ReceteyeGoreOneriAlAsync(geciciRecete, OptikTema.DisplayFaceShape(musteri.YuzSekli));
 
-                XtraMessageBox.Show(oneri, "AI Optik Danışman Önerisi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                XtraMessageBox.Show(oneri, "Optika lens advice", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show("AI Servis Hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show("The assistant could not respond: " + ex.Message, "Assistant error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

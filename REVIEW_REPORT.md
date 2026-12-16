@@ -53,7 +53,20 @@ The 17 passing test cases cover:
 9. Five AI cases: no configuration, primary success, malformed response, empty response and network failure, all using mock HTTP.
 10. Creating and showing the customer, prescription, inventory, checkout, reporting and assistant forms on an STA thread; checking prescription buttons, chart bounds and cart/persisted amount agreement.
 
-A separate executable launch opened `Optik Mağazası Otomasyonu` and created a database in an isolated temporary working directory. Windows UI Automation confirmed dashboard labels and navigation buttons before the process was closed.
+A separate executable launch initially opened the original dashboard and created a database in an isolated temporary working directory. Windows UI Automation confirmed dashboard labels and navigation buttons before the process was closed.
+
+## OPTIKA interface review
+
+The subsequent redesign uses `4c6be13` as its baseline. It adds an original optical SVG mark, a multi-resolution Windows icon, a green/gold palette, the DevExpress WXI skin, an overview dashboard and shared styling for all six operation screens. Interface labels, validation messages and assistant advice are in English; legacy payment, category and face-shape values are mapped for display without a schema migration.
+
+- Release tests now pass all **18** cases, including actual dashboard button clicks that open and close every modal workspace, then refresh the overview.
+- Stronger layout assertions check useful report-chart dimensions and assistant response height. These checks prevent the compact charts and response area discovered during visual review.
+- Money formatting is explicitly Turkish lira across the overview, inventory, checkout, reports and assistant store summary. A regression check under an `en-AE` regional culture prevents the system currency from incorrectly appearing as AED.
+- The self-contained Windows demo was launched from `C:\Users\kat20\OptikDemo`; navigation to all six workspaces was exercised and screenshots captured without changing its existing records.
+- Offline advice recognizes both English and stored Turkish face-shape values, including long/rectangular faces. Mock HTTP checks confirm that online prompts request English responses. Live providers were not called.
+- The earlier synchronous UI Automation invocation timed out while opening a modal window. Asynchronous window-message clicks opened the Customers workspace successfully; no application navigation fix was needed for that timeout.
+
+See [DEMO_GUIDE.md](DEMO_GUIDE.md) for launch instructions and preview images.
 
 ## Remaining limitations
 

@@ -25,7 +25,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Barkod alanı boş bırakılamaz.");
+                    throw new GecersizVeriException("Barcode is required.");
                 _barkod = value;
             }
         }
@@ -36,7 +36,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Marka alanı boş bırakılamaz.");
+                    throw new GecersizVeriException("Brand is required.");
                 _marka = value;
             }
         }
@@ -47,7 +47,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Model adı boş bırakılamaz.");
+                    throw new GecersizVeriException("Model name is required.");
                 _modelAdi = value;
             }
         }
@@ -58,7 +58,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0)
-                    throw new GecersizVeriException("Birim fiyat negatif bir değer olamaz.");
+                    throw new GecersizVeriException("Unit price cannot be negative.");
                 _birimFiyat = value;
             }
         }
@@ -69,7 +69,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0)
-                    throw new GecersizVeriException("Stok adedi negatif bir değer olamaz.");
+                    throw new GecersizVeriException("Stock quantity cannot be negative.");
                 _stokAdedi = value;
             }
         }
@@ -87,7 +87,7 @@ namespace OptikOtomasyonu.Entities
         public virtual decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
         {
             if (indirimYuzdesi < 0 || indirimYuzdesi > 100)
-                throw new GecersizVeriException("İndirim yüzdesi 0 ile 100 arasında olmalıdır.");
+                throw new GecersizVeriException("Discount must be between 0 and 100.");
 
             decimal kdvliFiyat = KdvDahilFiyatHesapla();
             return Math.Round(kdvliFiyat * (1 - indirimYuzdesi / 100m), 2);

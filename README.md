@@ -1,6 +1,23 @@
-# Optical Store Management
+# OPTIKA · Optical Store Management
+
+![OPTIKA optical studio logo](OptikOtomasyonu/Assets/optika-logo.svg)
 
 A Windows Forms application for customers, prescriptions, products, stock and sales, using DevExpress, Entity Framework Core and SQLite.
+
+## Workspace
+
+The OPTIKA interface combines a forest-green and warm-gold identity with an overview dashboard, recent sales, stock alerts and store insights. Shared headers, readable tables and consistent actions connect all six operation screens:
+
+- **Customers:** customer profiles, contact details and face-shape preferences.
+- **Prescriptions:** optical measurements, patient records and lens advice.
+- **Products and inventory:** product catalogue, stock adjustments and Excel/PDF exports.
+- **Sales:** customer and prescription selection, discounts, cart totals and payment.
+- **Reports:** category revenue, inventory distribution, low stock and recent sales.
+- **AI assistant:** offline prescription recommendations and optional online store analysis.
+
+![OPTIKA overview dashboard](docs/images/optika-dashboard.png)
+
+See the [local demo guide](DEMO_GUIDE.md) for a walkthrough and publishing instructions. The logo is supplied as SVG; the Windows icon contains seven resolutions. To regenerate the icon, install Pillow and run `python tools/generate_optika_icon.py`.
 
 ## Requirements
 
@@ -36,6 +53,8 @@ dotnet test OptikMagazasiOtomasyonu.sln --configuration Release --logger "trx;Lo
 dotnet list OptikMagazasiOtomasyonu.sln package --vulnerable --include-transitive
 ```
 
-The 17 tests cover real SQLite persistence, sales and stock consistency, tax and discount calculations, prescription relationships, stale stock, AI behavior through mock HTTP, and Windows Forms rendering. The UI smoke test requires a Windows desktop session. Tests do not call live AI services or change the user's database.
+The 18 tests cover real SQLite persistence, sales and stock consistency, tax and discount calculations, prescription relationships, stale stock, AI behavior through mock HTTP, and Windows Forms rendering. UI checks exercise every dashboard navigation button, report-chart dimensions, assistant response space, English labels and legacy value display. UI tests require a Windows desktop session. Tests do not call live AI services or change the user's database.
+
+Interface text and assistant advice are in English. Existing category, payment and face-shape database values remain compatible; they are translated for display rather than rewritten. Existing customer names and free-form notes are not translated.
 
 GitHub Actions builds the actual solution and saves test results as artifacts. See [REVIEW_REPORT.md](REVIEW_REPORT.md) for findings, validation and remaining limitations.

@@ -62,7 +62,7 @@ namespace OptikOtomasyonu.Data
                     SagSph = -1.25, SagCyl = -0.50, SagAks = 180,
                     SolSph = -1.50, SolCyl = -0.75, SolAks = 175,
                     PdMesafesi = 64,
-                    Notlar = "Mavi ışık filtreli cam önerilir.",
+                    Notlar = "Blue-light filtering lenses recommended.",
                     OlusturmaTarihi = DateTime.Now.AddDays(-5)
                 };
                 db.Receteler.Add(recete1);
@@ -154,12 +154,12 @@ namespace OptikOtomasyonu.Data
             catch (GecersizVeriException ex)
             {
                 // OOP Rubric: Özel exception yönetimi
-                throw new Exception("Örnek veri oluşturulurken kısıtlama hatası: " + ex.Message, ex);
+                throw new Exception("Sample data could not be created because of a database constraint: " + ex.Message, ex);
             }
             catch (Exception ex)
             {
                 // Genel hata yönetimi
-                throw new Exception("Veritabanı başlatma hatası: " + ex.Message, ex);
+                throw new Exception("Database initialization failed: " + ex.Message, ex);
             }
         }
     }

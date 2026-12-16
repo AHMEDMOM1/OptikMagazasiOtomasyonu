@@ -17,7 +17,7 @@ public class GozlukCamiUrunu : OptikUrun
         set
         {
             if (value < 1.0 || value > 2.0)
-                throw new GecersizVeriException("Cam indeksi geçerli bir aralıkta olmalıdır (1.0 - 2.0).");
+                throw new GecersizVeriException("Lens index must be between 1.0 and 2.0.");
             _camIndeksi = value;
         }
     }

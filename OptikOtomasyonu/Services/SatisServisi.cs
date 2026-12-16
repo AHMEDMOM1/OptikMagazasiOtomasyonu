@@ -26,7 +26,7 @@ public class SatisServisi
     public void SatisOlustur(int musteriId, int? receteId, string odemeTipi, List<(int urunId, int adet, decimal indirimYuzdesi)> sepet)
     {
         if (sepet == null || !sepet.Any())
-            throw new GecersizVeriException("Sepet boş olamaz.");
+            throw new GecersizVeriException("The cart cannot be empty.");
 
         // Veritabanı işlemi için transaction başlatıyoruz (Atomik işlem)
         using var transaction = _db.Database.BeginTransaction();
@@ -60,7 +60,7 @@ public class SatisServisi
                 var urun = _db.Urunler.Find(item.urunId);
                 
                 if (urun == null)
-                    throw new GecersizVeriException($"{item.urunId} ID'li ürün bulunamadı.");
+                    throw new GecersizVeriException($"Product {item.urunId} was not found.");
 
                 oncekiStoklar.TryAdd(urun, (urun.StokAdedi, _db.Entry(urun).Property(u => u.StokAdedi).IsModified));
 

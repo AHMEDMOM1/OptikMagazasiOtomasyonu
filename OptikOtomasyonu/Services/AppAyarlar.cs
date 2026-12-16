@@ -27,7 +27,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Gemini API anahtarı okunurken hata: " + ex.Message);
+                Console.WriteLine("Could not read the Gemini API key: " + ex.Message);
                 return null;
             }
         }
@@ -49,7 +49,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine("AI API anahtarı okunurken hata: " + ex.Message);
+                Console.WriteLine("Could not read the AI API key: " + ex.Message);
                 return null;
             }
         }
@@ -106,7 +106,7 @@ namespace OptikOtomasyonu.Services
             catch (Exception ex)
             {
                 // Geliştirme aşamasında hataları izlemek için
-                Console.WriteLine($"Ayar okuma hatası ({anahtar}): {ex.Message}");
+                Console.WriteLine($"Could not read setting {anahtar}: {ex.Message}");
             }
             return null;
         }

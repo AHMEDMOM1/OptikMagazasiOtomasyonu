@@ -26,12 +26,13 @@ public class GeminiOptikAsistanServisi : IDisposable
     /// </summary>
     public async Task<string> ReceteyeGoreOneriAlAsync(GozRecetesi recete, string yuzSekli)
     {
-        if (recete == null) return "Hata: Reçete bilgisi bulunamadı.";
+        if (recete == null) return "No prescription was found.";
 
-        string prompt = $"Müşteri Yüz Şekli: {yuzSekli ?? "Belirtilmemiş"}. " +
-                        $"Reçete Detayları: Sağ Göz (Sph: {recete.SagSph}, Cyl: {recete.SagCyl}, Aks: {recete.SagAks}), " +
-                        $"Sol Göz (Sph: {recete.SolSph}, Cyl: {recete.SolCyl}, Aks: {recete.SolAks}), PD Mesafesi: {recete.PdMesafesi}. " +
-                        $"Bu verilere dayanarak en uygun cam indeksini (1.56, 1.61, 1.67, 1.74) ve yüz şekline en uygun çerçeve tipini profesyonel bir dille Türkçe olarak öner.";
+        string prompt = $"Customer face shape: {yuzSekli ?? "Not specified"}. " +
+                        $"Prescription: right eye (SPH: {recete.SagSph}, CYL: {recete.SagCyl}, axis: {recete.SagAks}), " +
+                        $"left eye (SPH: {recete.SolSph}, CYL: {recete.SolCyl}, axis: {recete.SolAks}), PD: {recete.PdMesafesi} mm. " +
+                        "Recommend a suitable lens index (1.56, 1.61, 1.67, 1.74) and frame style in professional English. " +
+                        "Explain that this is general guidance and fitting must be confirmed by an eye-care professional.";
 
         try
         {
@@ -48,11 +49,11 @@ public class GeminiOptikAsistanServisi : IDisposable
     /// </summary>
     public async Task<string> MagazaSorusuSorAsync(string soru, string magazaOzeti)
     {
-        if (string.IsNullOrWhiteSpace(soru)) return "Lütfen bir soru giriniz.";
+        if (string.IsNullOrWhiteSpace(soru)) return "Enter a question about the store.";
 
-        string prompt = $"Mağaza Mevcut Durum Özeti:\n{magazaOzeti}\n\n" +
-                        $"Soru: {soru}\n\n" +
-                        $"Lütfen yukarıdaki mağaza verilerini analiz ederek profesyonel bir optik mağaza yöneticisi gibi Türkçe cevap ver.";
+        string prompt = $"Current store summary:\n{magazaOzeti}\n\n" +
+                        $"Question: {soru}\n\n" +
+                        "Analyze only the supplied store data and respond in professional English as an optical store manager.";
         
         try
         {
@@ -60,7 +61,7 @@ public class GeminiOptikAsistanServisi : IDisposable
         }
         catch
         {
-            return "Şu an yapay zeka servislerine ulaşılamıyor. Lütfen internet bağlantınızı kontrol edin veya daha sonra tekrar deneyin.";
+            return "Online store analysis is unavailable. Configure an AI provider and check your connection, then try again. Prescription advice is still available offline.";
         }
     }
 
@@ -132,7 +133,7 @@ public class GeminiOptikAsistanServisi : IDisposable
             // Gemini de başarısız olursa offline heuristiğe düşer
         }
 
-        throw new Exception("Yapay zeka servisleri şu an yanıt vermiyor.");
+        throw new Exception("AI services are not responding.");
     }
 
     public void Dispose()
@@ -152,26 +153,26 @@ public class GeminiOptikAsistanServisi : IDisposable
 
         string camOnerisi = maxDiyoptri switch
         {
-            < 2.00 => "1.56 Standart İndeks Cam (Hafif numara)",
-            < 4.00 => "1.61 İnceltilmiş Cam (Estetik görünüm)",
-            < 6.00 => "1.67 Süper İnce Cam (Yüksek konfor)",
-            _ => "1.74 Ultra İnce Cam (Maksimum inceltme)"
+            < 2.00 => "1.56 standard-index lens (mild prescription)",
+            < 4.00 => "1.61 thin lens (a lighter appearance)",
+            < 6.00 => "1.67 extra-thin lens (higher prescription)",
+            _ => "1.74 ultra-thin lens (maximum thinning)"
         };
 
-        string yuzTipi = (yuzSekli ?? "Bilinmiyor").ToLower();
+        string yuzTipi = (yuzSekli ?? string.Empty).Trim().ToLowerInvariant();
         string cerceveOnerisi = yuzTipi switch
         {
-            "yuvarlak" => "Köşeli, kare veya dikdörtgen çerçeveler yüz hatlarınızı dengeler.",
-            "kare" => "Yuvarlak veya oval çerçeveler sert yüz hatlarını yumuşatır.",
-            "oval" => "Hemen hemen her çerçeve tipi uygundur, özellikle geniş modeller şık durur.",
-            "kalp" => "Alt kısmı daha geniş olan veya çerçevesiz modeller tercih edilmelidir.",
-            "dikdörtgen" => "Geniş köprülü ve yuvarlak hatlı çerçeveler yüzü daha kısa gösterir.",
-            _ => "Yüz tipinize uygun standart optik çerçeveler önerilir."
+            "yuvarlak" or "round" => "Angular, square or rectangular frames can balance rounded features.",
+            "kare" or "square" => "Round or oval frames can soften angular features.",
+            "oval" => "Most frame styles suit an oval face; wider designs can work especially well.",
+            "kalp" or "heart" => "Consider bottom-heavy or rimless frames to balance a wider forehead.",
+            "dikdörtgen" or "uzun" or "long" => "Deeper, rounded frames with a wide bridge can balance a longer face.",
+            _ => "Choose an optical frame that fits your face comfortably and securely."
         };
 
-        return $"[Çevrimdışı Asistan Önerisi]\n\n" +
-               $"Cam Seçimi: {camOnerisi}\n" +
-               $"Çerçeve Seçimi: {cerceveOnerisi}\n\n" +
-               $"(Not: Bu öneri yerel algoritmalar ile oluşturulmuştur. Daha detaylı analiz için internet bağlantısı gereklidir.)";
+        return $"[Offline assistant advice]\n\n" +
+               $"Lens recommendation: {camOnerisi}\n" +
+               $"Frame recommendation: {cerceveOnerisi}\n\n" +
+               "General guidance generated locally, not a clinical prescription. Confirm lens selection and fitting with an eye-care professional.";
     }
 }

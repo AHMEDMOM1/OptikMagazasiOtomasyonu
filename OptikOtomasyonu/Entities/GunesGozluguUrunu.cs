@@ -36,7 +36,7 @@ public class GunesGozluguUrunu : OptikUrun
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("UV koruma seviyesi bilgisi boş bırakılamaz.");
+                throw new GecersizVeriException("UV protection level is required.");
             
             _uvKorumaSeviyesi = value;
         }
@@ -82,7 +82,7 @@ public class GunesGozluguUrunu : OptikUrun
     public override decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
     {
         if (indirimYuzdesi < 0 || indirimYuzdesi > 100)
-            throw new GecersizVeriException("İndirim yüzdesi 0 ile 100 arasında olmalıdır.");
+            throw new GecersizVeriException("Discount must be between 0 and 100.");
 
         return base.IndirimliFiyatHesapla(indirimYuzdesi);
     }

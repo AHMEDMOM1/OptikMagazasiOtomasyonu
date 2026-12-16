@@ -8,10 +8,10 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraCharts;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
-using DevExpress.XtraLayout;
 using OptikOtomasyonu.Data;
 using OptikOtomasyonu.Entities;
 using OptikOtomasyonu.Services;
+using OptikOtomasyonu.Ui;
 
 namespace OptikOtomasyonu.Forms
 {
@@ -24,7 +24,6 @@ namespace OptikOtomasyonu.Forms
         private readonly UrunYonetimServisi _urunServis;
         private readonly SatisServisi _satisServis;
 
-        private LayoutControl _layoutControl;
         private ChartControl _chartCiro;
         private ChartControl _chartStok;
         private GridControl _gridKritikStok;
@@ -38,8 +37,9 @@ namespace OptikOtomasyonu.Forms
             _urunServis = urunServis;
             _satisServis = satisServis;
 
-            this.Text = "Mağaza Analiz ve Raporlama Paneli";
+            this.Text = "Reports and analytics | OPTIKA";
             this.Size = new Size(1200, 800);
+            this.MinimumSize = new Size(1080, 720);
             this.StartPosition = FormStartPosition.CenterParent;
             this.IconOptions.Image = null; // Gerekirse ikon eklenebilir
 
@@ -49,80 +49,64 @@ namespace OptikOtomasyonu.Forms
 
         private void InitializeUi()
         {
-            _layoutControl = new LayoutControl { Dock = DockStyle.Fill };
-            this.Controls.Add(_layoutControl);
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
+            this.Controls.Add(layout);
 
             // 1. Ciro Grafiği (Bar Chart)
-            _chartCiro = new ChartControl();
-            _chartCiro.Titles.Add(new ChartTitle { Text = "Kategori Bazlı Toplam Ciro (₺)" });
+            _chartCiro = new ChartControl { Dock = DockStyle.Fill };
+            _chartCiro.Titles.Add(new ChartTitle { Text = "Revenue by category (TRY)" });
             _chartCiro.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
-            Series ciroSeries = new Series("Ciro", ViewType.Bar);
+            Series ciroSeries = new Series("Revenue", ViewType.Bar);
             ciroSeries.LabelsVisibility = DevExpress.Utils.DefaultBoolean.True;
             _chartCiro.Series.Add(ciroSeries);
 
             // 2. Stok Grafiği (Pie Chart)
-            _chartStok = new ChartControl();
-            _chartStok.Titles.Add(new ChartTitle { Text = "Kategori Bazlı Stok Dağılımı" });
-            Series stokSeries = new Series("Stok", ViewType.Pie);
-            stokSeries.Label.TextPattern = "{A}: {V} Adet ({VP:P0})";
+            _chartStok = new ChartControl { Dock = DockStyle.Fill };
+            _chartStok.Titles.Add(new ChartTitle { Text = "Inventory by category" });
+            Series stokSeries = new Series("Stock", ViewType.Pie);
+            stokSeries.Label.TextPattern = "{A}: {V} units ({VP:P0})";
             _chartStok.Series.Add(stokSeries);
 
             // 3. Kritik Stok Izgarası
-            _gridKritikStok = new GridControl();
+            _gridKritikStok = new GridControl { Dock = DockStyle.Fill };
             _viewKritikStok = new GridView(_gridKritikStok);
             _gridKritikStok.MainView = _viewKritikStok;
             _viewKritikStok.OptionsBehavior.Editable = false;
             _viewKritikStok.OptionsView.ShowGroupPanel = false;
-            _viewKritikStok.ViewCaption = "Kritik Stok Uyarıları (5 Adet ve Altı)";
+            _viewKritikStok.ViewCaption = "Low stock • 5 units or fewer";
             _viewKritikStok.OptionsView.ShowViewCaption = true;
 
             // 4. Son Satışlar Izgarası
-            _gridSonSatislar = new GridControl();
+            _gridSonSatislar = new GridControl { Dock = DockStyle.Fill };
             _viewSonSatislar = new GridView(_gridSonSatislar);
             _gridSonSatislar.MainView = _viewSonSatislar;
             _viewSonSatislar.OptionsBehavior.Editable = false;
             _viewSonSatislar.OptionsView.ShowGroupPanel = false;
-            _viewSonSatislar.ViewCaption = "Son Gerçekleşen 10 Satış";
+            _viewSonSatislar.ViewCaption = "10 most recent sales";
             _viewSonSatislar.OptionsView.ShowViewCaption = true;
 
-            // Layout Grupları ve Yerleşim
-            var root = _layoutControl.Root;
-            root.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
-            root.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 100 });
-            root.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 55 });
-            root.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 45 });
-            
-            var groupGrafikler = root.AddGroup();
-            groupGrafikler.Text = "Satış ve Stok Analizi";
-            groupGrafikler.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
-            groupGrafikler.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
-            groupGrafikler.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
-            groupGrafikler.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 100 });
-            
-            // Grafiklerin yerleşimi (Yan yana)
-            var itemCiro = groupGrafikler.AddItem("Ciro Grafiği", _chartCiro);
-            itemCiro.TextVisible = false;
-            itemCiro.SizeConstraintsType = SizeConstraintsType.Default;
+            layout.Controls.Add(BuildReportGroup("Revenue and inventory", _chartCiro, _chartStok), 0, 0);
+            layout.Controls.Add(BuildReportGroup("Operational details", _gridKritikStok, _gridSonSatislar), 0, 1);
 
-            var itemStok = groupGrafikler.AddItem("Stok Grafiği", _chartStok);
-            itemStok.TextVisible = false;
-            itemStok.SizeConstraintsType = SizeConstraintsType.Default;
-            itemStok.OptionsTableLayoutItem.ColumnIndex = 1;
+            OptikTema.FrameWorkspace(this, "Reports and analytics", "Revenue trends, inventory health and recent sales");
+            OptikTema.ApplyChart(_chartCiro);
+            OptikTema.ApplyChart(_chartStok);
+        }
 
-            var groupTablolar = root.AddGroup();
-            groupTablolar.Text = "Operasyonel Detaylar";
-            groupTablolar.OptionsTableLayoutItem.RowIndex = 1;
-            groupTablolar.LayoutMode = DevExpress.XtraLayout.Utils.LayoutMode.Table;
-            groupTablolar.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
-            groupTablolar.OptionsTableLayoutGroup.ColumnDefinitions.Add(new ColumnDefinition { SizeType = SizeType.Percent, Width = 50 });
-            groupTablolar.OptionsTableLayoutGroup.RowDefinitions.Add(new RowDefinition { SizeType = SizeType.Percent, Height = 100 });
-
-            var itemKritik = groupTablolar.AddItem("Kritik Stok", _gridKritikStok);
-            itemKritik.TextVisible = false;
-            
-            var itemSatislar = groupTablolar.AddItem("Son Satışlar", _gridSonSatislar);
-            itemSatislar.TextVisible = false;
-            itemSatislar.OptionsTableLayoutItem.ColumnIndex = 1;
+        private static Control BuildReportGroup(string title, Control left, Control right)
+        {
+            var group = new GroupControl { Text = title, Dock = DockStyle.Fill, Padding = new Padding(8) };
+            var columns = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+            columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            columns.Controls.Add(left, 0, 0);
+            columns.Controls.Add(right, 1, 0);
+            group.Controls.Add(columns);
+            return group;
         }
 
         private void VerileriYukle()
@@ -136,7 +120,7 @@ namespace OptikOtomasyonu.Forms
                 {
                     foreach (var kvp in ciroVerisi)
                     {
-                        _chartCiro.Series[0].Points.Add(new SeriesPoint(kvp.Key, kvp.Value));
+                        _chartCiro.Series[0].Points.Add(new SeriesPoint(OptikTema.DisplayCategory(kvp.Key), kvp.Value));
                     }
                 }
 
@@ -147,7 +131,7 @@ namespace OptikOtomasyonu.Forms
                 {
                     foreach (var kvp in stokOzeti)
                     {
-                        _chartStok.Series[0].Points.Add(new SeriesPoint(kvp.Key, kvp.Value));
+                        _chartStok.Series[0].Points.Add(new SeriesPoint(OptikTema.DisplayCategory(kvp.Key), kvp.Value));
                     }
                 }
 
@@ -158,9 +142,9 @@ namespace OptikOtomasyonu.Forms
                     u.Barkod,
                     u.Marka,
                     u.ModelAdi,
-                    u.KategoriAdi,
+                    KategoriAdi = OptikTema.DisplayCategory(u.KategoriAdi),
                     Stok = u.StokAdedi,
-                    BirimFiyat = u.BirimFiyat.ToString("C2")
+                    BirimFiyat = OptikTema.FormatMoney(u.BirimFiyat)
                 }).ToList();
 
                 // 4. Son Satışları Yükle
@@ -170,11 +154,16 @@ namespace OptikOtomasyonu.Forms
                     .Select(s => new
                     {
                         Tarih = s.SatisTarihi.ToString("g"),
-                        Musteri = s.Musteri?.AdSoyad ?? "Genel Müşteri",
-                        Odeme = s.OdemeTipi,
-                        Tutar = s.ToplamTutar.ToString("C2")
+                        Musteri = s.Musteri?.AdSoyad ?? "Walk-in customer",
+                        Odeme = OptikTema.DisplayPayment(s.OdemeTipi),
+                        Tutar = OptikTema.FormatMoney(s.ToplamTutar)
                     }).ToList();
                 _gridSonSatislar.DataSource = sonSatislar;
+                OptikTema.SetColumnCaptions(_viewKritikStok,
+                    ("Barkod", "Barcode"), ("Marka", "Brand"), ("ModelAdi", "Model"),
+                    ("KategoriAdi", "Category"), ("Stok", "Units"), ("BirimFiyat", "Unit price"));
+                OptikTema.SetColumnCaptions(_viewSonSatislar,
+                    ("Tarih", "Date"), ("Musteri", "Customer"), ("Odeme", "Payment"), ("Tutar", "Total"));
 
                 // Görünüm İyileştirmeleri
                 _viewKritikStok.BestFitColumns();
@@ -183,9 +172,9 @@ namespace OptikOtomasyonu.Forms
             catch (Exception ex)
             {
                 XtraMessageBox.Show(
-                    $"Rapor verileri hazırlanırken bir hata oluştu:\n{ex.Message}", 
-                    "Sistem Hatası", 
-                    MessageBoxButtons.OK, 
+                    $"The report data could not be prepared:\n{ex.Message}",
+                    "Report error",
+                    MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );
             }

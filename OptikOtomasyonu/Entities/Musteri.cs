@@ -30,7 +30,7 @@ public class Musteri : IKayitVarligi
         set
         {
             if (string.IsNullOrWhiteSpace(value) || value.Length != 11 || !value.All(char.IsDigit))
-                throw new GecersizVeriException("TC Kimlik No tam olarak 11 haneli rakamlardan oluşmalıdır.");
+                throw new GecersizVeriException("Identity number must contain exactly 11 digits.");
             _tcKimlikNo = value;
         }
     }
@@ -43,7 +43,7 @@ public class Musteri : IKayitVarligi
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Müşteri adı ve soyadı boş bırakılamaz.");
+                throw new GecersizVeriException("Customer name is required.");
             _adSoyad = value;
         }
     }
@@ -56,7 +56,7 @@ public class Musteri : IKayitVarligi
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Telefon numarası boş bırakılamaz.");
+                throw new GecersizVeriException("Phone number is required.");
             _telefon = value;
         }
     }

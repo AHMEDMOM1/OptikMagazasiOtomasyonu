@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Windows.Forms;
 using OptikOtomasyonu.Forms;
+using DevExpress.LookAndFeel;
 
 namespace OptikOtomasyonu
 {
@@ -10,7 +11,7 @@ namespace OptikOtomasyonu
     /// </summary>
     internal static class Program
     {
-        private const string UygulamaAdi = "Optik Mağazası Otomasyonu";
+        private const string UygulamaAdi = "OPTIKA";
 
         /// <summary>
         /// Windows Forms ortamını hazırlar ve ana pencereyi açar.
@@ -21,6 +22,7 @@ namespace OptikOtomasyonu
             try
             {
                 ApplicationConfiguration.Initialize();
+                UserLookAndFeel.Default.SetSkinStyle("WXI");
 
                 // Veritabanı ve servislerin yaşam döngüsünü AnaForm yönetir.
                 using var anaForm = new AnaForm();
@@ -31,28 +33,28 @@ namespace OptikOtomasyonu
                 Environment.ExitCode = 1;
 
                 // Ayrıntılı hata bilgisi yalnızca hata ayıklama çıktısına yazılır.
-                Debug.WriteLine("Uygulama çalıştırılırken beklenmeyen hata:");
+                Debug.WriteLine("Unexpected application error:");
                 Debug.WriteLine(ex);
 
                 string hataAciklamasi = string.IsNullOrWhiteSpace(ex.Message)
-                    ? "Hata ayrıntısı bulunamadı."
+                    ? "No additional details are available."
                     : ex.Message;
 
                 string mesaj =
-                    "Uygulama başlatılırken veya çalışırken beklenmeyen bir hata oluştu."
+                    "An unexpected error occurred while starting or running the application."
                     + Environment.NewLine + Environment.NewLine
-                    + "Hata açıklaması: " + hataAciklamasi
+                    + "Details: " + hataAciklamasi
                     + Environment.NewLine + Environment.NewLine
-                    + "Lütfen uygulamayı yeniden başlatmayı deneyin."
+                    + "Please try restarting the application."
                     + Environment.NewLine
-                    + "Sorun devam ederse hata açıklamasını proje sorumlusuyla paylaşın."
+                    + "If the problem continues, share these details with the project maintainer."
                     + Environment.NewLine + Environment.NewLine
-                    + "Uygulama kapatılacaktır.";
+                    + "The application will now close.";
 
                 // Ana pencere oluşturulamamış olabileceği için sahip belirtilmez.
                 MessageBox.Show(
                     mesaj,
-                    UygulamaAdi + " - Uygulama Hatası",
+                    UygulamaAdi + " - Application error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }

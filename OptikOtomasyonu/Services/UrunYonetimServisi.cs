@@ -31,7 +31,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                throw new Exception("Ürün listesi yüklenirken bir hata oluştu: " + ex.Message);
+                throw new Exception("The product list could not be loaded: " + ex.Message);
             }
         }
 
@@ -43,11 +43,11 @@ namespace OptikOtomasyonu.Services
             try
             {
                 if (urun == null)
-                    throw new GecersizVeriException("Eklenecek ürün verisi boş olamaz.");
+                    throw new GecersizVeriException("Product details are required.");
 
                 // Barkod çakışma kontrolü
                 if (_db.Urunler.Any(u => u.Barkod == urun.Barkod))
-                    throw new GecersizVeriException($"{urun.Barkod} barkod numarası zaten kayıtlı.");
+                    throw new GecersizVeriException($"Barcode {urun.Barkod} is already registered.");
 
                 _db.Urunler.Add(urun);
                 _db.SaveChanges();
@@ -55,7 +55,7 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("Ürün ekleme işlemi başarısız: " + ex.Message);
+                throw new Exception("The product could not be added: " + ex.Message);
             }
         }
 
@@ -67,11 +67,11 @@ namespace OptikOtomasyonu.Services
             try
             {
                 if (urun == null)
-                    throw new GecersizVeriException("Güncellenecek ürün verisi boş olamaz.");
+                    throw new GecersizVeriException("Product details are required.");
 
                 var varolanUrun = _db.Urunler.AsNoTracking().FirstOrDefault(u => u.Id == urun.Id);
                 if (varolanUrun == null)
-                    throw new GecersizVeriException("Güncellenmek istenen ürün sistemde bulunamadı.");
+                    throw new GecersizVeriException("The product to update was not found.");
 
                 _db.Urunler.Update(urun);
                 _db.SaveChanges();
@@ -79,7 +79,7 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("Ürün güncelleme işlemi başarısız: " + ex.Message);
+                throw new Exception("The product could not be updated: " + ex.Message);
             }
         }
 
@@ -92,12 +92,12 @@ namespace OptikOtomasyonu.Services
             {
                 var urun = _db.Urunler.Find(id);
                 if (urun == null)
-                    throw new GecersizVeriException("Silinmek istenen ürün bulunamadı.");
+                    throw new GecersizVeriException("The product to delete was not found.");
 
                 // İlişkisel bütünlük kontrolü: Satış yapılmış ürün silinemez
                 bool satisVarMi = _db.SatisKalemleri.Any(sk => sk.OptikUrunId == id);
                 if (satisVarMi)
-                    throw new GecersizVeriException("Bu ürünün geçmiş satış hareketleri bulunduğu için silinemez. Stok miktarını 0 yaparak pasife alabilirsiniz.");
+                    throw new GecersizVeriException("A product with sales history cannot be deleted. Set its stock to 0 to mark it unavailable.");
 
                 _db.Urunler.Remove(urun);
                 _db.SaveChanges();
@@ -105,7 +105,7 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("Ürün silme işlemi başarısız: " + ex.Message);
+                throw new Exception("The product could not be deleted: " + ex.Message);
             }
         }
 
@@ -123,7 +123,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                throw new Exception("Stok özeti hesaplanırken bir hata oluştu: " + ex.Message);
+                throw new Exception("The stock summary could not be calculated: " + ex.Message);
             }
         }
 
@@ -141,7 +141,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                throw new Exception("Kritik stok raporu alınırken bir hata oluştu: " + ex.Message);
+                throw new Exception("The low-stock report could not be loaded: " + ex.Message);
             }
         }
 
@@ -156,7 +156,7 @@ namespace OptikOtomasyonu.Services
             }
             catch (Exception ex)
             {
-                throw new Exception("Ürün bilgisi getirilirken bir hata oluştu: " + ex.Message);
+                throw new Exception("Product details could not be loaded: " + ex.Message);
             }
         }
     }

@@ -35,7 +35,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value <= 0)
-                    throw new GecersizVeriException("Satış adedi en az 1 olmalıdır.");
+                    throw new GecersizVeriException("Sale quantity must be at least 1.");
                 _adet = value;
             }
         }
@@ -50,7 +50,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0)
-                    throw new GecersizVeriException("Birim satış fiyatı negatif olamaz.");
+                    throw new GecersizVeriException("Unit sale price cannot be negative.");
                 _birimSatisFiyati = value;
             }
         }
@@ -66,7 +66,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0)
-                    throw new GecersizVeriException("Satır toplamı negatif olamaz.");
+                    throw new GecersizVeriException("Line total cannot be negative.");
                 _satirToplami = value;
             }
         }
@@ -85,7 +85,7 @@ namespace OptikOtomasyonu.Entities
         public SatisKalemi(OptikUrun urun, int adet, decimal indirimYuzdesi = 0)
         {
             if (urun == null) 
-                throw new GecersizVeriException("Satış kalemi için ürün seçilmelidir.");
+                throw new GecersizVeriException("Select a product for the sale line.");
             
             if (adet > urun.StokAdedi)
                 throw new YetersizStokException(urun.Marka + " " + urun.ModelAdi, urun.StokAdedi);

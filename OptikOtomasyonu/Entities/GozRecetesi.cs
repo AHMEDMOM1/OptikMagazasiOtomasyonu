@@ -31,7 +31,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Reçete numarası boş bırakılamaz.");
+                    throw new GecersizVeriException("Prescription number is required.");
                 _receteNo = value;
             }
         }
@@ -45,7 +45,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Doktor adı boş bırakılamaz.");
+                    throw new GecersizVeriException("Doctor name is required.");
                 _doktorAdi = value;
             }
         }
@@ -70,7 +70,7 @@ namespace OptikOtomasyonu.Entities
             set
             {
                 if (value < 0) 
-                    throw new GecersizVeriException("PD (Gözbebeği mesafesi) negatif bir değer olamaz.");
+                    throw new GecersizVeriException("Pupillary distance cannot be negative.");
                 _pdMesafesi = value;
             }
         }

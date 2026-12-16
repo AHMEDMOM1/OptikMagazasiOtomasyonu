@@ -8,8 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- Öğrenci Bilgileri: Ahmed Al Hamed (225541606) -->
-    <Description>Optik Mağazası Otomasyonu - Nesne Tabanlı Programlama Dönem Ödevi</Description>
-    <ApplicationIcon />
+    <Description>OPTIKA optical store management - Object-oriented programming project</Description>
+    <ApplicationIcon>Assets\optika.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +30,12 @@
 
     <!-- AI Entegrasyonu ve JSON İşleme (Gemini API için) -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Assets\optika-logo.svg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

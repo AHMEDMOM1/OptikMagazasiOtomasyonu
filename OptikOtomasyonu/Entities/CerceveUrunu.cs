@@ -29,7 +29,7 @@ public class CerceveUrunu : OptikUrun
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Malzeme tipi bilgisi boş bırakılamaz.");
+                throw new GecersizVeriException("Frame material is required.");
             _malzemeTipi = value;
         }
     }
@@ -43,7 +43,7 @@ public class CerceveUrunu : OptikUrun
         set
         {
             if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Yüz tipi uyumu bilgisi boş bırakılamaz.");
+                throw new GecersizVeriException("Face-shape compatibility is required.");
             _yuzTipiUyumu = value;
         }
     }
@@ -57,7 +57,7 @@ public class CerceveUrunu : OptikUrun
         set
         {
             if (value <= 0)
-                throw new GecersizVeriException("Ekartman ölçüsü pozitif bir tam sayı olmalıdır.");
+                throw new GecersizVeriException("Lens width must be a positive whole number.");
             _ekartmanOlcusu = value;
         }
     }

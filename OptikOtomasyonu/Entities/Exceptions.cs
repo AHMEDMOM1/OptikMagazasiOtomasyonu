@@ -36,7 +36,7 @@ public class YetersizStokException : Exception
     /// <param name="urunAdi">Stoku yetersiz olan ürünün adı.</param>
     /// <param name="mevcutStok">Depoda bulunan güncel miktar.</param>
     public YetersizStokException(string urunAdi, int mevcutStok) 
-        : base(urunAdi + " için yetersiz stok! Mevcut: " + mevcutStok)
+        : base("Not enough stock for " + urunAdi + ". Available: " + mevcutStok)
     {
     }
 }
