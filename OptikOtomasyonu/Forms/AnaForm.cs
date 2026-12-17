@@ -41,11 +41,24 @@ namespace OptikOtomasyonu.Forms
         /// <summary>
         /// Veritabanı bağlamını ve iş servislerini oluşturur; form bileşenlerini hazırlar.
         /// </summary>
-        public AnaForm()
+        private readonly bool _dbDisposible;
+
+        /// <summary>
+        /// Veritaban? ba?lam?n? ve i? servislerini olu?turur; form bile?enlerini haz?rlar.
+        /// </summary>
+        public AnaForm() : this(new OptikDbContext(), dbDisposible: true)
         {
-            _db = new OptikDbContext();
+        }
+
+        /// <summary>
+        /// Test ve d?? kullan?m i?in ba?lam? d??ar?dan al?r.
+        /// </summary>
+        public AnaForm(OptikDbContext db, bool dbDisposible = false)
+        {
+            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _dbDisposible = dbDisposible;
             _urunServis = new UrunYonetimServisi(_db);
-            _satisServisi = new SatisServisi(_db);
+            _satisServis = new SatisServisi(_db);
             _aiServis = new GeminiOptikAsistanServisi();
 
             InitializeUi();
@@ -716,7 +729,8 @@ namespace OptikOtomasyonu.Forms
         /// </summary>
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
-            _db.Dispose();
+            if (_dbDisposible)
+                _db.Dispose();
             base.OnFormClosed(e);
         }
 
@@ -734,3 +748,4 @@ namespace OptikOtomasyonu.Forms
         }
     }
 }
+

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
@@ -28,7 +28,7 @@ namespace OptikOtomasyonu.UI
         public static readonly Color KirmiziKritikBg = Color.FromArgb(254, 226, 226);
 
         private static readonly Font GovdeYazisi = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        private static readonly Font KartBasligiYazisi = new Font("Segoe UI", 9.5F, FontStyle.SemiBold);
+        private static readonly Font KartBasligiYazisi = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         private static readonly Font DegerYazisi = new Font("Segoe UI", 20F, FontStyle.Bold);
         private static readonly Font SayfaBasligiYazisi = new Font("Segoe UI", 20F, FontStyle.Bold);
 
@@ -221,7 +221,7 @@ namespace OptikOtomasyonu.UI
             };
             rozet.Appearance.BackColor = rozetBg;
             rozet.Appearance.ForeColor = rozetYazi;
-            rozet.Appearance.Font = new Font("Segoe UI", 8.5F, FontStyle.SemiBold);
+            rozet.Appearance.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             rozet.Appearance.Options.UseBackColor = true;
             rozet.Appearance.Options.UseForeColor = true;
             rozet.Appearance.Options.UseFont = true;
@@ -277,3 +277,4 @@ namespace OptikOtomasyonu.UI
         }
     }
 }
+
