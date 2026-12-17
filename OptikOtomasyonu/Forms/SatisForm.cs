@@ -1,296 +1,554 @@
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
+using System.ComponentModel;
+using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using Microsoft.EntityFrameworkCore;
 using OptikOtomasyonu.Data;
 using OptikOtomasyonu.Entities;
 using OptikOtomasyonu.Services;
-using OptikOtomasyonu.Ui;
+using OptikOtomasyonu.UI;
 
-namespace OptikOtomasyonu.Forms
+namespace OptikOtomasyonu.Forms;
+
+// XtraForm'dan kalıtım alır; kullanıcı etkileşimini yönetir, satış iş kurallarını servise devreder.
+public class SatisForm : XtraForm
 {
-    /// <summary>
-    /// Satış işlemlerinin gerçekleştirildiği form.
-    /// Müşteri seçimi, reçete eşleştirme ve sepet yönetimini sağlar.
-    /// </summary>
-    public class SatisForm : XtraForm
+    private readonly OptikDbContext _db;
+    private readonly SatisServisi _satisServis;
+    private readonly BindingList<SepetSatiri> _sepet = new();
+    private readonly CultureInfo _kultur = CultureInfo.GetCultureInfo("tr-TR");
+
+    private readonly LookUpEdit _musteri = new();
+    private readonly LookUpEdit _recete = new();
+    private readonly LookUpEdit _urun = new();
+    private readonly SpinEdit _adet = new();
+    private readonly SpinEdit _indirim = new();
+    private readonly ComboBoxEdit _odeme = new();
+    private readonly GridControl _grid = new();
+    private readonly GridView _view = new();
+    private readonly LabelControl _araToplam = new();
+    private readonly LabelControl _genelToplam = new();
+    private readonly LabelControl _sepetBilgi = new();
+    private readonly SimpleButton _tamamla = new();
+
+    private List<OptikUrun> _urunler = new();
+    private bool _islemSuruyor;
+
+    // Bağımlılıklar dışarıdan alınır; paylaşılan DbContext'in yaşam süresini bu form yönetmez.
+    public SatisForm(OptikDbContext db, SatisServisi satisServis)
     {
-        private readonly OptikDbContext _db;
-        private readonly SatisServisi _satisServis;
-        private readonly List<SepetKalemiViewModel> _sepet = new();
+        _db = db ?? throw new ArgumentNullException(nameof(db));
+        _satisServis = satisServis ?? throw new ArgumentNullException(nameof(satisServis));
 
-        private LookUpEdit lueMusteri, lueRecete, lueUrun;
-        private SpinEdit seAdet, seIndirim;
-        private ComboBoxEdit cbOdemeTipi;
-        private GridControl gcSepet;
-        private GridView gvSepet;
-        private LabelControl lblToplamTutar;
+        InitializeUi();
+        Shown += (_, _) => GuvenliCalistir(VerileriYukle);
+    }
 
-        public SatisForm(OptikDbContext db, SatisServisi satisServis)
+    private void InitializeUi()
+    {
+        StitchTemaYonetici.FormuStille(this, "Satış & Kasa");
+        MinimumSize = new Size(1080, 720);
+        Size = new Size(1280, 800);
+
+        var root = new TableLayoutPanel
         {
-            _db = db;
-            _satisServis = satisServis;
-            this.Text = "New sale | OPTIKA";
-            this.Size = new System.Drawing.Size(1120, 760);
-            this.MinimumSize = new System.Drawing.Size(1020, 680);
-            this.StartPosition = FormStartPosition.CenterParent;
-            InitializeUi();
-            VerileriYukle();
+            Dock = DockStyle.Fill,
+            Padding = new Padding(24),
+            BackColor = StitchTemaYonetici.TuvalArkaPlan,
+            ColumnCount = 1,
+            RowCount = 2
+        };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var header = StitchTemaYonetici.UstBaslikOlustur(
+            "Satış & Kasa",
+            "Yeni satış oluşturun, sepeti kontrol edin ve ödemeyi tamamlayın.");
+        header.Dock = DockStyle.Fill;
+        root.Controls.Add(header, 0, 0);
+
+        var workspace = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
+        workspace.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
+        workspace.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.Controls.Add(workspace, 0, 1);
+        Controls.Add(root);
+
+        var left = KartOlustur();
+        left.Margin = new Padding(0, 16, 12, 0);
+        var right = KartOlustur();
+        right.Margin = new Padding(12, 16, 0, 0);
+        workspace.Controls.Add(left, 0, 0);
+        workspace.Controls.Add(right, 1, 0);
+
+        var pos = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 5
+        };
+        pos.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        foreach (var height in new[] { 80, 80, 54 })
+        {
+            pos.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         }
+        pos.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        pos.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        left.Controls.Add(pos);
 
-        private void InitializeUi()
+        var customerRow = SatirOlustur(50, 50);
+        LookupHazirla(_musteri, "Müşteri seçin");
+        LookupHazirla(_recete, "Reçetesiz satış");
+        _recete.Enabled = false;
+        _recete.Properties.Buttons.Add(new EditorButton(ButtonPredefines.Clear));
+        _recete.ButtonClick += (_, e) =>
         {
-            var mainPanel = new PanelControl { Dock = DockStyle.Fill };
-
-            // Üst Panel: Seçimler
-            var topPanel = new GroupControl
+            if (e.Button.Kind == ButtonPredefines.Clear)
             {
-                Text = "Customer and product selection",
-                Dock = DockStyle.Top,
-                Height = 160
-            };
-
-            // Müşteri Seçimi
-            new LabelControl { Text = "Customer", Location = new System.Drawing.Point(15, 35), Parent = topPanel };
-            lueMusteri = new LookUpEdit { Location = new System.Drawing.Point(100, 32), Width = 250, Parent = topPanel };
-            lueMusteri.Properties.DisplayMember = "AdSoyad";
-            lueMusteri.Properties.ValueMember = "Id";
-            lueMusteri.Properties.NullText = "Select a customer…";
-            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("AdSoyad", "Customer name"));
-            lueMusteri.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("TcKimlikNo", "Identity number"));
-            lueMusteri.EditValueChanged += (s, e) => ReceteleriFiltrele();
-
-            // Reçete Seçimi (Opsiyonel)
-            new LabelControl { Text = "Prescription", Location = new System.Drawing.Point(15, 65), Parent = topPanel };
-            lueRecete = new LookUpEdit { Location = new System.Drawing.Point(100, 62), Width = 250, Parent = topPanel };
-            lueRecete.Properties.DisplayMember = "ReceteNo";
-            lueRecete.Properties.ValueMember = "Id";
-            lueRecete.Properties.NullText = "No prescription";
-            lueRecete.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("ReceteNo", "Prescription no."));
-
-            // Ürün Seçimi
-            new LabelControl { Text = "Product", Location = new System.Drawing.Point(400, 35), Parent = topPanel };
-            lueUrun = new LookUpEdit { Location = new System.Drawing.Point(480, 32), Width = 350, Parent = topPanel };
-            lueUrun.Properties.DisplayMember = "OzetBilgi";
-            lueUrun.Properties.ValueMember = "Id";
-            lueUrun.Properties.NullText = "Select a product…";
-            lueUrun.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("OzetBilgi", "Product and availability"));
-            lueUrun.Properties.Columns.Add(new DevExpress.XtraEditors.Controls.LookUpColumnInfo("BirimFiyat", "Unit price"));
-
-            new LabelControl { Text = "Quantity", Location = new System.Drawing.Point(400, 65), Parent = topPanel };
-            seAdet = new SpinEdit { Location = new System.Drawing.Point(480, 62), Width = 70, Parent = topPanel };
-            seAdet.Properties.MinValue = 1;
-            seAdet.Properties.MaxValue = 1000;
-            seAdet.Value = 1;
-
-            new LabelControl { Text = "Discount %", Location = new System.Drawing.Point(570, 65), Parent = topPanel };
-            seIndirim = new SpinEdit { Location = new System.Drawing.Point(640, 62), Width = 70, Parent = topPanel };
-            seIndirim.Properties.MinValue = 0;
-            seIndirim.Properties.MaxValue = 100;
-            seIndirim.Value = 0;
-
-            var btnEkle = new SimpleButton
-            {
-                Text = "Add to cart",
-                Location = new System.Drawing.Point(480, 100),
-                Width = 120,
-                Height = 36,
-                Parent = topPanel,
-                ImageOptions = { ImageUri = { Uri = "Add;Size16x16" } }
-            };
-            btnEkle.Click += SepeteEkle_Click;
-
-            // Sepet Izgarası
-            gcSepet = new GridControl { Dock = DockStyle.Fill, Parent = mainPanel };
-            gvSepet = new GridView(gcSepet);
-            gcSepet.MainView = gvSepet;
-            gvSepet.OptionsView.ShowGroupPanel = false;
-            gvSepet.OptionsBehavior.Editable = false;
-
-            // Alt Panel (Ödeme ve Onay)
-            var bottomPanel = new PanelControl { Dock = DockStyle.Bottom, Height = 70, Parent = mainPanel };
-
-            new LabelControl { Text = "Payment", Location = new System.Drawing.Point(15, 25), Parent = bottomPanel };
-            cbOdemeTipi = new ComboBoxEdit { Location = new System.Drawing.Point(100, 22), Width = 150, Parent = bottomPanel };
-            cbOdemeTipi.Properties.Items.AddRange(new[] { "Cash", "Credit card", "Bank transfer", "Electronic transfer" });
-            cbOdemeTipi.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            cbOdemeTipi.SelectedIndex = 0;
-
-            lblToplamTutar = new LabelControl
-            {
-                Text = "Total: " + OptikTema.FormatMoney(0),
-                Appearance = { Font = new System.Drawing.Font("Segoe UI Semibold", 18, System.Drawing.FontStyle.Bold), ForeColor = OptikTema.Primary },
-                Location = new System.Drawing.Point(300, 20),
-                AutoSizeMode = LabelAutoSizeMode.Default,
-                Parent = bottomPanel
-            };
-
-            var btnSatisTamamla = new SimpleButton
-            {
-                Text = "Complete sale",
-                Location = new System.Drawing.Point(750, 15),
-                Size = new System.Drawing.Size(160, 40),
-                Parent = bottomPanel,
-                Appearance = { Font = new System.Drawing.Font("Tahoma", 10, System.Drawing.FontStyle.Bold) }
-            };
-            btnSatisTamamla.Click += SatisiTamamla_Click;
-            bottomPanel.Resize += (_, _) => btnSatisTamamla.Left = bottomPanel.ClientSize.Width - btnSatisTamamla.Width - 18;
-
-            this.Controls.Add(mainPanel);
-            this.Controls.Add(topPanel);
-            OptikTema.FrameWorkspace(this, "New sale", "Select a customer, build a cart and complete payment");
-        }
-
-        private void VerileriYukle()
-        {
-            try
-            {
-                lueMusteri.Properties.DataSource = _db.Musteriler.AsNoTracking().ToList();
-                lueUrun.Properties.DataSource = _db.Urunler.AsNoTracking()
-                    .Select(u => new
-                    {
-                        u.Id,
-                        OzetBilgi = u.Marka + " " + u.ModelAdi + " (" + OptikTema.DisplayCategory(u.KategoriAdi) + ", " + u.StokAdedi + " in stock)",
-                        u.BirimFiyat
-                    }).ToList();
-
-                gcSepet.DataSource = _sepet;
-                OptikTema.SetColumnCaptions(gvSepet,
-                    ("UrunAdi", "Product"), ("Adet", "Quantity"),
-                    ("BirimFiyat", "Unit price"), ("IndirimYuzdesi", "Discount %"),
-                    ("SatirToplami", "Line total"));
-                if (gvSepet.Columns["UrunId"] != null) gvSepet.Columns["UrunId"].Visible = false;
+                _recete.EditValue = null;
             }
-            catch (Exception ex)
+        };
+        _musteri.EditValueChanged += (_, _) => GuvenliCalistir(ReceteleriYukle);
+        customerRow.Controls.Add(AlanOlustur("Müşteri *", _musteri), 0, 0);
+        customerRow.Controls.Add(AlanOlustur("Reçete • isteğe bağlı", _recete), 1, 0);
+        pos.Controls.Add(customerRow, 0, 0);
+
+        var productRow = SatirOlustur(56, 20, 24);
+        LookupHazirla(_urun, "Barkod, marka veya model seçin");
+
+        _adet.Properties.MinValue = 1;
+        _adet.Properties.MaxValue = 100000;
+        _adet.Properties.IsFloatValue = false;
+        _adet.Properties.EditMask = "n0";
+        _adet.Value = 1;
+
+        _indirim.Properties.MinValue = 0;
+        _indirim.Properties.MaxValue = 100;
+        _indirim.Properties.EditMask = "n2";
+
+        productRow.Controls.Add(AlanOlustur("Ürün", _urun), 0, 0);
+        productRow.Controls.Add(AlanOlustur("Adet", _adet), 1, 0);
+        productRow.Controls.Add(AlanOlustur("İndirim (%)", _indirim), 2, 0);
+        pos.Controls.Add(productRow, 0, 1);
+
+        var ekle = new SimpleButton
+        {
+            Text = "Sepete Ekle",
+            Dock = DockStyle.Right,
+            Width = 160,
+            Margin = new Padding(0, 6, 0, 8)
+        };
+        StitchTemaYonetici.BirincilButonStille(ekle);
+        ekle.Click += (_, _) => GuvenliCalistir(SepeteEkle);
+        pos.Controls.Add(ekle, 0, 2);
+
+        _grid.Dock = DockStyle.Fill;
+        _grid.MainView = _view;
+        _grid.ViewCollection.Add(_view);
+
+        StitchTemaYonetici.GridStille(_view);
+        _view.OptionsBehavior.Editable = false;
+        _view.OptionsBehavior.AutoPopulateColumns = false;
+        _view.OptionsView.ShowGroupPanel = false;
+        _view.OptionsView.ShowIndicator = false;
+        _view.RowHeight = 40;
+
+        foreach (var column in new[]
+        {
+            (nameof(SepetSatiri.UrunAdi), "Ürün"),
+            (nameof(SepetSatiri.Adet), "Adet"),
+            (nameof(SepetSatiri.IndirimYuzdesi), "İndirim %"),
+            (nameof(SepetSatiri.Toplam), "KDV Dahil Tutar")
+        })
+        {
+            var gridColumn = _view.Columns.AddVisible(column.Item1, column.Item2);
+            if (column.Item1 == nameof(SepetSatiri.Toplam))
             {
-                XtraMessageBox.Show("The sale data could not be loaded: " + ex.Message, "Load error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                gridColumn.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+                gridColumn.DisplayFormat.FormatString = "n2 '₺'";
+            }
+            else if (column.Item1 == nameof(SepetSatiri.IndirimYuzdesi))
+            {
+                gridColumn.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+                gridColumn.DisplayFormat.FormatString = "n2";
             }
         }
 
-        private void ReceteleriFiltrele()
+        _grid.DataSource = _sepet;
+        pos.Controls.Add(_grid, 0, 3);
+
+        var sil = new SimpleButton
         {
-            if (lueMusteri.EditValue is int musteriId)
+            Text = "Seçili Satırı Kaldır",
+            Dock = DockStyle.Left,
+            Width = 170
+        };
+        StitchTemaYonetici.TehlikeButonStille(sil);
+        sil.Click += (_, _) => GuvenliCalistir(() =>
+        {
+            if (_view.GetFocusedRow() is SepetSatiri satir)
             {
-                lueRecete.Properties.DataSource = _db.Receteler
-                    .Where(r => r.MusteriId == musteriId)
-                    .AsNoTracking()
-                    .ToList();
-                lueRecete.EditValue = null;
+                _sepet.Remove(satir);
+                ToplamlariGuncelle();
             }
-            else
-            {
-                lueRecete.Properties.DataSource = null;
-                lueRecete.EditValue = null;
-            }
+        });
+        pos.Controls.Add(sil, 0, 4);
+
+        var summary = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoScroll = true,
+            ColumnCount = 1,
+            RowCount = 9
+        };
+        summary.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        foreach (var height in new[] { 64, 44, 36, 48, 36, 62, 88, 64 })
+        {
+            summary.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        }
+        summary.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        right.Controls.Add(summary);
+
+        summary.Controls.Add(Yazi("Sipariş Özeti & Ödeme", 11, FontStyle.Bold), 0, 0);
+        _sepetBilgi.Dock = DockStyle.Fill;
+        _sepetBilgi.AutoSizeMode = LabelAutoSizeMode.None;
+        _sepetBilgi.Appearance.Font = new Font("Segoe UI", 9.5f);
+        _sepetBilgi.Appearance.ForeColor = StitchTemaYonetici.MetinSoluk;
+        summary.Controls.Add(_sepetBilgi, 0, 1);
+        summary.Controls.Add(Yazi("Ara Toplam • indirim sonrası, KDV hariç"), 0, 2);
+        summary.Controls.Add(_araToplam, 0, 3);
+        summary.Controls.Add(Yazi("KDV Dahil Genel Toplam"), 0, 4);
+        summary.Controls.Add(_genelToplam, 0, 5);
+
+        foreach (var label in new[] { _araToplam, _genelToplam })
+        {
+            label.AutoSizeMode = LabelAutoSizeMode.None;
+            label.Dock = DockStyle.Fill;
+            label.Appearance.Font = new Font("Consolas", 20, FontStyle.Bold);
+            label.Appearance.ForeColor = StitchTemaYonetici.OptikTurkuaz;
         }
 
-        private void SepeteEkle_Click(object sender, EventArgs e)
+        _odeme.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
+        _odeme.Properties.Items.AddRange(new[] { "Nakit", "Kredi Karti", "Havale/EFT" });
+        _odeme.SelectedIndex = 0;
+        summary.Controls.Add(AlanOlustur("Ödeme Tipi", _odeme), 0, 6);
+
+        _tamamla.Text = "Satışı Tamamla";
+        _tamamla.Dock = DockStyle.Fill;
+        StitchTemaYonetici.BirincilButonStille(_tamamla);
+        _tamamla.Click += SatisiTamamla;
+        summary.Controls.Add(_tamamla, 0, 7);
+
+        ToplamlariGuncelle();
+    }
+
+    private void VerileriYukle()
+    {
+        // Salt okunur seçim listeleri değişiklik takibine alınmaz.
+        _musteri.Properties.DataSource = _db.Musteriler
+            .AsNoTracking()
+            .OrderBy(m => m.AdSoyad)
+            .Select(m => new { m.Id, Ad = m.AdSoyad })
+            .ToList();
+
+        _urunler = _db.Urunler
+            .AsNoTracking()
+            .OrderBy(u => u.Marka)
+            .ThenBy(u => u.ModelAdi)
+            .ToList();
+
+        _urun.Properties.DataSource = _urunler.Select(u => new
         {
-            if (lueUrun.EditValue is int urunId)
+            u.Id,
+            Ad = $"{u.Barkod} • {u.Marka} {u.ModelAdi} • Stok: {u.StokAdedi}"
+        }).ToList();
+
+        ReceteleriYukle();
+    }
+
+    private void ReceteleriYukle()
+    {
+        // Müşteri değiştiğinde eski reçete seçimi temizlenerek yanlış ilişki kurulması önlenir.
+        _recete.EditValue = null;
+        _recete.Properties.DataSource = null;
+        _recete.Enabled = false;
+
+        if (_musteri.EditValue is not int id || id <= 0)
+        {
+            return;
+        }
+
+        _recete.Properties.DataSource = _db.Receteler
+            .AsNoTracking()
+            .Where(r => r.MusteriId == id)
+            .OrderByDescending(r => r.MuayeneTarihi)
+            .Select(r => new { r.Id, Ad = r.ReceteNo + " • " + r.DoktorAdi })
+            .ToList();
+
+        _recete.Enabled = true;
+    }
+
+    private void SepeteEkle()
+    {
+        if (_urun.EditValue is not int id)
+        {
+            throw new GecersizVeriException("Lütfen listeden bir ürün seçin.");
+        }
+
+        var urun = _urunler.FirstOrDefault(u => u.Id == id)
+            ?? throw new GecersizVeriException("Ürün bulunamadı. Ekranı yeniden açıp deneyin.");
+
+        if (_adet.EditValue == null ||
+            _adet.Value < 1 ||
+            _adet.Value > _adet.Properties.MaxValue ||
+            decimal.Truncate(_adet.Value) != _adet.Value)
+        {
+            throw new GecersizVeriException("Adet, 1 ile 100.000 arasında bir tam sayı olmalıdır.");
+        }
+
+        if (_indirim.EditValue == null || _indirim.Value < 0 || _indirim.Value > 100)
+        {
+            throw new GecersizVeriException("İndirim yüzdesi 0 ile 100 arasında olmalıdır.");
+        }
+
+        var adet = decimal.ToInt32(_adet.Value);
+        var sepettekiAdet = _sepet.Where(s => s.UrunId == id).Sum(s => (long)s.Adet);
+        if (sepettekiAdet + adet > urun.StokAdedi)
+        {
+            throw new YetersizStokException(urun.ModelAdi, urun.StokAdedi);
+        }
+
+        // Çok biçimlilik: ürünün gerçek türüne ait fiyat/KDV davranışı entity üzerinden çalışır.
+        var toplam = decimal.Round(urun.IndirimliFiyatHesapla(_indirim.Value) * adet, 2);
+        var araToplam = decimal.Round(urun.BirimFiyat * (1 - _indirim.Value / 100) * adet, 2);
+
+        if (araToplam < 0 || toplam < 0)
+        {
+            throw new GecersizVeriException("Ürün fiyatı geçersiz. Ürün kaydını kontrol edin.");
+        }
+
+        _sepet.Add(new SepetSatiri
+        {
+            UrunId = id,
+            UrunAdi = $"{urun.Marka} {urun.ModelAdi}",
+            Adet = adet,
+            IndirimYuzdesi = _indirim.Value,
+            AraToplam = araToplam,
+            Toplam = toplam
+        });
+
+        ToplamlariGuncelle();
+    }
+
+    private void SatisiTamamla(object sender, EventArgs e)
+    {
+        if (_islemSuruyor)
+        {
+            return;
+        }
+
+        _islemSuruyor = true;
+        _tamamla.Enabled = false;
+
+        try
+        {
+            if (_musteri.EditValue is not int id || id <= 0 || _sepet.Count == 0)
             {
-                var urun = _db.Urunler.Find(urunId);
-                if (urun == null) return;
+                throw new GecersizVeriException("Müşteri seçin ve sepete en az bir ürün ekleyin.");
+            }
 
-                var mevcutSepetAdedi = _sepet.Where(x => x.UrunId == urunId).Sum(x => x.Adet);
-                int talepEdilenAdet = (int)seAdet.Value;
+            if (_odeme.SelectedIndex < 0 || string.IsNullOrWhiteSpace(_odeme.Text))
+            {
+                throw new GecersizVeriException("Ödeme tipini seçin.");
+            }
 
-                if (urun.StokAdedi < (mevcutSepetAdedi + talepEdilenAdet))
+            int? receteId = null;
+            if (_recete.EditValue != null && _recete.EditValue != DBNull.Value)
+            {
+                if (_recete.EditValue is not int seciliReceteId ||
+                    !_db.Receteler.AsNoTracking().Any(r => r.Id == seciliReceteId && r.MusteriId == id))
                 {
-                    XtraMessageBox.Show($"Not enough stock. Available: {urun.StokAdedi}; already in cart: {mevcutSepetAdedi}.", "Stock warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    throw new GecersizVeriException("Seçili reçete müşteriye ait değil veya artık mevcut değil.");
                 }
 
-                var kalem = new SepetKalemiViewModel
-                {
-                    UrunId = urun.Id,
-                    UrunAdi = urun.Marka + " " + urun.ModelAdi,
-                    Adet = talepEdilenAdet,
-                    BirimFiyat = urun.IndirimliFiyatHesapla(seIndirim.Value),
-                    IndirimYuzdesi = seIndirim.Value
-                };
-
-                _sepet.Add(kalem);
-                gvSepet.RefreshData();
-                ToplamTutarGuncelle();
-            }
-            else
-            {
-                XtraMessageBox.Show("Select a product before adding it to the cart.", "Selection required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        private void ToplamTutarGuncelle()
-        {
-            decimal toplam = _sepet.Sum(x => x.SatirToplami);
-            lblToplamTutar.Text = "Total: " + OptikTema.FormatMoney(toplam);
-        }
-
-        private void SatisiTamamla_Click(object sender, EventArgs e)
-        {
-            if (lueMusteri.EditValue == null)
-            {
-                XtraMessageBox.Show("Select a customer before completing the sale.", "Selection required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                receteId = seciliReceteId;
             }
 
-            if (!_sepet.Any())
-            {
-                XtraMessageBox.Show("The cart is empty. Add a product before completing the sale.", "Cart is empty", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+            // Form yalnızca seçimleri aktarır; kalıcı satış ve stok işlemleri servisin sorumluluğudur.
+            _satisServis.SatisOlustur(
+                id,
+                receteId,
+                _odeme.Text,
+                _sepet.Select(s => (
+                    urunId: s.UrunId,
+                    adet: s.Adet,
+                    indirimYuzdesi: s.IndirimYuzdesi)).ToList());
 
+            _sepet.Clear();
+            _urun.EditValue = null;
+            _recete.EditValue = null;
+            _adet.Value = 1;
+            _indirim.Value = 0;
+            ToplamlariGuncelle();
+
+            XtraMessageBox.Show(
+                this,
+                "Satış başarıyla tamamlandı.",
+                "Satış & Kasa",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            // Yenileme hatası, tamamlanan satışın başarısız olduğu izlenimini vermemelidir.
             try
             {
-                int musteriId = (int)lueMusteri.EditValue;
-                int? receteId = (int?)lueRecete.EditValue;
-                string odemeTipi = cbOdemeTipi.SelectedIndex switch
-                {
-                    0 => "Nakit",
-                    1 => "Kredi Kartı",
-                    2 => "Havale",
-                    3 => "EFT",
-                    _ => cbOdemeTipi.Text
-                };
-
-                var sepetListesi = _sepet.Select(s => (s.UrunId, s.Adet, s.IndirimYuzdesi)).ToList();
-
-                // Servis katmanı üzerinden satışı gerçekleştir (Senkron çağrı, UI bloklaması için try-catch içinde)
-                _satisServis.SatisOlustur(musteriId, receteId, odemeTipi, sepetListesi);
-
-                XtraMessageBox.Show("Sale completed successfully.", "Sale completed", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.DialogResult = DialogResult.OK;
-                this.Close();
+                VerileriYukle();
             }
-            catch (YetersizStokException ex)
+            catch (Exception)
             {
-                XtraMessageBox.Show(ex.Message, "Stock error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            catch (GecersizVeriException ex)
-            {
-                XtraMessageBox.Show(ex.Message, "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                XtraMessageBox.Show("The sale could not be completed: " + ex.Message, "Sale error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                HataGoster("Satış kaydedildi; seçim listeleri yenilenemedi. Yeni satıştan önce ekranı yeniden açın.");
             }
         }
-
-        /// <summary>
-        /// GridControl'de gösterilecek geçici sepet modeli.
-        /// </summary>
-        private class SepetKalemiViewModel
+        catch (YetersizStokException ex)
         {
-            public int UrunId { get; set; }
-            public string UrunAdi { get; set; }
-            public int Adet { get; set; }
-            public decimal BirimFiyat { get; set; }
-            public decimal IndirimYuzdesi { get; set; }
-            public decimal SatirToplami => BirimFiyat * Adet;
+            HataGoster(ex.Message);
         }
+        catch (GecersizVeriException ex)
+        {
+            HataGoster(ex.Message);
+        }
+        catch (Exception)
+        {
+            HataGoster("Satış tamamlanamadı. Yeniden denemeden önce satış kayıtlarını ve veritabanı bağlantısını kontrol edin.");
+        }
+        finally
+        {
+            _islemSuruyor = false;
+            ToplamlariGuncelle();
+        }
+    }
+
+    private void ToplamlariGuncelle()
+    {
+        _araToplam.Text = _sepet.Sum(s => s.AraToplam).ToString("C2", _kultur);
+        _genelToplam.Text = _sepet.Sum(s => s.Toplam).ToString("C2", _kultur);
+        _sepetBilgi.Text = $"{_sepet.Count} satır • {_sepet.Sum(s => (long)s.Adet)} ürün";
+        _tamamla.Enabled = !_islemSuruyor && _sepet.Count > 0;
+    }
+
+    // Ortak hata yönetimi tek metotta kapsüllenerek olay işleyicilerindeki tekrar azaltılır.
+    private void GuvenliCalistir(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (YetersizStokException ex)
+        {
+            HataGoster(ex.Message);
+        }
+        catch (GecersizVeriException ex)
+        {
+            HataGoster(ex.Message);
+        }
+        catch (Exception)
+        {
+            HataGoster("İşlem gerçekleştirilemedi. Verileri ve veritabanı bağlantısını kontrol edin.");
+        }
+    }
+
+    private void HataGoster(string mesaj)
+    {
+        XtraMessageBox.Show(this, mesaj, "Satış & Kasa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    private static PanelControl KartOlustur()
+    {
+        var panel = new PanelControl
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(16)
+        };
+        StitchTemaYonetici.KartPanelStille(panel);
+        return panel;
+    }
+
+    private static LabelControl Yazi(string text, float size = 9.5f, FontStyle style = FontStyle.Regular)
+    {
+        var label = new LabelControl
+        {
+            Text = text,
+            Dock = DockStyle.Fill,
+            AutoSizeMode = LabelAutoSizeMode.None
+        };
+        label.Appearance.Font = new Font("Segoe UI", size, style);
+        label.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
+        label.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+        return label;
+    }
+
+    private static TableLayoutPanel SatirOlustur(params float[] widths)
+    {
+        var panel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = widths.Length,
+            RowCount = 1
+        };
+        foreach (var width in widths)
+        {
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
+        }
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        return panel;
+    }
+
+    private static Control AlanOlustur(string title, Control editor)
+    {
+        var panel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(0, 0, 8, 8)
+        };
+        editor.Dock = DockStyle.Top;
+
+        var label = Yazi(title);
+        label.Dock = DockStyle.Top;
+        label.Height = 26;
+
+        panel.Controls.Add(editor);
+        panel.Controls.Add(label);
+        return panel;
+    }
+
+    private static void LookupHazirla(LookUpEdit edit, string prompt)
+    {
+        edit.Properties.DisplayMember = "Ad";
+        edit.Properties.ValueMember = "Id";
+        edit.Properties.NullText = prompt;
+        edit.Properties.Columns.Add(new LookUpColumnInfo("Ad", "Seçim"));
+        edit.Properties.SearchMode = SearchMode.AutoFilter;
+        edit.Properties.TextEditStyle = TextEditStyles.Standard;
+    }
+
+    // Veritabanı entity'si değildir; yalnızca sepetin ekranda gösterilecek verilerini taşır.
+    public sealed class SepetSatiri
+    {
+        public int UrunId { get; set; }
+        public string UrunAdi { get; set; } = string.Empty;
+        public int Adet { get; set; }
+        public decimal IndirimYuzdesi { get; set; }
+        public decimal AraToplam { get; set; }
+        public decimal Toplam { get; set; }
     }
 }
