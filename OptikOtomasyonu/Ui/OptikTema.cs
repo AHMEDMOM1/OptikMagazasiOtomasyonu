@@ -1,9 +1,15 @@
+using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Linq;
 using System.Windows.Forms;
 using DevExpress.Utils;
+using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
+using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Grid;
 using OptikOtomasyonu.Entities;
 
@@ -11,296 +17,334 @@ namespace OptikOtomasyonu.Ui;
 
 public static class OptikTema
 {
-    public static readonly Color Ink = Color.FromArgb(25, 28, 30);
-    public static readonly Color Muted = Color.FromArgb(92, 100, 122);
-    public static readonly Color Canvas = Color.FromArgb(247, 249, 251);
-    public static readonly Color Surface = Color.White;
-    public static readonly Color Primary = Color.FromArgb(13, 148, 136);
-    public static readonly Color Accent = Color.FromArgb(217, 119, 6);
-    public static readonly Color Border = Color.FromArgb(226, 232, 240);
+	public static readonly Color Ink = Color.FromArgb(25, 28, 30);
 
-    // Store amounts are Turkish lira, regardless of the Windows regional currency.
-    public static string FormatMoney(decimal amount) => amount.ToString("C2", CultureInfo.GetCultureInfo("tr-TR"));
+	public static readonly Color Muted = Color.FromArgb(92, 100, 122);
 
-    public static string DisplayCategory(string category) => category switch
-    {
-        "Cerceve" => "Çerçeveler",
-        "Gozluk Cami" or "GozlukCami" => "Numaralı camlar",
-        "Gunes Gozlugu" or "GunesGozlugu" => "Güneş gözlükleri",
-        _ => category
-    };
+	public static readonly Color Canvas = Color.FromArgb(247, 249, 251);
 
-    public static string DisplayPayment(string payment) => payment switch
-    {
-        "Nakit" => "Nakit",
-        "Kredi Kartı" or "Kredi Karti" => "Kredi kartı",
-        "Havale" => "Havale",
-        "EFT" or "Havale/EFT" => "Havale / EFT",
-        _ => payment
-    };
+	public static readonly Color Surface = Color.White;
 
-    public static string DisplayFaceShape(string faceShape) => faceShape switch
-    {
-        "Yuvarlak" or "Round" => "Yuvarlak",
-        "Kare" or "Square" => "Kare",
-        "Kalp" or "Heart" => "Kalp",
-        "Dikdörtgen" or "Uzun" or "Long" => "Uzun",
-        "Oval" => "Oval",
-        _ => faceShape
-    };
+	public static readonly Color Primary = Color.FromArgb(13, 148, 136);
 
-    public static string StoredFaceShape(string faceShape) => faceShape switch
-    {
-        "Round" or "Yuvarlak" => "Yuvarlak",
-        "Square" or "Kare" => "Kare",
-        "Heart" or "Kalp" => "Kalp",
-        "Long" or "Uzun" or "Dikdörtgen" => "Uzun",
-        _ => faceShape
-    };
+	public static readonly Color Accent = Color.FromArgb(217, 119, 6);
 
-    public static string ProductDetails(OptikUrun product) => product switch
-    {
-        CerceveUrunu frame => $"Malzeme: {DisplayMaterial(frame.MalzemeTipi)} | Yüz uyumu: {DisplayFaceShape(frame.YuzTipiUyumu)} | Ekartman: {frame.EkartmanOlcusu} mm",
-        GozlukCamiUrunu lens => $"Cam indeksi: {lens.CamIndeksi:N2} | Mavi ışık filtresi: {YesNo(lens.MaviIsikFiltreli)} | Antirefle: {YesNo(lens.AntirefleKaplama)}",
-        GunesGozluguUrunu sunglasses => $"Polarize: {YesNo(sunglasses.PolarizeMi)} | UV koruması: {sunglasses.UvKorumaSeviyesi}",
-        _ => product.TeknikDetayGetir()
-    };
+	public static readonly Color Border = Color.FromArgb(226, 232, 240);
 
-    private static string YesNo(bool value) => value ? "Evet" : "Hayır";
+	public static string FormatMoney(decimal amount)
+	{
+		return amount.ToString("C2", CultureInfo.GetCultureInfo("tr-TR"));
+	}
 
-    private static string DisplayMaterial(string material) => material switch
-    {
-        "Asetat" => "Asetat",
-        "Titanyum" => "Titanyum",
-        "Kemik" => "Plastik",
-        _ => material
-    };
+	public static string DisplayCategory(string category)
+	{
+		switch (category)
+		{
+		case "Cerceve":
+			return "Çerçeveler";
+		case "Gozluk Cami":
+		case "GozlukCami":
+			return "Numaralı camlar";
+		case "Gunes Gozlugu":
+		case "GunesGozlugu":
+			return "Güneş gözlükleri";
+		default:
+			return category;
+		}
+	}
 
-    public static void FrameWorkspace(XtraForm form, string title, string description)
-    {
-        form.SuspendLayout();
-        var originalControls = form.Controls.Cast<Control>().ToArray();
-        var content = new Panel
-        {
-            Dock = DockStyle.Fill,
-            BackColor = Canvas,
-            Padding = new Padding(20, 12, 20, 20),
-            AutoScroll = true
-        };
-        foreach (Control control in originalControls)
-            content.Controls.Add(control);
+	public static string DisplayPayment(string payment)
+	{
+		switch (payment)
+		{
+		case "Nakit":
+			return "Nakit";
+		case "Kredi Kartı":
+		case "Kredi Karti":
+			return "Kredi kartı";
+		case "Havale":
+			return "Havale";
+		case "EFT":
+		case "Havale/EFT":
+			return "Havale / EFT";
+		default:
+			return payment;
+		}
+	}
 
-        var header = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 94,
-            BackColor = Surface
-        };
-        header.Controls.Add(new OptikMarkControl
-        {
-            Bounds = new Rectangle(20, 17, 60, 52),
-            LensColor = Primary,
-            MarkColor = Accent
-        });
-        header.Controls.Add(new Label
-        {
-            Text = title,
-            AutoSize = true,
-            Location = new Point(94, 17),
-            ForeColor = Ink,
-            Font = new Font("Segoe UI Semibold", 20f, FontStyle.Bold)
-        });
-        header.Controls.Add(new Label
-        {
-            Text = description,
-            AutoSize = true,
-            Location = new Point(97, 55),
-            ForeColor = Muted,
-            Font = new Font("Segoe UI", 9f)
-        });
-        var wordmark = new Label
-        {
-            Text = "OPTIKA",
-            AutoSize = true,
-            ForeColor = Primary,
-            Font = new Font("Segoe UI Semibold", 12f, FontStyle.Bold)
-        };
-        header.Resize += (_, _) => wordmark.Location = new Point(header.ClientSize.Width - wordmark.Width - 26, 30);
-        header.Controls.Add(wordmark);
-        header.Paint += (_, e) =>
-        {
-            using var pen = new Pen(Border);
-            e.Graphics.DrawLine(pen, 0, header.ClientSize.Height - 1, header.ClientSize.Width, header.ClientSize.Height - 1);
-        };
-        form.Controls.Add(content);
-        form.Controls.Add(header);
-        form.Text = $"{title} | OPTIKA";
-        form.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        ApplyForm(form);
-        form.ResumeLayout(true);
-    }
+	public static string DisplayFaceShape(string faceShape)
+	{
+		switch (faceShape)
+		{
+		case "Round":
+		case "Yuvarlak":
+			return "Yuvarlak";
+		case "Kare":
+		case "Square":
+			return "Kare";
+		case "Heart":
+		case "Kalp":
+			return "Kalp";
+		case "Long":
+		case "Uzun":
+		case "Dikdörtgen":
+			return "Uzun";
+		case "Oval":
+			return "Oval";
+		default:
+			return faceShape;
+		}
+	}
 
-    public static void ApplyForm(XtraForm form)
-    {
-        form.BackColor = Canvas;
-        form.ForeColor = Ink;
-        form.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+	public static string StoredFaceShape(string faceShape)
+	{
+		switch (faceShape)
+		{
+		case "Round":
+		case "Yuvarlak":
+			return "Yuvarlak";
+		case "Kare":
+		case "Square":
+			return "Kare";
+		case "Heart":
+		case "Kalp":
+			return "Kalp";
+		case "Uzun":
+		case "Long":
+		case "Dikdörtgen":
+			return "Uzun";
+		default:
+			return faceShape;
+		}
+	}
 
-        foreach (Control control in AllControls(form))
-        {
-            if (control is GroupControl group)
-            {
-                group.Appearance.BackColor = Surface;
-                group.Appearance.Options.UseBackColor = true;
-                group.AppearanceCaption.Font = new Font("Segoe UI Semibold", 10f);
-                group.AppearanceCaption.ForeColor = Ink;
-                group.AppearanceCaption.Options.UseFont = true;
-                group.AppearanceCaption.Options.UseForeColor = true;
-            }
-            else if (control is PanelControl panel)
-            {
-                panel.Appearance.BackColor = Surface;
-                panel.Appearance.Options.UseBackColor = true;
-            }
+	public static string ProductDetails(OptikUrun product)
+	{
+		if (!(product is CerceveUrunu cerceveUrunu))
+		{
+			if (!(product is GozlukCamiUrunu gozlukCamiUrunu))
+			{
+				if (product is GunesGozluguUrunu gunesGozluguUrunu)
+				{
+					return "Polarize " + YesNo(gunesGozluguUrunu.PolarizeMi) + " • " + gunesGozluguUrunu.UvKorumaSeviyesi;
+				}
+				return product.TeknikDetayGetir();
+			}
+			return $"İndeks {gozlukCamiUrunu.CamIndeksi:N2} • Mavi ışık {YesNo(gozlukCamiUrunu.MaviIsikFiltreli)} • Antirefle {YesNo(gozlukCamiUrunu.AntirefleKaplama)}";
+		}
+		return $"{DisplayMaterial(cerceveUrunu.MalzemeTipi)} • {DisplayFaceShape(cerceveUrunu.YuzTipiUyumu)} yüz • {cerceveUrunu.EkartmanOlcusu} mm";
+	}
 
-            if (control is TextEdit editor)
-            {
-                editor.Properties.Appearance.Font = form.Font;
-                editor.Properties.Appearance.BackColor = Surface;
-                editor.Properties.Appearance.ForeColor = Ink;
-                editor.Properties.Appearance.Options.UseFont = true;
-                editor.Properties.Appearance.Options.UseBackColor = true;
-                editor.Properties.Appearance.Options.UseForeColor = true;
-            }
+	private static string YesNo(bool value)
+	{
+		if (!value)
+		{
+			return "Hayır";
+		}
+		return "Evet";
+	}
 
-            if (control is SimpleButton button)
-            {
-                bool primary = button.Text.Contains("Save", StringComparison.OrdinalIgnoreCase)
-                    || button.Text.Contains("Complete", StringComparison.OrdinalIgnoreCase)
-                    || button.Text.Contains("Add", StringComparison.OrdinalIgnoreCase)
-                    || button.Text.Contains("advice", StringComparison.OrdinalIgnoreCase)
-                    || button.Text.Contains("New", StringComparison.OrdinalIgnoreCase);
-                bool destructive = button.Text.Contains("Delete", StringComparison.OrdinalIgnoreCase);
-                button.Appearance.Font = new Font("Segoe UI Semibold", 9f);
-                button.Appearance.ForeColor = destructive ? Color.FromArgb(163, 62, 58) : primary ? Color.White : Primary;
-                button.Appearance.BackColor = destructive ? Color.FromArgb(251, 237, 235) : primary ? Primary : Color.FromArgb(235, 242, 239);
-                button.ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.HotFlat;
-                button.Appearance.Options.UseFont = true;
-                button.Appearance.Options.UseForeColor = true;
-                button.Appearance.Options.UseBackColor = true;
-            }
+	private static string DisplayMaterial(string material)
+	{
+		return material switch
+		{
+			"Asetat" => "Asetat", 
+			"Titanyum" => "Titanyum", 
+			"Kemik" => "Plastik", 
+			_ => material, 
+		};
+	}
 
-            if (control is GridControl grid && grid.MainView is GridView view)
-                StyleGrid(view);
-        }
-    }
+	public static void FrameWorkspace(XtraForm form, string title, string description)
+	{
+		form.SuspendLayout();
+		Control[] array = form.Controls.Cast<Control>().ToArray();
+		Panel panel = new Panel
+		{
+			Dock = DockStyle.Fill,
+			BackColor = Canvas,
+			Padding = new Padding(20, 12, 20, 20),
+			AutoScroll = true
+		};
+		Control[] array2 = array;
+		foreach (Control value in array2)
+		{
+			panel.Controls.Add(value);
+		}
+		Panel header = new Panel
+		{
+			Dock = DockStyle.Top,
+			Height = 94,
+			BackColor = Surface
+		};
+		header.Controls.Add(new OptikMarkControl
+		{
+			Bounds = new Rectangle(20, 17, 60, 52),
+			LensColor = Primary,
+			MarkColor = Accent
+		});
+		header.Controls.Add(new Label
+		{
+			Text = title,
+			AutoSize = true,
+			Location = new Point(94, 17),
+			ForeColor = Ink,
+			Font = new Font("Segoe UI Semibold", 20f, FontStyle.Bold)
+		});
+		header.Controls.Add(new Label
+		{
+			Text = description,
+			AutoSize = true,
+			Location = new Point(97, 55),
+			ForeColor = Muted,
+			Font = new Font("Segoe UI", 9f)
+		});
+		Label wordmark = new Label
+		{
+			Text = "OPTIKA",
+			AutoSize = true,
+			ForeColor = Primary,
+			Font = new Font("Segoe UI Semibold", 12f, FontStyle.Bold)
+		};
+		header.Resize += delegate
+		{
+			wordmark.Location = new Point(header.ClientSize.Width - wordmark.Width - 26, 30);
+		};
+		header.Controls.Add(wordmark);
+		header.Paint += delegate(object _, PaintEventArgs e)
+		{
+			using Pen pen = new Pen(Border);
+			e.Graphics.DrawLine(pen, 0, header.ClientSize.Height - 1, header.ClientSize.Width, header.ClientSize.Height - 1);
+		};
+		form.Controls.Add(panel);
+		form.Controls.Add(header);
+		form.Text = title + " | OPTIKA";
+		form.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+		ApplyForm(form);
+		form.ResumeLayout(performLayout: true);
+	}
 
-    public static void StyleGrid(GridView view)
-    {
-        view.OptionsView.ShowGroupPanel = false;
-        view.OptionsView.ShowIndicator = false;
-        view.OptionsView.EnableAppearanceEvenRow = true;
-        view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
-        view.OptionsView.ShowHorizontalLines = DefaultBoolean.False;
-        view.OptionsBehavior.Editable = false;
-        view.OptionsSelection.EnableAppearanceFocusedCell = false;
-        view.FocusRectStyle = DrawFocusRectStyle.RowFocus;
-        view.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-        view.RowHeight = 38;
-        view.ColumnPanelRowHeight = 38;
+	public static void ApplyForm(XtraForm form)
+	{
+		form.BackColor = Canvas;
+		form.ForeColor = Ink;
+		form.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+		foreach (Control item in AllControls(form))
+		{
+			if (item is GroupControl groupControl)
+			{
+				groupControl.Appearance.BackColor = Surface;
+				groupControl.Appearance.Options.UseBackColor = true;
+				groupControl.AppearanceCaption.Font = new Font("Segoe UI Semibold", 10f);
+				groupControl.AppearanceCaption.ForeColor = Ink;
+				groupControl.AppearanceCaption.Options.UseFont = true;
+				groupControl.AppearanceCaption.Options.UseForeColor = true;
+			}
+			else if (item is PanelControl panelControl)
+			{
+				panelControl.Appearance.BackColor = Surface;
+				panelControl.Appearance.Options.UseBackColor = true;
+			}
+			if (item is TextEdit textEdit)
+			{
+				textEdit.Properties.Appearance.Font = form.Font;
+				textEdit.Properties.Appearance.BackColor = Surface;
+				textEdit.Properties.Appearance.ForeColor = Ink;
+				textEdit.Properties.Appearance.Options.UseFont = true;
+				textEdit.Properties.Appearance.Options.UseBackColor = true;
+				textEdit.Properties.Appearance.Options.UseForeColor = true;
+			}
+			if (item is SimpleButton simpleButton)
+			{
+				bool flag = simpleButton.Text.Contains("Save", StringComparison.OrdinalIgnoreCase) || simpleButton.Text.Contains("Complete", StringComparison.OrdinalIgnoreCase) || simpleButton.Text.Contains("Add", StringComparison.OrdinalIgnoreCase) || simpleButton.Text.Contains("advice", StringComparison.OrdinalIgnoreCase) || simpleButton.Text.Contains("New", StringComparison.OrdinalIgnoreCase);
+				bool flag2 = simpleButton.Text.Contains("Delete", StringComparison.OrdinalIgnoreCase);
+				simpleButton.Appearance.Font = new Font("Segoe UI Semibold", 9f);
+				simpleButton.Appearance.ForeColor = (flag2 ? Color.FromArgb(163, 62, 58) : (flag ? Color.White : Primary));
+				simpleButton.Appearance.BackColor = (flag2 ? Color.FromArgb(251, 237, 235) : (flag ? Primary : Color.FromArgb(235, 242, 239)));
+				simpleButton.ButtonStyle = BorderStyles.HotFlat;
+				simpleButton.Appearance.Options.UseFont = true;
+				simpleButton.Appearance.Options.UseForeColor = true;
+				simpleButton.Appearance.Options.UseBackColor = true;
+			}
+			if (item is GridControl { MainView: GridView mainView })
+			{
+				StyleGrid(mainView);
+			}
+		}
+	}
 
-        view.Appearance.HeaderPanel.BackColor = Color.FromArgb(238, 243, 240);
-        view.Appearance.HeaderPanel.ForeColor = Muted;
-        view.Appearance.HeaderPanel.Font = new Font("Segoe UI Semibold", 9f);
-        view.Appearance.HeaderPanel.Options.UseBackColor = true;
-        view.Appearance.HeaderPanel.Options.UseForeColor = true;
-        view.Appearance.HeaderPanel.Options.UseFont = true;
+	public static void StyleGrid(GridView view)
+	{
+		view.OptionsView.ShowGroupPanel = false;
+		view.OptionsView.ShowIndicator = false;
+		view.OptionsView.EnableAppearanceEvenRow = true;
+		view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
+		view.OptionsView.ShowHorizontalLines = DefaultBoolean.False;
+		view.OptionsBehavior.Editable = false;
+		view.OptionsSelection.EnableAppearanceFocusedCell = false;
+		view.FocusRectStyle = DrawFocusRectStyle.RowFocus;
+		view.BorderStyle = BorderStyles.NoBorder;
+		view.RowHeight = 38;
+		view.ColumnPanelRowHeight = 38;
+		view.Appearance.HeaderPanel.BackColor = Color.FromArgb(238, 243, 240);
+		view.Appearance.HeaderPanel.ForeColor = Muted;
+		view.Appearance.HeaderPanel.Font = new Font("Segoe UI Semibold", 9f);
+		view.Appearance.HeaderPanel.Options.UseBackColor = true;
+		view.Appearance.HeaderPanel.Options.UseForeColor = true;
+		view.Appearance.HeaderPanel.Options.UseFont = true;
+		view.Appearance.Row.BackColor = Surface;
+		view.Appearance.Row.ForeColor = Ink;
+		view.Appearance.Row.Font = new Font("Segoe UI", 9.5f);
+		view.Appearance.Row.Options.UseBackColor = true;
+		view.Appearance.Row.Options.UseForeColor = true;
+		view.Appearance.Row.Options.UseFont = true;
+		view.Appearance.EvenRow.BackColor = Color.FromArgb(250, 252, 251);
+		view.Appearance.EvenRow.Options.UseBackColor = true;
+		view.Appearance.FocusedRow.BackColor = Color.FromArgb(229, 240, 236);
+		view.Appearance.FocusedRow.ForeColor = Ink;
+		view.Appearance.FocusedRow.Options.UseBackColor = true;
+		view.Appearance.FocusedRow.Options.UseForeColor = true;
+		view.Appearance.HideSelectionRow.BackColor = Color.FromArgb(240, 247, 243);
+		view.Appearance.HideSelectionRow.ForeColor = Ink;
+		view.Appearance.HideSelectionRow.Options.UseBackColor = true;
+		view.Appearance.HideSelectionRow.Options.UseForeColor = true;
+		view.Appearance.FocusedCell.BackColor = Color.FromArgb(229, 240, 236);
+		view.Appearance.FocusedCell.Options.UseBackColor = true;
+	}
 
-        view.Appearance.Row.BackColor = Surface;
-        view.Appearance.Row.ForeColor = Ink;
-        view.Appearance.Row.Font = new Font("Segoe UI", 9.5f);
-        view.Appearance.Row.Options.UseBackColor = true;
-        view.Appearance.Row.Options.UseForeColor = true;
-        view.Appearance.Row.Options.UseFont = true;
+	public static void SetColumnCaptions(GridView view, params (string Field, string Caption)[] captions)
+	{
+		for (int i = 0; i < captions.Length; i++)
+		{
+			(string, string) tuple = captions[i];
+			GridColumn gridColumn = view.Columns[tuple.Item1];
+			if (gridColumn != null)
+			{
+				gridColumn.Caption = tuple.Item2;
+			}
+		}
+	}
 
-        view.Appearance.EvenRow.BackColor = Color.FromArgb(250, 252, 251);
-        view.Appearance.EvenRow.Options.UseBackColor = true;
-        view.Appearance.FocusedRow.BackColor = Color.FromArgb(229, 240, 236);
-        view.Appearance.FocusedRow.ForeColor = Ink;
-        view.Appearance.FocusedRow.Options.UseBackColor = true;
-        view.Appearance.FocusedRow.Options.UseForeColor = true;
-        view.Appearance.HideSelectionRow.BackColor = Color.FromArgb(240, 247, 243);
-        view.Appearance.HideSelectionRow.ForeColor = Ink;
-        view.Appearance.HideSelectionRow.Options.UseBackColor = true;
-        view.Appearance.HideSelectionRow.Options.UseForeColor = true;
-        view.Appearance.FocusedCell.BackColor = Color.FromArgb(229, 240, 236);
-        view.Appearance.FocusedCell.Options.UseBackColor = true;
-    }
+	public static void ApplyChart(ChartControl chart)
+	{
+		chart.BackColor = Surface;
+		foreach (ChartTitle title in chart.Titles)
+		{
+			title.TextColor = Ink;
+			title.Font = new Font("Segoe UI Semibold", 11f, FontStyle.Bold);
+		}
+		chart.PaletteName = "Nature Colors";
+	}
 
-    public static void SetColumnCaptions(GridView view, params (string Field, string Caption)[] captions)
-    {
-        foreach (var entry in captions)
-            if (view.Columns[entry.Field] is { } column)
-                column.Caption = entry.Caption;
-    }
-
-    public static void ApplyChart(DevExpress.XtraCharts.ChartControl chart)
-    {
-        chart.BackColor = Surface;
-        foreach (DevExpress.XtraCharts.ChartTitle title in chart.Titles)
-        {
-            title.TextColor = Ink;
-            title.Font = new Font("Segoe UI Semibold", 11f, FontStyle.Bold);
-        }
-
-        chart.PaletteName = "Nature Colors";
-    }
-
-    private static IEnumerable<Control> AllControls(Control parent)
-    {
-        foreach (Control child in parent.Controls)
-        {
-            yield return child;
-            foreach (Control descendant in AllControls(child))
-                yield return descendant;
-        }
-    }
-}
-
-public sealed class OptikMarkControl : Control
-{
-    public Color MarkColor { get; set; } = OptikTema.Accent;
-    public Color LensColor { get; set; } = Color.White;
-
-    public OptikMarkControl()
-    {
-        SetStyle(
-            ControlStyles.UserPaint
-            | ControlStyles.AllPaintingInWmPaint
-            | ControlStyles.OptimizedDoubleBuffer
-            | ControlStyles.ResizeRedraw
-            | ControlStyles.SupportsTransparentBackColor,
-            true);
-        BackColor = Color.Transparent;
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        Graphics g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        float scale = Math.Min(ClientSize.Width / 100f, ClientSize.Height / 70f);
-        float x = (ClientSize.Width - 100 * scale) / 2f;
-        float y = (ClientSize.Height - 70 * scale) / 2f;
-        using var framePen = new Pen(LensColor, 4 * scale) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
-        using var bridgePen = new Pen(MarkColor, 3.5f * scale) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
-        using var glintPen = new Pen(MarkColor, 2.5f * scale) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
-
-        // Two balanced optical lenses, a narrow bridge and a restrained gold glint.
-        g.DrawEllipse(framePen, x + 6 * scale, y + 18 * scale, 41 * scale, 35 * scale);
-        g.DrawEllipse(framePen, x + 53 * scale, y + 18 * scale, 41 * scale, 35 * scale);
-        g.DrawLine(bridgePen, x + 46 * scale, y + 31 * scale, x + 54 * scale, y + 31 * scale);
-        g.DrawLine(glintPen, x + 81 * scale, y + 6 * scale, x + 81 * scale, y + 15 * scale);
-        g.DrawLine(glintPen, x + 76.5f * scale, y + 10.5f * scale, x + 85.5f * scale, y + 10.5f * scale);
-    }
+	private static IEnumerable<Control> AllControls(Control parent)
+	{
+		foreach (Control child in parent.Controls)
+		{
+			yield return child;
+			foreach (Control item in AllControls(child))
+			{
+				yield return item;
+			}
+		}
+	}
 }

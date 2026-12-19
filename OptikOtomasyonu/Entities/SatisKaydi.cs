@@ -1,90 +1,87 @@
+using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace OptikOtomasyonu.Entities
+namespace OptikOtomasyonu.Entities;
+
+public class SatisKaydi : IKayitVarligi
 {
-    /// <summary>
-    /// Mağazada gerçekleştirilen bir satış işlemini temsil eden ana sınıf.
-    /// OOP İlkeleri: Encapsulation (Kapsülleme) ve Interface Implementation (Arayüz Uygulama).
-    /// </summary>
-    public class SatisKaydi : IKayitVarligi
-    {
-        // IKayitVarligi Arayüzü Uygulaması
-        [Key]
-        public int Id { get; set; }
-        public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
+	private string _odemeTipi;
 
-        // İlişkisel Özellikler (Foreign Keys)
-        [Required]
-        public int MusteriId { get; set; }
+	private decimal _toplamTutar;
 
-        // Reçeteli satış zorunlu değildir, bu yüzden Nullable (int?)
-        public int? GozRecetesiId { get; set; }
+	[Key]
+	public int Id { get; set; }
 
-        // Satış Detayları
-        [Required]
-        public DateTime SatisTarihi { get; set; } = DateTime.Now;
+	public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
-        private string _odemeTipi;
-        [Required]
-        public string OdemeTipi
-        {
-            get => _odemeTipi;
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Payment method is required.");
-                _odemeTipi = value;
-            }
-        }
+	[Required]
+	public int MusteriId { get; set; }
 
-        private decimal _toplamTutar;
-        [Required]
-        public decimal ToplamTutar
-        {
-            get => _toplamTutar;
-            set
-            {
-                if (value < 0)
-                    throw new GecersizVeriException("Sale total cannot be negative.");
-                _toplamTutar = value;
-            }
-        }
+	public int? GozRecetesiId { get; set; }
 
-        // Navigation Properties (EF Core İlişkileri)
-        [ForeignKey("MusteriId")]
-        public virtual Musteri Musteri { get; set; }
+	[Required]
+	public DateTime SatisTarihi { get; set; } = DateTime.Now;
 
-        [ForeignKey("GozRecetesiId")]
-        public virtual GozRecetesi GozRecetesi { get; set; }
+	[Required]
+	public string OdemeTipi
+	{
+		get
+		{
+			return _odemeTipi;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Payment method is required.");
+			}
+			_odemeTipi = value;
+		}
+	}
 
-        /// <summary>
-        /// Composition (Kompozisyon): Bir satış kaydı birden fazla satış kaleminden oluşur.
-        /// </summary>
-        public virtual List<SatisKalemi> Kalemler { get; set; } = new List<SatisKalemi>();
+	[Required]
+	public decimal ToplamTutar
+	{
+		get
+		{
+			return _toplamTutar;
+		}
+		set
+		{
+			if (value < 0m)
+			{
+				throw new GecersizVeriException("Sale total cannot be negative.");
+			}
+			_toplamTutar = value;
+		}
+	}
 
-        // IKayitVarligi Metot Uygulaması
-        public string OzetBilgiGetir()
-        {
-            string musteriBilgisi = Musteri != null ? Musteri.AdSoyad : "Bilinmeyen Müşteri";
-            return $"Fiş No: {Id} | Tarih: {SatisTarihi:dd.MM.yyyy} | Müşteri: {musteriBilgisi} | Toplam: {ToplamTutar:C2}";
-        }
+	[ForeignKey("MusteriId")]
+	public virtual Musteri Musteri { get; set; }
 
-        /// <summary>
-        /// Satış kalemlerini döngü ile dönerek toplam tutarı hesaplar ve günceller.
-        /// </summary>
-        public void ToplamTutariHesapla()
-        {
-            decimal toplam = 0;
-            if (Kalemler != null)
-            {
-                foreach (var kalem in Kalemler)
-                {
-                    toplam += kalem.SatirToplami;
-                }
-            }
-            this.ToplamTutar = Math.Round(toplam, 2);
-        }
-    }
+	[ForeignKey("GozRecetesiId")]
+	public virtual GozRecetesi GozRecetesi { get; set; }
 
+	public virtual List<SatisKalemi> Kalemler { get; set; } = new List<SatisKalemi>();
+
+	public string OzetBilgiGetir()
+	{
+		string value = ((Musteri != null) ? Musteri.AdSoyad : "Bilinmeyen Müşteri");
+		return $"Fiş No: {Id} | Tarih: {SatisTarihi:dd.MM.yyyy} | Müşteri: {value} | Toplam: {ToplamTutar:C2}";
+	}
+
+	public void ToplamTutariHesapla()
+	{
+		decimal d = default(decimal);
+		if (Kalemler != null)
+		{
+			foreach (SatisKalemi item in Kalemler)
+			{
+				d += item.SatirToplami;
+			}
+		}
+		ToplamTutar = Math.Round(d, 2);
+	}
 }

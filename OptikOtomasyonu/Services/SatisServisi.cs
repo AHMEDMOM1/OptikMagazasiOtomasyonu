@@ -1,156 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using OptikOtomasyonu.Data;
 using OptikOtomasyonu.Entities;
 
 namespace OptikOtomasyonu.Services;
 
-/// <summary>
-/// Satış işlemlerini, stok kontrolünü ve ciro raporlamasını yöneten servis sınıfı.
-/// </summary>
 public class SatisServisi
 {
-    private readonly OptikDbContext _db;
+	private readonly OptikDbContext _db;
 
-    public SatisServisi(OptikDbContext db)
-    {
-        _db = db;
-    }
+	public SatisServisi(OptikDbContext db)
+	{
+		_db = db;
+	}
 
-    /// <summary>
-    /// Yeni bir satış kaydı oluşturur, stoktan düşer ve veritabanına kaydeder.
-    /// </summary>
-    /// <param name="musteriId">Satış yapılan müşteri ID</param>
-    /// <param name="receteId">Varsa reçete ID</param>
-    /// <param name="odemeTipi">Nakit, Kredi Kartı vb.</param>
-    /// <param name="sepet">Ürün ID, Adet ve İndirim Yüzdesi içeren liste</param>
-    public void SatisOlustur(int musteriId, int? receteId, string odemeTipi, List<(int urunId, int adet, decimal indirimYuzdesi)> sepet)
-    {
-        if (sepet == null || !sepet.Any())
-            throw new GecersizVeriException("The cart cannot be empty.");
+	public void SatisOlustur(int musteriId, int? receteId, string odemeTipi, List<(int urunId, int adet, decimal indirimYuzdesi)> sepet)
+	{
+		if (sepet == null || !sepet.Any())
+		{
+			throw new GecersizVeriException("The cart cannot be empty.");
+		}
+		using IDbContextTransaction dbContextTransaction = _db.Database.BeginTransaction();
+		Dictionary<OptikUrun, (int, bool)> dictionary = new Dictionary<OptikUrun, (int, bool)>();
+		SatisKaydi satisKaydi = null;
+		try
+		{
+			if (!_db.Musteriler.Any((Musteri m) => m.Id == musteriId))
+			{
+				throw new GecersizVeriException("Customer not found.");
+			}
+			if (receteId.HasValue && !_db.Receteler.Any((GozRecetesi r) => (int?)r.Id == receteId && r.MusteriId == musteriId))
+			{
+				throw new GecersizVeriException("The prescription must belong to the selected customer.");
+			}
+			if (sepet.Any(((int urunId, int adet, decimal indirimYuzdesi) i) => i.adet <= 0 || i.indirimYuzdesi < 0m || i.indirimYuzdesi > 100m))
+			{
+				throw new GecersizVeriException("Quantity must be positive and discount must be between 0 and 100.");
+			}
+			satisKaydi = new SatisKaydi
+			{
+				MusteriId = musteriId,
+				GozRecetesiId = receteId,
+				OdemeTipi = odemeTipi,
+				SatisTarihi = DateTime.Now,
+				OlusturmaTarihi = DateTime.Now,
+				Kalemler = new List<SatisKalemi>()
+			};
+			decimal toplamTutar = default(decimal);
+			foreach (var item2 in sepet)
+			{
+				OptikUrun optikUrun = _db.Urunler.Find(item2.urunId);
+				if (optikUrun == null)
+				{
+					throw new GecersizVeriException($"Product {item2.urunId} was not found.");
+				}
+				dictionary.TryAdd(optikUrun, (optikUrun.StokAdedi, _db.Entry(optikUrun).Property((OptikUrun u) => u.StokAdedi).IsModified));
+				if (optikUrun.StokAdedi < item2.adet)
+				{
+					throw new YetersizStokException(optikUrun.Marka + " " + optikUrun.ModelAdi, optikUrun.StokAdedi);
+				}
+				decimal num = optikUrun.IndirimliFiyatHesapla(item2.indirimYuzdesi);
+				decimal num2 = num * (decimal)item2.adet;
+				SatisKalemi item = new SatisKalemi
+				{
+					OptikUrunId = optikUrun.Id,
+					Adet = item2.adet,
+					BirimSatisFiyati = num,
+					SatirToplami = num2
+				};
+				optikUrun.StokAdedi -= item2.adet;
+				satisKaydi.Kalemler.Add(item);
+				toplamTutar += num2;
+			}
+			satisKaydi.ToplamTutar = toplamTutar;
+			_db.Satislar.Add(satisKaydi);
+			_db.SaveChanges();
+			dbContextTransaction.Commit();
+		}
+		catch (Exception)
+		{
+			dbContextTransaction.Rollback();
+			if (satisKaydi != null)
+			{
+				foreach (SatisKalemi item3 in satisKaydi.Kalemler.ToList())
+				{
+					_db.Entry(item3).State = EntityState.Detached;
+				}
+				_db.Entry(satisKaydi).State = EntityState.Detached;
+			}
+			foreach (KeyValuePair<OptikUrun, (int, bool)> item4 in dictionary)
+			{
+				item4.Key.StokAdedi = item4.Value.Item1;
+				_db.Entry(item4.Key).Property((OptikUrun u) => u.StokAdedi).IsModified = item4.Value.Item2;
+			}
+			throw;
+		}
+	}
 
-        // Veritabanı işlemi için transaction başlatıyoruz (Atomik işlem)
-        using var transaction = _db.Database.BeginTransaction();
-        var oncekiStoklar = new Dictionary<OptikUrun, (int adet, bool degistirildi)>();
-        SatisKaydi satis = null;
-        try
-        {
-            if (!_db.Musteriler.Any(m => m.Id == musteriId))
-                throw new GecersizVeriException("Customer not found.");
+	public List<SatisKaydi> TumSatislariGetir()
+	{
+		return (from s in _db.Satislar.Include((SatisKaydi s) => s.Musteri).Include((SatisKaydi s) => s.Kalemler).ThenInclude((SatisKalemi k) => k.OptikUrun)
+			orderby s.SatisTarihi descending
+			select s).ToList();
+	}
 
-            if (receteId.HasValue && !_db.Receteler.Any(r => r.Id == receteId && r.MusteriId == musteriId))
-                throw new GecersizVeriException("The prescription must belong to the selected customer.");
+	public Dictionary<string, decimal> KategoriBazliCiroGetir()
+	{
+		return (from k in _db.SatisKalemleri.Include((SatisKalemi k) => k.OptikUrun).AsEnumerable()
+			group k by k.OptikUrun.KategoriAdi).ToDictionary((IGrouping<string, SatisKalemi> g) => g.Key, (IGrouping<string, SatisKalemi> g) => g.Sum((SatisKalemi k) => k.SatirToplami));
+	}
 
-            if (sepet.Any(i => i.adet <= 0 || i.indirimYuzdesi < 0 || i.indirimYuzdesi > 100))
-                throw new GecersizVeriException("Quantity must be positive and discount must be between 0 and 100.");
-
-            satis = new SatisKaydi
-            {
-                MusteriId = musteriId,
-                GozRecetesiId = receteId,
-                OdemeTipi = odemeTipi,
-                SatisTarihi = DateTime.Now,
-                OlusturmaTarihi = DateTime.Now,
-                Kalemler = new List<SatisKalemi>()
-            };
-
-            decimal genelToplam = 0;
-
-            foreach (var item in sepet)
-            {
-                var urun = _db.Urunler.Find(item.urunId);
-                
-                if (urun == null)
-                    throw new GecersizVeriException($"Product {item.urunId} was not found.");
-
-                oncekiStoklar.TryAdd(urun, (urun.StokAdedi, _db.Entry(urun).Property(u => u.StokAdedi).IsModified));
-
-                // Stok Kontrolü
-                if (urun.StokAdedi < item.adet)
-                    throw new YetersizStokException($"{urun.Marka} {urun.ModelAdi}", urun.StokAdedi);
-
-                // Fiyat Hesaplama (KDV Dahil ve İndirimli)
-                decimal birimFiyat = urun.IndirimliFiyatHesapla(item.indirimYuzdesi);
-                decimal satirToplami = birimFiyat * item.adet;
-
-                // Satış Kalemi Oluşturma
-                var kalem = new SatisKalemi
-                {
-                    OptikUrunId = urun.Id,
-                    Adet = item.adet,
-                    BirimSatisFiyati = birimFiyat,
-                    SatirToplami = satirToplami
-                };
-
-                // Stoktan Düşme
-                urun.StokAdedi -= item.adet;
-
-                satis.Kalemler.Add(kalem);
-                genelToplam += satirToplami;
-            }
-
-            satis.ToplamTutar = genelToplam;
-            _db.Satislar.Add(satis);
-            
-            _db.SaveChanges();
-            transaction.Commit();
-        }
-        catch (Exception)
-        {
-            transaction.Rollback();
-            // A database rollback does not undo tracked in-memory changes.
-            // Restore them so retrying with the same context cannot save a failed sale.
-            if (satis != null)
-            {
-                foreach (var kalem in satis.Kalemler.ToList())
-                    _db.Entry(kalem).State = EntityState.Detached;
-                _db.Entry(satis).State = EntityState.Detached;
-            }
-            foreach (var oncekiStok in oncekiStoklar)
-            {
-                oncekiStok.Key.StokAdedi = oncekiStok.Value.adet;
-                _db.Entry(oncekiStok.Key).Property(u => u.StokAdedi).IsModified = oncekiStok.Value.degistirildi;
-            }
-            throw; // Hatayı yukarı fırlat (UI katmanında yakalanacak)
-        }
-    }
-
-    /// <summary>
-    /// Tüm satışları müşteri ve ürün detaylarıyla birlikte getirir.
-    /// </summary>
-    public List<SatisKaydi> TumSatislariGetir()
-    {
-        return _db.Satislar
-            .Include(s => s.Musteri)
-            .Include(s => s.Kalemler)
-                .ThenInclude(k => k.OptikUrun)
-            .OrderByDescending(s => s.SatisTarihi)
-            .ToList();
-    }
-
-    /// <summary>
-    /// Grafik raporları için kategori bazlı toplam ciro verisini döner.
-    /// </summary>
-    public Dictionary<string, decimal> KategoriBazliCiroGetir()
-    {
-        return _db.SatisKalemleri
-            .Include(k => k.OptikUrun)
-            .AsEnumerable() // Bellekte gruplama (SQLite sınırlamaları için)
-            .GroupBy(k => k.OptikUrun.KategoriAdi)
-            .ToDictionary(
-                g => g.Key,
-                g => g.Sum(k => k.SatirToplami)
-            );
-    }
-
-    /// <summary>
-    /// Belirli bir tarihten sonraki toplam ciroyu hesaplar.
-    /// </summary>
-    public decimal ToplamCiroGetir(DateTime baslangicTarihi)
-    {
-        return _db.Satislar
-            .Where(s => s.SatisTarihi >= baslangicTarihi)
-            .Select(s => s.ToplamTutar)
-            .AsEnumerable()
-            .Sum();
-    }
+	public decimal ToplamCiroGetir(DateTime baslangicTarihi)
+	{
+		return (from s in _db.Satislar
+			where s.SatisTarihi >= baslangicTarihi
+			select s.ToplamTutar).AsEnumerable().Sum();
+	}
 }
