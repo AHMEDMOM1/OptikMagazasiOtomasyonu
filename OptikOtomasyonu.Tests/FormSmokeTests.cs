@@ -125,43 +125,43 @@ public class FormSmokeTests
                 Application.DoEvents();
                 Assert.Equal("2", Field<LabelControl>(dashboard, "_musteriDegeri").Text);
 
-                var destinations = new (string Text, Type Form)[]
+                var destinations = new (string Tag, Type Form)[]
                 {
-                    ("Müşteriler", typeof(MusteriForm)), ("Reçeteler", typeof(ReceteForm)),
-                    ("Ürün & Stok", typeof(UrunStokForm)), ("Satış & Kasa", typeof(SatisForm)),
-                    ("Raporlar", typeof(RaporGrafikForm)), ("AI Optik Asistanı", typeof(AiAsistanForm)),
+                    ("Müşteriler", typeof(MusteriForm)),
+                    ("Reçeteler", typeof(ReceteForm)),
+                    ("Ürün ve Stok", typeof(UrunStokForm)),
+                    ("Satış ve Kasa", typeof(SatisForm)),
+                    ("Raporlar", typeof(RaporGrafikForm)),
+                    ("Yapay Zekâ Asistanı", typeof(AiAsistanForm)),
                     ("Ayarlar", typeof(AyarlarForm))
                 };
                 foreach (var destination in destinations)
                 {
                     var button = Descendants(dashboard).OfType<SimpleButton>()
-                        .Single(b => b.Text == destination.Text);
-                    bool opened = false;
-                    int ticks = 0;
-                    using var timer = new System.Windows.Forms.Timer { Interval = 50 };
-                    timer.Tick += (_, _) =>
-                    {
-                        var form = dashboard.OwnedForms.FirstOrDefault(f => f.GetType() == destination.Form && f.Visible);
-                        if (form != null)
-                        {
-                            opened = true;
-                            form.Close();
-                            timer.Stop();
-                        }
-                        else if (++ticks > 100)
-                        {
-                            timer.Stop();
-                            foreach (var open in Application.OpenForms.Cast<Form>().Where(f => f != dashboard).ToArray())
-                                open.Close();
-                        }
-                    };
-                    timer.Start();
+                        .Single(b => string.Equals(b.Tag as string, destination.Tag, StringComparison.Ordinal));
                     button.PerformClick();
-                    Assert.True(opened, $"Navigation did not open {destination.Text}.");
-                    Assert.True(dashboard.Enabled);
+                    Application.DoEvents();
+                    Assert.NotNull(dashboard.AktifGomuluForm);
+                    Assert.Equal(destination.Form, dashboard.AktifGomuluForm.GetType());
+                    Assert.True(dashboard.AktifGomuluForm.Visible);
                     Assert.Empty(dashboard.OwnedForms);
-                    Assert.Equal("2", Field<LabelControl>(dashboard, "_musteriDegeri").Text);
                 }
+
+                // Randevular sekmesi gömülü olarak açılır ve pop-up üretmez.
+                var randevuButton = Descendants(dashboard).OfType<SimpleButton>()
+                    .Single(b => string.Equals(b.Tag as string, "Randevular", StringComparison.Ordinal));
+                randevuButton.PerformClick();
+                Application.DoEvents();
+                Assert.Equal("Randevular", dashboard.AktifSayfaAdi);
+                Assert.Empty(dashboard.OwnedForms);
+
+                // Yönetim Paneli sekmesine dönüldüğünde gömülü form kapanır ve KPI yenilenir.
+                var homeButton = Descendants(dashboard).OfType<SimpleButton>()
+                    .Single(b => string.Equals(b.Tag as string, "Yönetim Paneli", StringComparison.Ordinal));
+                homeButton.PerformClick();
+                Application.DoEvents();
+                Assert.Null(dashboard.AktifGomuluForm);
+                Assert.Equal("2", Field<LabelControl>(dashboard, "_musteriDegeri").Text);
                 Assert.Equal(2, db.Musteriler.Count());
                 Assert.Single(db.Satislar);
                 dashboard.Close();

@@ -73,7 +73,7 @@ namespace OptikOtomasyonu.Forms
             PanelControl magazaKarti = BilgiKartiOlustur(
                 "Mağaza Bilgileri",
                 "Satış ve operasyon merkezi");
-            EtiketEkle(magazaKarti, "Optik Atelier • Nişantaşı Şubesi", 20, 78,
+            EtiketEkle(magazaKarti, "OPTIKA • Yerel Mağaza", 20, 78,
                 11, FontStyle.Bold, StitchTemaYonetici.MetinKoyu);
             EtiketEkle(magazaKarti, "Premium optik danışmanlığı ve klinik ölçüm hizmeti",
                 20, 112, 9.5f, FontStyle.Regular, StitchTemaYonetici.MetinSoluk);
@@ -83,7 +83,7 @@ namespace OptikOtomasyonu.Forms
             PanelControl optisyenKarti = BilgiKartiOlustur(
                 "Optisyen Profili",
                 "Mağaza yetkilisi");
-            EtiketEkle(optisyenKarti, "Ahmet Yılmaz • Baş Optisyen", 20, 78,
+            EtiketEkle(optisyenKarti, "Ahmed AL HAMED • Mağaza Yöneticisi", 20, 78,
                 11, FontStyle.Bold, StitchTemaYonetici.MetinKoyu);
             EtiketEkle(optisyenKarti, "Uzmanlık: Reçeteli gözlük ve kontakt lens",
                 20, 112, 9.5f, FontStyle.Regular, StitchTemaYonetici.MetinSoluk);

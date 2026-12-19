@@ -93,8 +93,8 @@ public class ReceteForm : XtraForm
             BackColor = StitchTemaYonetici.TuvalArkaPlan
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 148));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(root);
 
@@ -292,7 +292,7 @@ public class ReceteForm : XtraForm
         _view.OptionsBehavior.Editable = false;
         _view.OptionsBehavior.AutoPopulateColumns = false;
         _view.OptionsView.ShowGroupPanel = false;
-        _view.OptionsFind.AlwaysVisible = true;
+        _view.OptionsFind.AlwaysVisible = false;
         _view.RowHeight = 40;
 
         string[] names =
