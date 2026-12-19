@@ -11,68 +11,68 @@ namespace OptikOtomasyonu.Ui;
 
 public static class OptikTema
 {
-    public static readonly Color Ink = Color.FromArgb(25, 48, 45);
-    public static readonly Color Muted = Color.FromArgb(112, 130, 124);
-    public static readonly Color Canvas = Color.FromArgb(244, 247, 245);
+    public static readonly Color Ink = Color.FromArgb(25, 28, 30);
+    public static readonly Color Muted = Color.FromArgb(92, 100, 122);
+    public static readonly Color Canvas = Color.FromArgb(247, 249, 251);
     public static readonly Color Surface = Color.White;
-    public static readonly Color Primary = Color.FromArgb(29, 91, 81);
-    public static readonly Color Accent = Color.FromArgb(208, 160, 95);
-    public static readonly Color Border = Color.FromArgb(227, 234, 230);
+    public static readonly Color Primary = Color.FromArgb(13, 148, 136);
+    public static readonly Color Accent = Color.FromArgb(217, 119, 6);
+    public static readonly Color Border = Color.FromArgb(226, 232, 240);
 
     // Store amounts are Turkish lira, regardless of the Windows regional currency.
     public static string FormatMoney(decimal amount) => amount.ToString("C2", CultureInfo.GetCultureInfo("tr-TR"));
 
     public static string DisplayCategory(string category) => category switch
     {
-        "Cerceve" => "Frames",
-        "Gozluk Cami" => "Prescription lenses",
-        "Gunes Gozlugu" => "Sunglasses",
+        "Cerceve" => "Çerçeveler",
+        "Gozluk Cami" or "GozlukCami" => "Numaralı camlar",
+        "Gunes Gozlugu" or "GunesGozlugu" => "Güneş gözlükleri",
         _ => category
     };
 
     public static string DisplayPayment(string payment) => payment switch
     {
-        "Nakit" => "Cash",
-        "Kredi Kartı" => "Credit card",
-        "Havale" => "Bank transfer",
-        "EFT" => "Electronic transfer",
+        "Nakit" => "Nakit",
+        "Kredi Kartı" or "Kredi Karti" => "Kredi kartı",
+        "Havale" => "Havale",
+        "EFT" or "Havale/EFT" => "Havale / EFT",
         _ => payment
     };
 
     public static string DisplayFaceShape(string faceShape) => faceShape switch
     {
-        "Yuvarlak" or "Round" => "Round",
-        "Kare" or "Square" => "Square",
-        "Kalp" or "Heart" => "Heart",
-        "Dikdörtgen" or "Uzun" or "Long" => "Long",
+        "Yuvarlak" or "Round" => "Yuvarlak",
+        "Kare" or "Square" => "Kare",
+        "Kalp" or "Heart" => "Kalp",
+        "Dikdörtgen" or "Uzun" or "Long" => "Uzun",
         "Oval" => "Oval",
         _ => faceShape
     };
 
     public static string StoredFaceShape(string faceShape) => faceShape switch
     {
-        "Round" => "Yuvarlak",
-        "Square" => "Kare",
-        "Heart" => "Kalp",
-        "Long" => "Uzun",
+        "Round" or "Yuvarlak" => "Yuvarlak",
+        "Square" or "Kare" => "Kare",
+        "Heart" or "Kalp" => "Kalp",
+        "Long" or "Uzun" or "Dikdörtgen" => "Uzun",
         _ => faceShape
     };
 
     public static string ProductDetails(OptikUrun product) => product switch
     {
-        CerceveUrunu frame => $"Material: {DisplayMaterial(frame.MalzemeTipi)} | Face fit: {DisplayFaceShape(frame.YuzTipiUyumu)} | Lens width: {frame.EkartmanOlcusu} mm",
-        GozlukCamiUrunu lens => $"Index: {lens.CamIndeksi:N2} | Blue-light filter: {YesNo(lens.MaviIsikFiltreli)} | Anti-reflective: {YesNo(lens.AntirefleKaplama)}",
-        GunesGozluguUrunu sunglasses => $"Polarized: {YesNo(sunglasses.PolarizeMi)} | UV protection: {sunglasses.UvKorumaSeviyesi}",
+        CerceveUrunu frame => $"Malzeme: {DisplayMaterial(frame.MalzemeTipi)} | Yüz uyumu: {DisplayFaceShape(frame.YuzTipiUyumu)} | Ekartman: {frame.EkartmanOlcusu} mm",
+        GozlukCamiUrunu lens => $"Cam indeksi: {lens.CamIndeksi:N2} | Mavi ışık filtresi: {YesNo(lens.MaviIsikFiltreli)} | Antirefle: {YesNo(lens.AntirefleKaplama)}",
+        GunesGozluguUrunu sunglasses => $"Polarize: {YesNo(sunglasses.PolarizeMi)} | UV koruması: {sunglasses.UvKorumaSeviyesi}",
         _ => product.TeknikDetayGetir()
     };
 
-    private static string YesNo(bool value) => value ? "Yes" : "No";
+    private static string YesNo(bool value) => value ? "Evet" : "Hayır";
 
     private static string DisplayMaterial(string material) => material switch
     {
-        "Asetat" => "Acetate",
-        "Titanyum" => "Titanium",
-        "Kemik" => "Plastic",
+        "Asetat" => "Asetat",
+        "Titanyum" => "Titanyum",
+        "Kemik" => "Plastik",
         _ => material
     };
 

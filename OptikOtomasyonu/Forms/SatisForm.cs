@@ -306,8 +306,12 @@ public class SatisForm : XtraForm
             throw new GecersizVeriException("Lütfen listeden bir ürün seçin.");
         }
 
-        var urun = _urunler.FirstOrDefault(u => u.Id == id)
-            ?? throw new GecersizVeriException("Ürün bulunamadı. Ekranı yeniden açıp deneyin.");
+        // Ürün başka bir pencereden değiştirilmiş olabilir; satış fiyatı ve stok
+        // doğrulaması ekrandaki eski seçim listesinden değil, güncel kayıttan yapılır.
+        var urun = _db.Urunler.Find(id)
+            ?? throw new GecersizVeriException("Ürün bulunamadı. Ekranı yenileyip yeniden deneyin.");
+        int urunIndex = _urunler.FindIndex(u => u.Id == id);
+        if (urunIndex >= 0) _urunler[urunIndex] = urun;
 
         if (_adet.EditValue == null ||
             _adet.Value < 1 ||

@@ -41,6 +41,28 @@ public sealed class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public void SeedDoesNotReinsertSamplesIntoAnExistingPartialDatabase()
+    {
+        using var connection = new SqliteConnection("Data Source=:memory:");
+        connection.Open();
+        using var db = new OptikDbContext(new DbContextOptionsBuilder<OptikDbContext>().UseSqlite(connection).Options);
+        db.Database.EnsureCreated();
+        db.Musteriler.Add(new Musteri
+        {
+            TcKimlikNo = "11111111111",
+            AdSoyad = "Existing Customer",
+            Telefon = "05000000000"
+        });
+        db.SaveChanges();
+
+        VeritabaniBaslatici.BaslatVeOrnekVeriEkle(db);
+
+        Assert.Single(db.Musteriler);
+        Assert.Empty(db.Urunler);
+        Assert.Empty(db.Satislar);
+    }
+
+    [Fact]
     public void SalePersistsTaxDiscountAndStockTogether()
     {
         var product = _db.Cerceveler.Single();

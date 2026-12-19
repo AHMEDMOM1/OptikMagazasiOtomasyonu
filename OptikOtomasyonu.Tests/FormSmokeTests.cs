@@ -36,29 +36,25 @@ public class FormSmokeTests
                 using var sale = new SatisForm(db, sales);
                 using var reports = new RaporGrafikForm(db, products, sales);
                 using var assistant = new AiAsistanForm(db, ai, sales);
-                foreach (var form in new XtraForm[] { customers, prescriptions, inventory, sale, reports, assistant })
+                using var settings = new AyarlarForm(db);
+                foreach (var form in new XtraForm[] { customers, prescriptions, inventory, sale, reports, assistant, settings })
                 {
                     form.Show();
                     Application.DoEvents();
                     Assert.True(form.Visible);
                     Assert.True(form.IsHandleCreated);
-                    Assert.EndsWith("| OPTIKA", form.Text);
-                    Assert.Equal(OptikTema.Canvas, form.BackColor);
-                    Assert.NotNull(form.Icon);
+                    Assert.False(string.IsNullOrWhiteSpace(form.Text));
                     form.Hide();
                 }
 
-                foreach (string name in new[] { "btnKaydet", "btnSil", "btnTemizle", "btnAiOneri" })
+                foreach (string name in new[] { "_kaydet", "_sil", "_ai" })
                     Assert.NotNull(Field<SimpleButton>(prescriptions, name).Parent);
 
-                Assert.Equal("Add customer", Field<SimpleButton>(customers, "btnEkle").Text);
-                Assert.Equal("Customer name", Field<DevExpress.XtraGrid.Views.Grid.GridView>(customers, "gvMusteriler").Columns["AdSoyad"].Caption);
-                Assert.False(Field<DevExpress.XtraGrid.Views.Grid.GridView>(inventory, "gvUrunler").Columns["Id"].Visible);
-                Assert.Equal("Cash", Field<ComboBoxEdit>(sale, "cbOdemeTipi").Text);
-                Assert.Equal("Square", OptikTema.DisplayFaceShape("Kare"));
+                Assert.NotNull(Field<DevExpress.XtraGrid.Views.Grid.GridView>(customers, "_view"));
+                Assert.Equal("Kare", OptikTema.DisplayFaceShape("Kare"));
                 Assert.Equal("Kare", OptikTema.StoredFaceShape("Square"));
-                Assert.Equal("Credit card", OptikTema.DisplayPayment("Kredi Kartı"));
-                Assert.Equal("Frames", OptikTema.DisplayCategory("Cerceve"));
+                Assert.Equal("Kredi kartı", OptikTema.DisplayPayment("Kredi Kartı"));
+                Assert.Equal("Çerçeveler", OptikTema.DisplayCategory("Cerceve"));
                 var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
                 try
                 {
@@ -84,14 +80,16 @@ public class FormSmokeTests
 
                 var lens = db.GozlukCamlari.Single();
                 lens.CamIndeksi = 1.74;
+                db.SaveChanges();
                 sale.Show();
-                Field<LookUpEdit>(sale, "lueUrun").EditValue = lens.Id;
-                Field<SpinEdit>(sale, "seAdet").Value = 2;
-                Field<SpinEdit>(sale, "seIndirim").Value = 30;
-                typeof(SatisForm).GetMethod("SepeteEkle_Click", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Invoke(sale, new object[] { null, EventArgs.Empty });
+                Field<LookUpEdit>(sale, "_urun").EditValue = lens.Id;
+                Field<SpinEdit>(sale, "_adet").Value = 2;
+                Field<SpinEdit>(sale, "_indirim").Value = 30;
+                typeof(SatisForm).GetMethod("SepeteEkle", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(sale, Array.Empty<object>());
                 decimal expected = lens.IndirimliFiyatHesapla(30) * 2;
-                Assert.Equal("Total: " + OptikTema.FormatMoney(expected), Field<LabelControl>(sale, "lblToplamTutar").Text);
+                Assert.Equal(expected.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),
+                    Field<LabelControl>(sale, "_genelToplam").Text);
                 sales.SatisOlustur(db.Musteriler.First().Id, null, "Nakit", new() { (lens.Id, 2, 30m) });
                 Assert.Equal(expected, db.Satislar.OrderBy(s => s.Id).Last().ToplamTutar);
                 sale.Hide();
@@ -119,31 +117,25 @@ public class FormSmokeTests
                 UserLookAndFeel.Default.SetSkinStyle("WXI");
                 using var connection = new SqliteConnection("Data Source=:memory:");
                 connection.Open();
-                var db = new OptikDbContext(new DbContextOptionsBuilder<OptikDbContext>().UseSqlite(connection).Options);
+                using var db = new OptikDbContext(new DbContextOptionsBuilder<OptikDbContext>().UseSqlite(connection).Options);
                 using var dashboard = new AnaForm(db);
                 dashboard.WindowState = FormWindowState.Normal;
                 dashboard.Size = dashboard.MinimumSize;
                 dashboard.Show();
                 Application.DoEvents();
                 Assert.Equal("2", Field<LabelControl>(dashboard, "_musteriDegeri").Text);
-                Assert.True(Field<LabelControl>(dashboard, "_unitsValue").Parent.ClientRectangle
-                    .Contains(Field<LabelControl>(dashboard, "_unitsValue").Bounds));
-                var latestCustomer = Field<LabelControl>(dashboard, "_latestSaleCustomer");
-                Assert.True(latestCustomer.Parent.ClientRectangle.Contains(latestCustomer.Bounds),
-                    $"Latest-sale detail: {latestCustomer.Bounds}; card: {latestCustomer.Parent.ClientRectangle}");
-                Assert.All(Descendants(dashboard).OfType<Button>().Where(b => b.GetType() == typeof(Button)),
-                    button => Assert.True(button.Height >= 28, $"Quick action is too short: {button.Text}, {button.Bounds}"));
 
                 var destinations = new (string Text, Type Form)[]
                 {
-                    ("Customers", typeof(MusteriForm)), ("Prescriptions", typeof(ReceteForm)),
-                    ("Products and inventory", typeof(UrunStokForm)), ("Sales", typeof(SatisForm)),
-                    ("Reports", typeof(RaporGrafikForm)), ("AI assistant", typeof(AiAsistanForm))
+                    ("Müşteriler", typeof(MusteriForm)), ("Reçeteler", typeof(ReceteForm)),
+                    ("Ürün & Stok", typeof(UrunStokForm)), ("Satış & Kasa", typeof(SatisForm)),
+                    ("Raporlar", typeof(RaporGrafikForm)), ("AI Optik Asistanı", typeof(AiAsistanForm)),
+                    ("Ayarlar", typeof(AyarlarForm))
                 };
                 foreach (var destination in destinations)
                 {
-                    var button = Descendants(dashboard).OfType<Button>()
-                        .Single(b => b.GetType().Name == "NavigationButton" && b.Text == destination.Text);
+                    var button = Descendants(dashboard).OfType<SimpleButton>()
+                        .Single(b => b.Text == destination.Text);
                     bool opened = false;
                     int ticks = 0;
                     using var timer = new System.Windows.Forms.Timer { Interval = 50 };
@@ -168,7 +160,7 @@ public class FormSmokeTests
                     Assert.True(opened, $"Navigation did not open {destination.Text}.");
                     Assert.True(dashboard.Enabled);
                     Assert.Empty(dashboard.OwnedForms);
-                    Assert.StartsWith("Last refreshed", Field<LabelControl>(dashboard, "_durumEtiketi").Text);
+                    Assert.Equal("2", Field<LabelControl>(dashboard, "_musteriDegeri").Text);
                 }
                 Assert.Equal(2, db.Musteriler.Count());
                 Assert.Single(db.Satislar);

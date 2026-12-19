@@ -108,7 +108,10 @@ namespace OptikOtomasyonu.Forms
                 baseUrl = "Yapılandırılmadı";
             }
 
-            bool aiHazir = model != "Yapılandırılmadı" &&
+            bool aiAnahtariVar = !string.IsNullOrWhiteSpace(AppAyarlar.AiApiAnahtariGetir()) ||
+                                 !string.IsNullOrWhiteSpace(AppAyarlar.GeminiApiAnahtariGetir());
+            bool aiHazir = aiAnahtariVar &&
+                           model != "Yapılandırılmadı" &&
                            baseUrl != "Yapılandırılmadı";
 
             LabelControl aktifEtiketi = EtiketEkle(

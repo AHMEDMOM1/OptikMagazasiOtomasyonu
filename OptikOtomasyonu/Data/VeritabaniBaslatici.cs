@@ -23,8 +23,11 @@ namespace OptikOtomasyonu.Data
                 // Veritabanı dosyasını (SQLite) yoksa oluşturur
                 db.Database.EnsureCreated();
 
-                // Eğer veritabanında ürün varsa, zaten örnek veri eklenmiş demektir, işlemi sonlandır.
-                if (db.Urunler.Any()) return;
+                // Seed yalnızca tamamen boş veritabanına uygulanır. Ürünler silinmiş olsa bile
+                // mevcut müşteri veya satış kayıtlarını tekrar oluşturmaya çalışma.
+                if (db.Musteriler.Any() || db.Receteler.Any() || db.Urunler.Any() ||
+                    db.Satislar.Any() || db.SatisKalemleri.Any())
+                    return;
 
                 using var transaction = db.Database.BeginTransaction();
 

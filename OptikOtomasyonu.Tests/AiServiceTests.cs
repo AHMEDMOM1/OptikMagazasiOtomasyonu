@@ -25,9 +25,9 @@ public sealed class AiServiceTests : IDisposable
         using var http = new HttpClient(handler);
         using var service = new GeminiOptikAsistanServisi(http);
         string answer = await service.ReceteyeGoreOneriAlAsync(new GozRecetesi { SagSph = -5 }, "Kare");
-        Assert.Contains("Offline assistant advice", answer);
+        Assert.Contains("Çevrimdışı asistan önerisi", answer);
         Assert.Contains("1.67", answer);
-        Assert.Contains("Round or oval", answer);
+        Assert.Contains("Yuvarlak veya oval", answer);
         Assert.Equal(answer, await service.ReceteyeGoreOneriAlAsync(new GozRecetesi { SagSph = -5 }, "Square"));
         Assert.Equal(
             await service.ReceteyeGoreOneriAlAsync(new GozRecetesi(), "Dikdörtgen"),
@@ -35,7 +35,7 @@ public sealed class AiServiceTests : IDisposable
         Assert.Equal(
             await service.ReceteyeGoreOneriAlAsync(new GozRecetesi(), "Uzun"),
             await service.ReceteyeGoreOneriAlAsync(new GozRecetesi(), "Long"));
-        Assert.Contains("Online store analysis is unavailable", await service.MagazaSorusuSorAsync("Stock?", "Products: 3"));
+        Assert.Contains("Çevrimiçi mağaza analizi kullanılamıyor", await service.MagazaSorusuSorAsync("Stok?", "Ürün: 3"));
         Assert.Equal(0, handler.Calls);
     }
 
@@ -43,15 +43,19 @@ public sealed class AiServiceTests : IDisposable
     public async Task PrimaryResponseIsReturnedAndGeminiIsNotCalled()
     {
         Environment.SetEnvironmentVariable("NVIDIA_API_KEY", "test-only");
+        string requestBody = null;
         var handler = new FakeHandler(request =>
         {
-            Assert.Contains("professional English", request.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+            requestBody = request.Content.ReadAsStringAsync().GetAwaiter().GetResult();
             return Json("{\"choices\":[{\"message\":{\"content\":\"Advice\"}}]}");
         });
         using var http = new HttpClient(handler);
         using var service = new GeminiOptikAsistanServisi(http);
         Assert.Equal("Advice", await service.MagazaSorusuSorAsync("Stock?", "3"));
         Assert.Equal(1, handler.Calls);
+        using var payload = System.Text.Json.JsonDocument.Parse(requestBody);
+        string prompt = payload.RootElement.GetProperty("messages")[0].GetProperty("content").GetString();
+        Assert.Contains("profesyonel Türkçe", prompt);
     }
 
     [Theory]
@@ -76,7 +80,7 @@ public sealed class AiServiceTests : IDisposable
         Environment.SetEnvironmentVariable("GEMINI_API_KEY", "test-only");
         using var http = new HttpClient(new FakeHandler(_ => throw new HttpRequestException("Offline")));
         using var service = new GeminiOptikAsistanServisi(http);
-        Assert.Contains("Offline assistant advice", await service.ReceteyeGoreOneriAlAsync(new GozRecetesi { SagSph = -7 }, "Oval"));
+        Assert.Contains("Çevrimdışı asistan önerisi", await service.ReceteyeGoreOneriAlAsync(new GozRecetesi { SagSph = -7 }, "Oval"));
     }
 
     private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body) };

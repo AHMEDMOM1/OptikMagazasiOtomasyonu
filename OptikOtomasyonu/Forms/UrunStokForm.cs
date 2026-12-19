@@ -42,7 +42,7 @@ namespace OptikOtomasyonu.Forms
 
         private void InitializeUi()
         {
-            this.Text = "Products and inventory | OPTIKA";
+            this.Text = "Ürün & Stok | OPTIKA";
             this.Size = new Size(1200, 750);
             this.MinimumSize = new Size(1080, 640);
             this.StartPosition = FormStartPosition.CenterScreen;
@@ -52,7 +52,7 @@ namespace OptikOtomasyonu.Forms
 
             btnCerceveEkle = new SimpleButton
             {
-                Text = "New frame",
+                Text = "Yeni çerçeve",
                 Location = new Point(10, 15),
                 Size = new Size(110, 40),
                 Appearance = { BackColor = Color.FromArgb(230, 245, 255), Font = new Font("Segoe UI", 9, FontStyle.Bold) }
@@ -61,7 +61,7 @@ namespace OptikOtomasyonu.Forms
 
             btnCamEkle = new SimpleButton
             {
-                Text = "New lens",
+                Text = "Yeni cam",
                 Location = new Point(125, 15),
                 Size = new Size(110, 40),
                 Appearance = { BackColor = Color.FromArgb(230, 245, 255), Font = new Font("Segoe UI", 9, FontStyle.Bold) }
@@ -70,33 +70,33 @@ namespace OptikOtomasyonu.Forms
 
             btnGunesEkle = new SimpleButton
             {
-                Text = "New sunglasses",
+                Text = "Yeni güneş gözlüğü",
                 Location = new Point(240, 15),
                 Size = new Size(125, 40),
                 Appearance = { BackColor = Color.FromArgb(230, 245, 255), Font = new Font("Segoe UI", 9, FontStyle.Bold) }
             };
             btnGunesEkle.Click += async (s, e) => await UrunEkleAsync("Gunes");
 
-            btnStokGuncelle = new SimpleButton { Text = "Adjust stock", Location = new Point(380, 15), Size = new Size(100, 40) };
+            btnStokGuncelle = new SimpleButton { Text = "Stok güncelle", Location = new Point(380, 15), Size = new Size(110, 40) };
             btnStokGuncelle.Click += async (s, e) => await StokGuncelleAsync();
 
             btnSil = new SimpleButton
             {
-                Text = "Delete selected",
+                Text = "Seçileni sil",
                 Location = new Point(485, 15),
                 Size = new Size(100, 40),
                 Appearance = { ForeColor = Color.DarkRed }
             };
             btnSil.Click += async (s, e) => await UrunSilAsync();
 
-            btnYenile = new SimpleButton { Text = "Refresh list", Location = new Point(590, 15), Size = new Size(100, 40) };
+            btnYenile = new SimpleButton { Text = "Listeyi yenile", Location = new Point(600, 15), Size = new Size(110, 40) };
             btnYenile.Click += (s, e) => VerileriYukle();
 
             btnDisaAktar = new SimpleButton
             {
-                Text = "Export Excel/PDF",
-                Location = new Point(700, 15),
-                Size = new Size(120, 40),
+                Text = "Excel / PDF dışa aktar",
+                Location = new Point(720, 15),
+                Size = new Size(155, 40),
                 Appearance = { BackColor = Color.LightGreen }
             };
             btnDisaAktar.Click += DisaAktar_Click;
@@ -115,7 +115,7 @@ namespace OptikOtomasyonu.Forms
 
             this.Controls.Add(gcUrunler);
             this.Controls.Add(pnlUstPanel);
-            OptikTema.FrameWorkspace(this, "Products and inventory", "Catalogue, availability and product pricing");
+            OptikTema.FrameWorkspace(this, "Ürün & Stok", "Ürün kataloğu, stok durumu ve fiyat yönetimi");
         }
 
         private void VerileriYukle()
@@ -141,10 +141,10 @@ namespace OptikOtomasyonu.Forms
 
                 gcUrunler.DataSource = gridVerisi;
                 OptikTema.SetColumnCaptions(gvUrunler,
-                    ("Barkod", "Barcode"), ("Kategori", "Category"), ("Marka", "Brand"),
-                    ("Model", "Model"), ("Stok", "Stock units"), ("BirimFiyat", "Unit price"),
-                    ("KdvDahilFiyat", "Price incl. tax"), ("TeknikDetaylar", "Product details"),
-                    ("Tarih", "Added"));
+                    ("Barkod", "Barkod"), ("Kategori", "Kategori"), ("Marka", "Marka"),
+                    ("Model", "Model"), ("Stok", "Stok adedi"), ("BirimFiyat", "Birim fiyat"),
+                    ("KdvDahilFiyat", "KDV dahil fiyat"), ("TeknikDetaylar", "Teknik detaylar"),
+                    ("Tarih", "Eklenme tarihi"));
                 if (gvUrunler.Columns["Id"] != null) gvUrunler.Columns["Id"].Visible = false;
                 gvUrunler.BestFitColumns();
 
@@ -152,12 +152,12 @@ namespace OptikOtomasyonu.Forms
                 if (gvUrunler.Columns["Stok"] != null)
                 {
                     gvUrunler.Columns["Stok"].Summary.Clear();
-                    gvUrunler.Columns["Stok"].Summary.Add(DevExpress.Data.SummaryItemType.Sum, "Stok", "Total: {0}");
+                    gvUrunler.Columns["Stok"].Summary.Add(DevExpress.Data.SummaryItemType.Sum, "Stok", "Toplam: {0}");
                 }
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The product list could not be loaded: {ex.Message}", "Load error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show($"Ürün listesi yüklenemedi: {ex.Message}", "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -166,21 +166,21 @@ namespace OptikOtomasyonu.Forms
             try
             {
                 // 2. Sınıf projesi için basit giriş diyalogları (XtraInputBox)
-                string barkod = XtraInputBox.Show("Enter the product barcode:", "New product", "BRK-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper());
+                string barkod = XtraInputBox.Show("Ürün barkodunu girin:", "Yeni ürün", "BRK-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper());
                 if (string.IsNullOrEmpty(barkod)) return;
 
-                string marka = XtraInputBox.Show("Enter the brand:", "New product", "Ray-Ban");
-                string model = XtraInputBox.Show("Enter the model:", "New product", "Aviator");
+                string marka = XtraInputBox.Show("Markayı girin:", "Yeni ürün", "Ray-Ban");
+                string model = XtraInputBox.Show("Modeli girin:", "Yeni ürün", "Aviator");
 
-                string fiyatStr = XtraInputBox.Show("Unit price (TRY):", "New product", "1500");
+                string fiyatStr = XtraInputBox.Show("Birim fiyat (₺):", "Yeni ürün", "1500");
                 if (fiyatStr == null) return;
                 if (!decimal.TryParse(fiyatStr, out decimal fiyat) || fiyat < 0)
-                    throw new GecersizVeriException("Enter a valid, nonnegative price.");
+                    throw new GecersizVeriException("Sıfır veya daha yüksek geçerli bir fiyat girin.");
 
-                string stokStr = XtraInputBox.Show("Opening stock quantity:", "New product", "10");
+                string stokStr = XtraInputBox.Show("Başlangıç stok adedi:", "Yeni ürün", "10");
                 if (stokStr == null) return;
                 if (!int.TryParse(stokStr, out int stok) || stok < 0)
-                    throw new GecersizVeriException("Enter a valid, nonnegative stock quantity.");
+                    throw new GecersizVeriException("Sıfır veya daha yüksek geçerli bir stok adedi girin.");
 
                 OptikUrun yeniUrun = null;
 
@@ -213,13 +213,13 @@ namespace OptikOtomasyonu.Forms
                 {
                     _urunServis.UrunEkle(yeniUrun);
                     VerileriYukle();
-                    string productType = tip switch { "Cerceve" => "Frame", "Cam" => "Lens", "Gunes" => "Sunglasses", _ => "Product" };
-                    XtraMessageBox.Show($"{productType} added successfully.", "Added", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    string productType = tip switch { "Cerceve" => "Çerçeve", "Cam" => "Cam", "Gunes" => "Güneş gözlüğü", _ => "Ürün" };
+                    XtraMessageBox.Show($"{productType} başarıyla eklendi.", "Eklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"The product could not be added: {ex.Message}", "Save error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show($"Ürün eklenemedi: {ex.Message}", "Kayıt hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }
@@ -235,7 +235,7 @@ namespace OptikOtomasyonu.Forms
 
                 if (urun != null)
                 {
-                    string yeniStokStr = XtraInputBox.Show($"New stock quantity for {urun.Marka} {urun.ModelAdi}:", "Adjust stock", urun.StokAdedi.ToString());
+                    string yeniStokStr = XtraInputBox.Show($"{urun.Marka} {urun.ModelAdi} için yeni stok adedi:", "Stok güncelle", urun.StokAdedi.ToString());
                     if (int.TryParse(yeniStokStr, out int yeniStok))
                     {
                         urun.StokAdedi = yeniStok;
@@ -246,7 +246,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Stock could not be updated: {ex.Message}", "Update error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show($"Stok güncellenemedi: {ex.Message}", "Güncelleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }
@@ -259,7 +259,7 @@ namespace OptikOtomasyonu.Forms
             string marka = gvUrunler.GetFocusedRowCellValue("Marka").ToString();
             string model = gvUrunler.GetFocusedRowCellValue("Model").ToString();
 
-            var onay = XtraMessageBox.Show($"Delete {marka} {model} from inventory?", "Confirm deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            var onay = XtraMessageBox.Show($"{marka} {model} stoktan silinsin mi?", "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (onay == DialogResult.Yes)
             {
@@ -267,11 +267,11 @@ namespace OptikOtomasyonu.Forms
                 {
                     _urunServis.UrunSil(id);
                     VerileriYukle();
-                    XtraMessageBox.Show("Product removed from inventory.", "Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    XtraMessageBox.Show("Ürün stoktan silindi.", "Silindi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    XtraMessageBox.Show($"The product could not be deleted: {ex.Message}", "Delete error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    XtraMessageBox.Show($"Ürün silinemedi: {ex.Message}", "Silme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             await Task.CompletedTask;
@@ -279,7 +279,7 @@ namespace OptikOtomasyonu.Forms
 
         private void DisaAktar_Click(object sender, EventArgs e)
         {
-            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Excel file|*.xlsx|PDF file|*.pdf", Title = "Export product list" })
+            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Excel dosyası|*.xlsx|PDF dosyası|*.pdf", Title = "Ürün listesini dışa aktar" })
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
@@ -290,11 +290,11 @@ namespace OptikOtomasyonu.Forms
                         else if (sfd.FileName.EndsWith(".pdf"))
                             gcUrunler.ExportToPdf(sfd.FileName);
 
-                        XtraMessageBox.Show("The report was exported successfully.", "Exported", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        XtraMessageBox.Show("Ürün raporu dışa aktarıldı.", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        XtraMessageBox.Show("The file could not be saved: " + ex.Message, "Export error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        XtraMessageBox.Show("Dosya kaydedilemedi: " + ex.Message, "Dışa aktarma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
