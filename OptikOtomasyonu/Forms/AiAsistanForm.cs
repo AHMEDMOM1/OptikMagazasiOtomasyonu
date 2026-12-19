@@ -1,207 +1,131 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
-using Microsoft.EntityFrameworkCore;
 using OptikOtomasyonu.Data;
+using OptikOtomasyonu.Entities;
 using OptikOtomasyonu.Services;
-using OptikOtomasyonu.Ui;
 using OptikOtomasyonu.UI;
+using Microsoft.EntityFrameworkCore;
 
 namespace OptikOtomasyonu.Forms
 {
-    /// <summary>
-    /// Google Stitch 2 sütunlu tasarımına sahip Yapay Zekâ Optik Asistanı ekranı.
-    /// Reçete analizi, çerçeve/cam önerisi ve mağaza verileri sohbetini yönetir.
-    /// </summary>
     public class AiAsistanForm : XtraForm
     {
         private readonly OptikDbContext _db;
         private readonly GeminiOptikAsistanServisi _aiServis;
         private readonly SatisServisi _satisServis;
 
-        private LookUpEdit lueReceteler;
-        private MemoEdit meAiCevap;
-        private MemoEdit meSoru;
-        private SimpleButton btnOneriGetir;
-        private SimpleButton btnSoruSor;
-        private LabelControl lblDurum;
+        private PanelControl _solPanel;
+        private PanelControl _sagPanel;
+        private LookUpEdit _lueReceteSecimi;
+        private ComboBoxEdit _cbeYuzSekli;
+        private MemoEdit _meKlinikOzet;
+        private MemoEdit _meAiCevap;
+        private TextEdit _teSoruInput;
+        private SimpleButton _btnOneriAl;
+        private SimpleButton _btnGonder;
+        private SimpleButton _btnMagazaAnaliz;
 
         public AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)
         {
-            _db = db ?? throw new ArgumentNullException(nameof(db));
-            _aiServis = aiServis ?? throw new ArgumentNullException(nameof(aiServis));
-            _satisServis = satisServis ?? throw new ArgumentNullException(nameof(satisServis));
-
+            _db = db;
+            _aiServis = aiServis;
+            _satisServis = satisServis;
             InitializeUi();
             VerileriYukle();
         }
 
         private void InitializeUi()
         {
-            StitchTemaYonetici.FormuStille(this, "Yapay Zekâ Optik Asistanı");
-            Size = new Size(1180, 820);
-            MinimumSize = new Size(980, 700);
-            StartPosition = FormStartPosition.CenterParent;
+            StitchTemaYonetici.FormuStille(this, "AI Optik Asistanı");
+            this.Size = new Size(1100, 750);
 
-            var root = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(22, 18, 22, 20),
-                ColumnCount = 1,
-                RowCount = 2,
-                BackColor = StitchTemaYonetici.TuvalArkaPlan
-            };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-
-            var header = StitchTemaYonetici.UstBaslikOlustur(
-                "Yapay Zekâ Optik Asistanı",
-                "Reçeteye göre cam indeksi, çerçeve stili önerileri ve mağaza veri analizi");
-            header.Dock = DockStyle.Fill;
-            root.Controls.Add(header, 0, 0);
-
-            var columns = new TableLayoutPanel
+            var anaLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
-                BackColor = StitchTemaYonetici.TuvalArkaPlan,
-                Padding = new Padding(0, 14, 0, 0)
+                Padding = new Padding(20),
+                BackColor = StitchTemaYonetici.TuvalArkaPlan
             };
-            columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
-            columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
-            columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            anaLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            anaLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
 
-            // Sol Sütun: Reçete Seçimi + Hızlı Mağaza Sorusu
-            var solKart = new PanelControl
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(18),
-                Margin = new Padding(0, 0, 12, 0)
+            // --- SOL PANEL: ANALİZ VE SEÇİM ---
+            _solPanel = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 10, 0) };
+            StitchTemaYonetici.KartPanelStille(_solPanel);
+            
+            var solLayout = new StackPanel 
+            { 
+                Dock = DockStyle.Fill, 
+                Orientation = Orientation.Vertical, 
+                Padding = new Padding(15),
+                AutoScroll = true
             };
-            StitchTemaYonetici.KartPanelStille(solKart);
 
-            var solDuzen = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 1,
-                RowCount = 7,
-                BackColor = StitchTemaYonetici.KartBeyaz
-            };
-            solDuzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+            var lblSolBaslik = new LabelControl { Text = "Reçete ve Yüz Tipi Analizi", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = StitchTemaYonetici.MetinKoyu, Margin = new Padding(0, 0, 0, 15) };
+            
+            var lblRecete = new LabelControl { Text = "Reçete Seçiniz:", Margin = new Padding(0, 10, 0, 5) };
+            _lueReceteSecimi = new LookUpEdit { Properties = { NullText = "Analiz edilecek reçeteyi seçin..." }, Height = 35 };
+            _lueReceteSecimi.EditValueChanged += (s, e) => ReceteDetayGuncelle();
 
-            var receteBaslik = BaslikOlustur("1. Reçete ve Yüz Tipi Analizi");
+            var lblYuz = new LabelControl { Text = "Müşteri Yüz Tipi:", Margin = new Padding(0, 15, 0, 5) };
+            _cbeYuzSekli = new ComboBoxEdit { Height = 35 };
+            _cbeYuzSekli.Properties.Items.AddRange(new[] { "Oval", "Yuvarlak", "Kare", "Kalp", "Elmas", "Dikdörtgen" });
 
-            lueReceteler = new LookUpEdit { Dock = DockStyle.Fill };
-            lueReceteler.Properties.DisplayMember = "ReceteNo";
-            lueReceteler.Properties.ValueMember = "Id";
-            lueReceteler.Properties.NullText = "Analiz için kayıtlı bir reçete seçin…";
-            lueReceteler.Properties.Columns.Add(new LookUpColumnInfo("ReceteNo", "Reçete No", 40));
-            lueReceteler.Properties.Columns.Add(new LookUpColumnInfo("Musteri.AdSoyad", "Müşteri", 60));
+            var lblOzet = new LabelControl { Text = "Klinik Veri Özeti (OD/OS):", Margin = new Padding(0, 15, 0, 5) };
+            _meKlinikOzet = new MemoEdit { ReadOnly = true, Height = 120, Properties = { Appearance = { Font = new Font("Consolas", 9) } } };
 
-            btnOneriGetir = new SimpleButton
-            {
-                Text = "✦  Çerçeve ve Cam Önerisi Al",
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 4, 0, 4)
-            };
-            StitchTemaYonetici.BirincilButonStille(btnOneriGetir);
-            btnOneriGetir.Click += BtnOneriGetir_Click;
+            _btnOneriAl = new SimpleButton { Text = "Reçeteye Göre AI Önerisi Al", Height = 45, Margin = new Padding(0, 20, 0, 10) };
+            StitchTemaYonetici.BirincilButonStille(_btnOneriAl);
+            _btnOneriAl.Click += BtnOneriAl_Click;
 
-            var soruBaslik = BaslikOlustur("2. Mağaza Verileri Hakkında Soru Sor");
+            _btnMagazaAnaliz = new SimpleButton { Text = "Mağaza Stok & Satış Analizi Yap", Height = 40 };
+            StitchTemaYonetici.IkincilButonStille(_btnMagazaAnaliz);
+            _btnMagazaAnaliz.Click += BtnMagazaAnaliz_Click;
 
-            meSoru = new MemoEdit
-            {
-                Dock = DockStyle.Fill,
-                Properties = { NullValuePrompt = "Örn: Kritik stoktaki ürünler için hangi sipariş önceliğini önerirsin?" }
-            };
-            meSoru.Properties.NullValuePromptShowForEmptyValue = true;
+            solLayout.Controls.AddRange(new Control[] { lblSolBaslik, lblRecete, _lueReceteSecimi, lblYuz, _cbeYuzSekli, lblOzet, _btnOneriAl, _btnMagazaAnaliz });
+            _solPanel.Controls.Add(solLayout);
 
-            btnSoruSor = new SimpleButton
-            {
-                Text = "Mağaza Verilerini Analiz Et",
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 8, 0, 0)
-            };
-            StitchTemaYonetici.IkincilButonStille(btnSoruSor);
-            btnSoruSor.Click += BtnSoruSor_Click;
+            // --- SAĞ PANEL: AI SOHBET ---
+            _sagPanel = new PanelControl { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0) };
+            StitchTemaYonetici.KartPanelStille(_sagPanel);
 
-            solDuzen.Controls.Add(receteBaslik, 0, 0);
-            solDuzen.Controls.Add(lueReceteler, 0, 1);
-            solDuzen.Controls.Add(btnOneriGetir, 0, 2);
-            solDuzen.Controls.Add(new Panel { Dock = DockStyle.Fill, BackColor = StitchTemaYonetici.KartBeyaz }, 0, 3);
-            solDuzen.Controls.Add(soruBaslik, 0, 4);
-            solDuzen.Controls.Add(meSoru, 0, 5);
-            solDuzen.Controls.Add(btnSoruSor, 0, 6);
-            solKart.Controls.Add(solDuzen);
+            var sagLayout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(15), RowCount = 3 };
+            sagLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            sagLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            sagLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60F));
 
-            // Sağ Sütun: AI Yanıt Alanı
-            var sagKart = new PanelControl
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(18),
-                Margin = new Padding(0)
-            };
-            StitchTemaYonetici.KartPanelStille(sagKart);
+            var lblSagBaslik = new LabelControl { Text = "AI Klinik Öneri ve Mağaza Sohbeti", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = StitchTemaYonetici.MetinKoyu };
+            
+            _meAiCevap = new MemoEdit { Dock = DockStyle.Fill, ReadOnly = true, Properties = { Appearance = { Font = new Font("Segoe UI", 10) }, ScrollBars = ScrollBars.Vertical } };
+            
+            var chatInputLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
+            chatInputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            chatInputLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
 
-            var cevapBaslik = BaslikOlustur("Yapay Zekâ Klinik Öneri ve Analiz Yanıtı");
-            cevapBaslik.Dock = DockStyle.Top;
-            cevapBaslik.Height = 32;
+            _teSoruInput = new TextEdit { Dock = DockStyle.Fill, Properties = { NullText = "Mağaza veya ürünler hakkında soru sorun...", AutoHeight = false }, Height = 45 };
+            _btnGonder = new SimpleButton { Text = "Gönder", Dock = DockStyle.Fill, Height = 45 };
+            StitchTemaYonetici.BirincilButonStille(_btnGonder);
+            _btnGonder.Click += BtnGonder_Click;
 
-            meAiCevap = new MemoEdit
-            {
-                ReadOnly = true,
-                Dock = DockStyle.Fill
-            };
-            meAiCevap.Properties.Appearance.Font = new Font("Segoe UI", 10.5F);
-            meAiCevap.Properties.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
-            meAiCevap.Properties.Appearance.BackColor = StitchTemaYonetici.TuvalArkaPlan;
-            meAiCevap.Properties.Appearance.Options.UseFont = true;
-            meAiCevap.Properties.Appearance.Options.UseForeColor = true;
-            meAiCevap.Properties.Appearance.Options.UseBackColor = true;
-            meAiCevap.Text = "Soldan bir reçete seçerek anında cam inceltme ve çerçeve önerisi alabilir veya mağaza verileriniz hakkında soru sorabilirsiniz.";
+            chatInputLayout.Controls.Add(_teSoruInput, 0, 0);
+            chatInputLayout.Controls.Add(_btnGonder, 1, 0);
 
-            lblDurum = new LabelControl
-            {
-                Text = "Hazır. Çevrimiçi AI anahtarı tanımlı değilse çevrimdışı optik öneri motoru otomatik devreye girer.",
-                Dock = DockStyle.Bottom,
-                Height = 26,
-                AutoSizeMode = LabelAutoSizeMode.None
-            };
-            lblDurum.Appearance.ForeColor = StitchTemaYonetici.MetinSoluk;
-            lblDurum.Appearance.Font = new Font("Segoe UI", 8.8F, FontStyle.Italic);
-            lblDurum.Appearance.Options.UseForeColor = true;
-            lblDurum.Appearance.Options.UseFont = true;
+            sagLayout.Controls.Add(lblSagBaslik, 0, 0);
+            sagLayout.Controls.Add(_meAiCevap, 0, 1);
+            sagLayout.Controls.Add(chatInputLayout, 0, 2);
 
-            sagKart.Controls.Add(meAiCevap);
-            sagKart.Controls.Add(lblDurum);
-            sagKart.Controls.Add(cevapBaslik);
+            _sagPanel.Controls.Add(sagLayout);
 
-            columns.Controls.Add(solKart, 0, 0);
-            columns.Controls.Add(sagKart, 1, 0);
-            root.Controls.Add(columns, 0, 1);
-            Controls.Add(root);
-        }
-
-        private static LabelControl BaslikOlustur(string metin)
-        {
-            var lbl = new LabelControl { Text = metin, Dock = DockStyle.Fill, AutoSizeMode = LabelAutoSizeMode.None };
-            lbl.Appearance.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            lbl.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
-            lbl.Appearance.Options.UseFont = true;
-            lbl.Appearance.Options.UseForeColor = true;
-            return lbl;
+            anaLayout.Controls.Add(_solPanel, 0, 0);
+            anaLayout.Controls.Add(_sagPanel, 1, 0);
+            this.Controls.Add(anaLayout);
         }
 
         private void VerileriYukle()
@@ -211,98 +135,123 @@ namespace OptikOtomasyonu.Forms
                 var receteler = _db.Receteler
                     .Include(r => r.Musteri)
                     .OrderByDescending(r => r.MuayeneTarihi)
+                    .Select(r => new { r.Id, Bilgi = $"{r.ReceteNo} - {r.Musteri.AdSoyad} ({r.MuayeneTarihi:dd.MM.yyyy})" })
                     .ToList();
-                lueReceteler.Properties.DataSource = receteler;
+
+                _lueReceteSecimi.Properties.DataSource = receteler;
+                _lueReceteSecimi.Properties.DisplayMember = "Bilgi";
+                _lueReceteSecimi.Properties.ValueMember = "Id";
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show("Asistan verileri yüklenemedi: " + ex.Message, "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show("Veriler yüklenirken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        private async void BtnOneriGetir_Click(object sender, EventArgs e)
+        private void ReceteDetayGuncelle()
         {
-            if (lueReceteler.EditValue == null)
+            if (_lueReceteSecimi.EditValue is int receteId)
             {
-                XtraMessageBox.Show("Öneri istemeden önce bir reçete seçin.", "Seçim gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            try
-            {
-                SetUiState(false, "Reçete ve yüz şekli analiz ediliyor…");
-
-                int receteId = (int)lueReceteler.EditValue;
-                var recete = _db.Receteler
-                    .Include(r => r.Musteri)
-                    .FirstOrDefault(r => r.Id == receteId);
-
+                var recete = _db.Receteler.Include(r => r.Musteri).FirstOrDefault(r => r.Id == receteId);
                 if (recete != null)
                 {
-                    string yuzSekli = OptikTema.DisplayFaceShape(recete.Musteri?.YuzSekli) ?? "Belirtilmedi";
-                    string cevap = await _aiServis.ReceteyeGoreOneriAlAsync(recete, yuzSekli);
-                    meAiCevap.Text = cevap;
+                    _meKlinikOzet.Text = $"SAĞ (OD): SPH {recete.SagSph:F2} | CYL {recete.SagCyl:F2} | AX {recete.SagAks}°\r\n" +
+                                        $"SOL (OS): SPH {recete.SolSph:F2} | CYL {recete.SolCyl:F2} | AX {recete.SolAks}°\r\n" +
+                                        $"PD: {recete.PdMesafesi} mm\r\n" +
+                                        $"DOKTOR: {recete.DoktorAdi}";
+                    
+                    if (!string.IsNullOrEmpty(recete.Musteri.YuzSekli))
+                        _cbeYuzSekli.EditValue = recete.Musteri.YuzSekli;
                 }
-            }
-            catch (Exception ex)
-            {
-                XtraMessageBox.Show($"Reçete analiz edilemedi: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                SetUiState(true, "Analiz tamamlandı.");
             }
         }
 
-        private async void BtnSoruSor_Click(object sender, EventArgs e)
+        private async void BtnOneriAl_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(meSoru.Text))
+            if (_lueReceteSecimi.EditValue == null)
             {
-                XtraMessageBox.Show("Mağaza hakkında bir soru yazın.", "Soru gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                XtraMessageBox.Show("Lütfen önce bir reçete seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            SetLoading(true);
             try
             {
-                SetUiState(false, "Mağaza verileri toplanıyor ve yanıt hazırlanıyor…");
+                int receteId = (int)_lueReceteSecimi.EditValue;
+                var recete = _db.Receteler.Include(r => r.Musteri).FirstOrDefault(r => r.Id == receteId);
+                string yuzSekli = _cbeYuzSekli.Text;
 
-                var ciroOzeti = _satisServis.KategoriBazliCiroGetir();
-                var stokOzeti = _db.Urunler
-                    .GroupBy(u => u.KategoriAdi)
-                    .Select(g => new { Kategori = g.Key, ToplamStok = g.Sum(x => x.StokAdedi) })
-                    .ToList();
-
-                decimal toplamCiro = ciroOzeti.Values.Sum();
-                string stokMetni = string.Join(", ", stokOzeti.Select(s => $"{OptikTema.DisplayCategory(s.Kategori)}: {s.ToplamStok} adet"));
-
-                string magazaOzeti = $"Toplam mağaza cirosu: {OptikTema.FormatMoney(toplamCiro)}. " +
-                                     $"Kategoriye göre stok: {stokMetni}. " +
-                                     $"Toplam müşteri: {_db.Musteriler.Count()}.";
-
-                string cevap = await _aiServis.MagazaSorusuSorAsync(meSoru.Text, magazaOzeti);
-                meAiCevap.Text = cevap;
+                _meAiCevap.Text = "AI Optik Asistanı reçeteyi analiz ediyor, lütfen bekleyiniz...";
+                
+                string cevap = await _aiServis.ReceteyeGoreOneriAlAsync(recete, yuzSekli);
+                _meAiCevap.Text = cevap;
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Mağaza analizi başarısız oldu: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show("AI servisi ile iletişim kurulurken hata oluştu: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _meAiCevap.Text = "Hata oluştu.";
             }
             finally
             {
-                SetUiState(true, "Yanıt hazır.");
+                SetLoading(false);
             }
         }
 
-        private void SetUiState(bool isEnabled, string statusText)
+        private async void BtnGonder_Click(object sender, EventArgs e)
         {
-            btnOneriGetir.Enabled = isEnabled;
-            btnSoruSor.Enabled = isEnabled;
-            lueReceteler.Enabled = isEnabled;
-            meSoru.Enabled = isEnabled;
-            lblDurum.Text = statusText;
-            Cursor = isEnabled ? Cursors.Default : Cursors.WaitCursor;
+            string soru = _teSoruInput.Text.Trim();
+            if (string.IsNullOrEmpty(soru)) return;
 
-            if (!isEnabled)
-                meAiCevap.Text = "Asistan yanıt hazırlıyor…";
+            SetLoading(true);
+            try
+            {
+                _meAiCevap.Text = "Yanıt hazırlanıyor...";
+                string magazaOzeti = "Mağaza stoklarında çerçeveler, güneş gözlükleri ve camlar bulunmaktadır.";
+                
+                string cevap = await _aiServis.MagazaSorusuSorAsync(soru, magazaOzeti);
+                _meAiCevap.Text = cevap;
+                _teSoruInput.Text = "";
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Hata: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                SetLoading(false);
+            }
+        }
+
+        private async void BtnMagazaAnaliz_Click(object sender, EventArgs e)
+        {
+            SetLoading(true);
+            try
+            {
+                _meAiCevap.Text = "Mağaza verileri analiz ediliyor...";
+                var ciro = _satisServis.KategoriBazliCiroGetir();
+                string ciroBilgisi = string.Join(", ", ciro.Select(x => $"{x.Key}: {x.Value:C2}"));
+                
+                string soru = $"Mağaza performansımı analiz et. Mevcut cirolar: {ciroBilgisi}. Stok durumu ve satış stratejisi öner.";
+                string cevap = await _aiServis.MagazaSorusuSorAsync(soru, "Genel Mağaza Verileri");
+                _meAiCevap.Text = cevap;
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Analiz hatası: " + ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                SetLoading(false);
+            }
+        }
+
+        private void SetLoading(bool isLoading)
+        {
+            _btnOneriAl.Enabled = !isLoading;
+            _btnGonder.Enabled = !isLoading;
+            _btnMagazaAnaliz.Enabled = !isLoading;
+            _teSoruInput.Enabled = !isLoading;
+            this.Cursor = isLoading ? Cursors.WaitCursor : Cursors.Default;
         }
     }
 }
