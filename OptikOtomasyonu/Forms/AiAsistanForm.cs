@@ -96,7 +96,7 @@ namespace OptikOtomasyonu.Forms
             solDuzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             solDuzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
 
-            lueReceteler = new LookUpEdit();
+            lueReceteler = new StitchLookUpEdit();
             lueReceteler.Properties.DisplayMember = "ReceteNo";
             lueReceteler.Properties.ValueMember = "Id";
             lueReceteler.Properties.NullText = "Analiz için kayıtlı bir reçete seçin...";

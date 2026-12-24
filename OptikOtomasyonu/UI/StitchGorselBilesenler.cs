@@ -589,8 +589,7 @@ namespace OptikOtomasyonu.UI
                     be.Properties.AutoHeight = false;
                 if (be is ButtonEdit btnEdit)
                 {
-                    btnEdit.Properties.LookAndFeel.UseDefaultLookAndFeel = false;
-                    btnEdit.Properties.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+                    btnEdit.Properties.LookAndFeel.UseDefaultLookAndFeel = true;
                     btnEdit.Properties.ButtonsStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
                 }
                 if (be is MemoEdit memo)

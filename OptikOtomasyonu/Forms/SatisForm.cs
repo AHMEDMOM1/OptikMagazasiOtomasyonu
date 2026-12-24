@@ -22,12 +22,12 @@ public class SatisForm : XtraForm
     private readonly BindingList<SepetSatiri> _sepet = new();
     private readonly CultureInfo _kultur = CultureInfo.GetCultureInfo("tr-TR");
 
-    private readonly LookUpEdit _musteri = new();
-    private readonly LookUpEdit _recete = new();
-    private readonly LookUpEdit _urun = new();
+    private readonly LookUpEdit _musteri = new StitchLookUpEdit();
+    private readonly LookUpEdit _recete = new StitchLookUpEdit();
+    private readonly LookUpEdit _urun = new StitchLookUpEdit();
     private readonly SpinEdit _adet = new();
     private readonly SpinEdit _indirim = new();
-    private readonly ComboBoxEdit _odeme = new();
+    private readonly ComboBoxEdit _odeme = new StitchComboBoxEdit();
     private readonly GridControl _grid = new();
     private readonly GridView _view = new();
     private readonly LabelControl _araToplam = new();
@@ -131,11 +131,17 @@ public class SatisForm : XtraForm
         _adet.Properties.MaxValue = 100000;
         _adet.Properties.IsFloatValue = false;
         _adet.Properties.EditMask = "n0";
+        _adet.Properties.ButtonsStyle = BorderStyles.NoBorder;
+        _adet.Properties.LookAndFeel.UseDefaultLookAndFeel = true;
+        _adet.BorderStyle = BorderStyles.NoBorder;
         _adet.Value = 1;
 
         _indirim.Properties.MinValue = 0;
         _indirim.Properties.MaxValue = 100;
         _indirim.Properties.EditMask = "n2";
+        _indirim.Properties.ButtonsStyle = BorderStyles.NoBorder;
+        _indirim.Properties.LookAndFeel.UseDefaultLookAndFeel = true;
+        _indirim.BorderStyle = BorderStyles.NoBorder;
 
         productRow.Controls.Add(AlanOlustur("Ürün", _urun), 0, 0);
         productRow.Controls.Add(AlanOlustur("Adet", _adet), 1, 0);

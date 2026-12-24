@@ -18,15 +18,15 @@ namespace OptikOtomasyonu.Forms;
 public class ReceteForm : XtraForm
 {
     private const string OneriAciklamasi =
-        "AI önerileri bilgilendirme amaçlıdır; hekim değerlendirmesinin yerine geçmez.";
+        "Yapay zekâ önerileri bilgilendirme amaçlıdır; hekim değerlendirmesinin yerine geçmez.";
 
     private readonly OptikDbContext _db;
     private readonly GeminiOptikAsistanServisi _aiServis;
 
-    private readonly LookUpEdit _musteri = new();
+    private readonly LookUpEdit _musteri = new StitchLookUpEdit();
     private readonly TextEdit _receteNo = new();
     private readonly TextEdit _doktor = new();
-    private readonly DateEdit _tarih = new();
+    private readonly DateEdit _tarih = new StitchDateEdit();
     private readonly SpinEdit _sagSph = new();
     private readonly SpinEdit _sagCyl = new();
     private readonly SpinEdit _sagAks = new();
@@ -42,7 +42,7 @@ public class ReceteForm : XtraForm
 
     private readonly SimpleButton _ai = new StitchButon
     {
-        Text = "AI ile optik öneri al",
+        Text = "Yapay Zekâ ile optik öneri al",
         Dock = DockStyle.Fill,
         KoseYaricapi = 10
     };
@@ -405,8 +405,8 @@ public class ReceteForm : XtraForm
         spin.Properties.Appearance.Font = new Font("Consolas", 9.8f);
         spin.Properties.Appearance.BackColor = Color.FromArgb(248, 250, 252);
         spin.Properties.Appearance.Options.UseBackColor = true;
-        spin.Properties.LookAndFeel.UseDefaultLookAndFeel = false;
-        spin.Properties.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+        spin.Properties.LookAndFeel.UseDefaultLookAndFeel = true;
+        spin.Properties.ButtonsStyle = BorderStyles.NoBorder;
     }
 
     private void VerileriYukle()
@@ -729,7 +729,7 @@ public class ReceteForm : XtraForm
             if (!IsDisposed && !Disposing)
             {
                 _ai.Enabled = true;
-                _ai.Text = "AI ile optik öneri al";
+                _ai.Text = "Yapay Zekâ ile optik öneri al";
             }
         }
     }

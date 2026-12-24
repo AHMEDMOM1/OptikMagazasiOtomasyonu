@@ -366,40 +366,18 @@ namespace OptikOtomasyonu.Forms
         {
             try
             {
-                string barkod = XtraInputBox.Show("Ürün barkodunu girin:", "Yeni ürün", "BRK-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper());
-                if (string.IsNullOrWhiteSpace(barkod)) return;
-                string marka = XtraInputBox.Show("Markayı girin:", "Yeni ürün", "Ray-Ban");
-                if (string.IsNullOrWhiteSpace(marka)) return;
-                string model = XtraInputBox.Show("Modeli girin:", "Yeni ürün", "Aviator");
-                if (string.IsNullOrWhiteSpace(model)) return;
-                string fiyatStr = XtraInputBox.Show("Birim fiyat (₺):", "Yeni ürün", "1500");
-                if (fiyatStr == null) return;
-                if (!decimal.TryParse(fiyatStr, out decimal fiyat) || fiyat < 0)
-                    throw new GecersizVeriException("Sıfır veya daha yüksek geçerli bir fiyat girin.");
-                string stokStr = XtraInputBox.Show("Başlangıç stok adedi:", "Yeni ürün", "10");
-                if (stokStr == null) return;
-                if (!int.TryParse(stokStr, out int stok) || stok < 0)
-                    throw new GecersizVeriException("Sıfır veya daha yüksek geçerli bir stok adedi girin.");
+                using var dlg = new StitchUrunDialog(tip);
+                if (dlg.ShowDialog(this) != DialogResult.OK || dlg.OlusturulanUrun == null)
+                    return;
 
-                OptikUrun yeniUrun = tip switch
-                {
-                    "Cerceve" => new CerceveUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, MalzemeTipi = "Asetat", YuzTipiUyumu = "Oval", EkartmanOlcusu = 54 },
-                    "Cam" => new GozlukCamiUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, CamIndeksi = 1.61, MaviIsikFiltreli = true, AntirefleKaplama = true },
-                    "Gunes" => new GunesGozluguUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, PolarizeMi = true, UvKorumaSeviyesi = "UV400" },
-                    _ => null
-                };
-
-                if (yeniUrun != null)
-                {
-                    _urunServis.UrunEkle(yeniUrun);
-                    VerileriYukle();
-                    string productType = tip switch { "Cerceve" => "Çerçeve", "Cam" => "Cam", "Gunes" => "Güneş gözlüğü", _ => "Ürün" };
-                    XtraMessageBox.Show($"{productType} başarıyla eklendi.", "Eklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+                _urunServis.UrunEkle(dlg.OlusturulanUrun);
+                VerileriYukle();
+                string productType = tip switch { "Cerceve" => "Çerçeve", "Cam" => "Cam", "Gunes" => "Güneş gözlüğü", _ => "Ürün" };
+                XtraMessageBox.Show(this, $"{productType} başarıyla eklendi.", "Eklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Ürün eklenemedi: {ex.Message}", "Kayıt hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Ürün eklenemedi: {ex.Message}", "Kayıt hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }
@@ -413,18 +391,16 @@ namespace OptikOtomasyonu.Forms
                 var urun = _db.Urunler.Find(id);
                 if (urun != null)
                 {
-                    string yeniStokStr = XtraInputBox.Show($"{urun.Marka} {urun.ModelAdi} için yeni stok adedi:", "Stok güncelle", urun.StokAdedi.ToString());
-                    if (yeniStokStr == null) return;
-                    if (!int.TryParse(yeniStokStr, out int yeniStok) || yeniStok < 0)
-                        throw new GecersizVeriException("Sıfır veya daha yüksek bir stok adedi girin.");
-                    urun.StokAdedi = yeniStok;
+                    using var dlg = new StitchStokGuncelleDialog($"{urun.Marka} {urun.ModelAdi}", urun.StokAdedi);
+                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    urun.StokAdedi = dlg.YeniStok;
                     _urunServis.UrunGuncelle(urun);
                     VerileriYukle();
                 }
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Stok güncellenemedi: {ex.Message}", "Güncelleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, $"Stok güncellenemedi: {ex.Message}", "Güncelleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }

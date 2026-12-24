@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
+using System.Threading;
 using System.Windows.Forms;
 using OptikOtomasyonu.Forms;
 using DevExpress.LookAndFeel;
@@ -21,6 +23,13 @@ namespace OptikOtomasyonu
         {
             try
             {
+                // Tüm tarih, ay, gün adı ve para biçimlerinin Türkçe görünmesini sağlar.
+                var tr = CultureInfo.GetCultureInfo("tr-TR");
+                CultureInfo.DefaultThreadCurrentCulture = tr;
+                CultureInfo.DefaultThreadCurrentUICulture = tr;
+                Thread.CurrentThread.CurrentCulture = tr;
+                Thread.CurrentThread.CurrentUICulture = tr;
+
                 ApplicationConfiguration.Initialize();
                 UserLookAndFeel.Default.SetSkinStyle("WXI");
 

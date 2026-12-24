@@ -29,7 +29,7 @@ namespace OptikOtomasyonu.Forms
         private readonly TextEdit _adSoyad = new();
         private readonly TextEdit _telefon = new();
         private readonly TextEdit _eposta = new();
-        private readonly ComboBoxEdit _yuzSekli = new();
+        private readonly ComboBoxEdit _yuzSekli = new StitchComboBoxEdit();
         private LabelControl _toplamDeger;
         private LabelControl _receteliDeger;
         private LabelControl _buAyDeger;
