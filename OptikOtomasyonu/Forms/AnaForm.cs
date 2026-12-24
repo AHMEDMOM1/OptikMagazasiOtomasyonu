@@ -371,31 +371,27 @@ namespace OptikOtomasyonu.Forms
                     Padding = new Padding(24, 18, 24, 22)
                 };
 
-                var ust = StitchTemaYonetici.UstBaslikOlustur(
-                    "Randevu ve Kontrol Takibi",
-                    "Müşteri muayene tarihleri ve yıllık reçete yenileme takvimi");
-                ust.Dock = DockStyle.Top;
-
                 var hizliReceteBtn = new StitchButon
                 {
                     Text = "+ Yeni Muayene / Reçete",
-                    Width = 195,
+                    Width = 198,
                     Height = 38,
-                    KoseYaricapi = 10,
-                    Anchor = AnchorStyles.Top | AnchorStyles.Right
+                    KoseYaricapi = 10
                 };
                 StitchTemaYonetici.BirincilButonStille(hizliReceteBtn);
                 hizliReceteBtn.Click += (_, _) => SayfaGom("Reçeteler", () => new ReceteForm(_db, _aiServis));
-                ust.Controls.Add(hizliReceteBtn);
-                ust.Resize += (_, _) => hizliReceteBtn.Location = new Point(ust.ClientSize.Width - hizliReceteBtn.Width - 20, 26);
+
+                var ust = StitchTemaYonetici.UstBaslikOlustur(
+                    "Randevu ve Kontrol Takibi",
+                    "Müşteri muayene tarihleri ve yıllık reçete yenileme takvimi",
+                    hizliReceteBtn);
+                ust.Dock = DockStyle.Top;
 
                 var kart = new YuvarlakKartPanel { Dock = DockStyle.Fill, Padding = new Padding(18) };
-                var grid = new GridControl { Dock = DockStyle.Fill };
+                var grid = new GridControl();
                 var view = new GridView(grid);
                 grid.MainView = view;
                 StitchTemaYonetici.GridStille(view);
-                view.OptionsView.ColumnAutoWidth = true;
-                StitchTemaYonetici.YuvarlakBolgeBagla(grid, 10);
 
                 var kayitlar = _db.Receteler
                     .AsNoTracking()
@@ -414,13 +410,9 @@ namespace OptikOtomasyonu.Forms
                     .ToList();
 
                 grid.DataSource = kayitlar;
-                OptikTema.SetColumnCaptions(view,
-                    ("Musteri", "Müşteri"), ("Telefon", "Telefon"), ("Doktor", "Doktor"),
-                    ("SonMuayene", "Son Muayene"), ("OnerilenKontrol", "Önerilen Kontrol"), ("Durum", "Takip Durumu"));
-                view.BestFitColumns();
 
                 var bosluk = new Panel { Dock = DockStyle.Top, Height = 16, BackColor = StitchTemaYonetici.TuvalArkaPlan };
-                kart.Controls.Add(grid);
+                kart.Controls.Add(StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(grid, 11));
                 panel.Controls.Add(kart);
                 panel.Controls.Add(bosluk);
                 panel.Controls.Add(ust);
@@ -428,6 +420,22 @@ namespace OptikOtomasyonu.Forms
                 _aktifOzelGorunum = panel;
                 _icerikHost.Controls.Add(panel);
                 panel.BringToFront();
+
+                // Kontrol ağaca eklendikten sonra sütunları oluştur; başlıklar her zaman eksiksiz görünür.
+                grid.ForceInitialize();
+                view.PopulateColumns();
+                OptikTema.SetColumnCaptions(view,
+                    ("Musteri", "Müşteri"), ("Telefon", "Telefon"), ("Doktor", "Doktor"),
+                    ("SonMuayene", "Son Muayene"), ("OnerilenKontrol", "Önerilen Kontrol"), ("Durum", "Takip Durumu"));
+                view.RowCellStyle += (_, e) =>
+                {
+                    if (e.Column.FieldName == "Durum")
+                    {
+                        bool gecerli = string.Equals(e.CellValue?.ToString(), "Reçete Geçerli", StringComparison.Ordinal);
+                        e.Appearance.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
+                        e.Appearance.ForeColor = gecerli ? StitchTemaYonetici.YesilTamamYazi : StitchTemaYonetici.AltinVipYazi;
+                    }
+                };
                 AktifMenuyuVurgula("Randevular");
             }
             finally

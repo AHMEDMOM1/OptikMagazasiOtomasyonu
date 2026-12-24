@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using DevExpress.Utils;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
@@ -14,7 +15,7 @@ using OptikOtomasyonu.UI;
 namespace OptikOtomasyonu.Forms
 {
     /// <summary>
-    /// Mağaza performans verilerini, ciro dağılımını, stok durumunu ve zorunlu PDF rapor çıktısını yöneten ekran.
+    /// Mağaza performans verilerini, Stitch renk paletli grafikleri ve zorunlu PDF rapor çıktısını sunar.
     /// </summary>
     public class RaporGrafikForm : XtraForm
     {
@@ -55,108 +56,151 @@ namespace OptikOtomasyonu.Forms
                 BackColor = StitchTemaYonetici.TuvalArkaPlan
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 55));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 45));
 
-            // 1. Üst Başlık ve Zorunlu PDF Raporu İndir (.pdf) Butonu
-            var header = StitchTemaYonetici.UstBaslikOlustur(
-                "Raporlar ve Analitik",
-                "Kategori bazlı ciro, stok dağılımı, kritik stoklar ve PDF rapor dışa aktarımı");
-            header.Dock = DockStyle.Fill;
-
-            var eylemler = new FlowLayoutPanel
-            {
-                AutoSize = true,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                BackColor = StitchTemaYonetici.KartBeyaz,
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-
-            var btnPdf = new StitchButon { Text = "PDF Raporu İndir (.pdf)", Width = 186, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
+            // 1. Çakışmasız yuvarlak başlık + PDF İndir + Yenile
+            var btnPdf = new StitchButon { Text = "PDF Raporu İndir (.pdf)", Width = 192, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.BirincilButonStille(btnPdf);
             btnPdf.Click += PdfIndir_Click;
 
-            var btnYenile = new StitchButon { Text = "↻ Yenile", Width = 98, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
+            var btnYenile = new StitchButon { Text = string.Empty, VektorIkon = StitchIkonTuru.Yenile, Width = 38, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
+            btnYenile.ToolTip = "Raporları yenile";
             StitchTemaYonetici.IkincilButonStille(btnYenile);
             btnYenile.Click += (_, _) => VerileriYukle();
 
-            eylemler.Controls.AddRange(new Control[] { btnPdf, btnYenile });
-            header.Controls.Add(eylemler);
-            header.Resize += (_, _) => eylemler.Location = new Point(Math.Max(300, header.ClientSize.Width - eylemler.Width - 20), 26);
+            var header = StitchTemaYonetici.UstBaslikOlustur(
+                "Raporlar ve Analitik",
+                "Kategori bazlı ciro, stok dağılımı, kritik stoklar ve PDF rapor dışa aktarımı",
+                btnPdf, btnYenile);
+            header.Dock = DockStyle.Fill;
             root.Controls.Add(header, 0, 0);
 
-            // 2. Grafikler Satırı
+            // 2. Stitch Paletli Grafikler (İki ayrı yuvarlak gölgeli kart)
             _chartCiro = new ChartControl { Dock = DockStyle.Fill };
             _chartCiro.Titles.Add(new ChartTitle { Text = "Kategoriye Göre Ciro (₺)" });
-            _chartCiro.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
+            _chartCiro.Legend.Visibility = DefaultBoolean.False;
+            _chartCiro.CrosshairOptions.ShowArgumentLine = false;
+            _chartCiro.CrosshairOptions.ShowValueLine = false;
             var ciroSeries = new Series("Ciro", ViewType.Bar)
             {
-                LabelsVisibility = DevExpress.Utils.DefaultBoolean.True
+                LabelsVisibility = DefaultBoolean.True
             };
+            ciroSeries.Label.TextPattern = "{V:N0} ₺";
             _chartCiro.Series.Add(ciroSeries);
+            OptikTema.ApplyChart(_chartCiro);
 
             _chartStok = new ChartControl { Dock = DockStyle.Fill };
             _chartStok.Titles.Add(new ChartTitle { Text = "Kategoriye Göre Stok Dağılımı" });
             var stokSeries = new Series("Stok", ViewType.Pie);
             stokSeries.Label.TextPattern = "{A}: {V} adet ({VP:P0})";
             _chartStok.Series.Add(stokSeries);
-
-            OptikTema.ApplyChart(_chartCiro);
             OptikTema.ApplyChart(_chartStok);
 
-            var grafikSatiri = IkiSutunKartOlustur(_chartCiro, _chartStok, new Padding(0, 14, 0, 12));
+            var grafikSatiri = IkiYuvarlakGrafikKarti(_chartCiro, _chartStok, new Padding(0, 14, 0, 14));
             root.Controls.Add(grafikSatiri, 0, 1);
 
-            // 3. Operasyon Tabloları Satırı
-            _gridKritikStok = new GridControl { Dock = DockStyle.Fill };
+            // 3. Modern Başlıklı & Yuvarlak Tablo Kartları (Klasik gri ViewCaption çubuğu yok!)
+            _gridKritikStok = new GridControl();
             _viewKritikStok = new GridView(_gridKritikStok);
             _gridKritikStok.MainView = _viewKritikStok;
             StitchTemaYonetici.GridStille(_viewKritikStok);
-            _viewKritikStok.ViewCaption = "Kritik Stoklar (Eşik ≤ 5 Adet)";
-            _viewKritikStok.OptionsView.ShowViewCaption = true;
+            _viewKritikStok.OptionsView.ShowViewCaption = false;
 
-            _gridSonSatislar = new GridControl { Dock = DockStyle.Fill };
+            _gridSonSatislar = new GridControl();
             _viewSonSatislar = new GridView(_gridSonSatislar);
             _gridSonSatislar.MainView = _viewSonSatislar;
             StitchTemaYonetici.GridStille(_viewSonSatislar);
-            _viewSonSatislar.ViewCaption = "Son 10 Satış Kaydı";
-            _viewSonSatislar.OptionsView.ShowViewCaption = true;
+            _viewSonSatislar.OptionsView.ShowViewCaption = false;
 
-            var tabloSatiri = IkiSutunKartOlustur(_gridKritikStok, _gridSonSatislar, Padding.Empty);
+            var tabloSatiri = IkiYuvarlakTabloKarti(
+                "Kritik Stoklar (Eşik ≤ 5 Adet)", _gridKritikStok,
+                "Son 10 Satış Kaydı", _gridSonSatislar);
             root.Controls.Add(tabloSatiri, 0, 2);
 
             Controls.Add(root);
         }
 
-        private static Control IkiSutunKartOlustur(Control sol, Control sag, Padding margin)
+        private static Control IkiYuvarlakGrafikKarti(Control sol, Control sag, Padding margin)
         {
-            var kart = new PanelControl
+            var kart = new YuvarlakKartPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(12),
+                Padding = new Padding(18, 16, 18, 16),
                 Margin = margin
             };
-            StitchTemaYonetici.KartPanelStille(kart);
 
+            var grid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 1,
+                BackColor = StitchTemaYonetici.KartBeyaz,
+                Margin = Padding.Empty
+            };
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 25));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var ayrac = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = StitchTemaYonetici.KartBeyaz,
+                Margin = Padding.Empty
+            };
+            ayrac.Paint += (_, e) =>
+            {
+                int x = ayrac.Width / 2;
+                using var pen = new Pen(StitchTemaYonetici.KenarlikGri, 1f);
+                e.Graphics.DrawLine(pen, x, 10, x, Math.Max(10, ayrac.Height - 10));
+            };
+
+            sol.Margin = Padding.Empty;
+            sag.Margin = Padding.Empty;
+            grid.Controls.Add(sol, 0, 0);
+            grid.Controls.Add(ayrac, 1, 0);
+            grid.Controls.Add(sag, 2, 0);
+            kart.Controls.Add(grid);
+            return kart;
+        }
+
+        private static Control IkiYuvarlakTabloKarti(string solBaslik, Control solGrid, string sagBaslik, Control sagGrid)
+        {
             var grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1,
-                BackColor = StitchTemaYonetici.KartBeyaz,
+                BackColor = StitchTemaYonetici.TuvalArkaPlan,
                 Margin = Padding.Empty
             };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            sol.Margin = new Padding(0, 0, 8, 0);
-            sag.Margin = new Padding(8, 0, 0, 0);
-            grid.Controls.Add(sol, 0, 0);
-            grid.Controls.Add(sag, 1, 0);
-            kart.Controls.Add(grid);
+            grid.Controls.Add(TekTabloKarti(solBaslik, solGrid, new Padding(0, 0, 8, 0)), 0, 0);
+            grid.Controls.Add(TekTabloKarti(sagBaslik, sagGrid, new Padding(8, 0, 0, 0)), 1, 0);
+            return grid;
+        }
+
+        private static YuvarlakKartPanel TekTabloKarti(string baslik, Control grid, Padding margin)
+        {
+            var kart = new YuvarlakKartPanel { Dock = DockStyle.Fill, Padding = new Padding(16, 14, 16, 14), Margin = margin };
+            var lbl = new Label
+            {
+                Text = baslik,
+                Dock = DockStyle.Top,
+                Height = 28,
+                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                ForeColor = StitchTemaYonetici.MetinKoyu,
+                UseMnemonic = false
+            };
+            var bosluk = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = StitchTemaYonetici.KartBeyaz };
+            kart.Controls.Add(StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(grid, 10));
+            kart.Controls.Add(bosluk);
+            kart.Controls.Add(lbl);
             return kart;
         }
 
@@ -203,22 +247,42 @@ namespace OptikOtomasyonu.Forms
                     }).ToList();
                 _gridSonSatislar.DataSource = sonSatislar;
 
+                _gridKritikStok.ForceInitialize();
+                _gridSonSatislar.ForceInitialize();
+
                 OptikTema.SetColumnCaptions(_viewKritikStok,
                     ("Barkod", "Barkod"), ("Marka", "Marka"), ("ModelAdi", "Model"),
-                    ("KategoriAdi", "Kategori"), ("Stok", "Stok Adedi"), ("BirimFiyat", "Birim Fiyat"));
+                    ("KategoriAdi", "Kategori"), ("Stok", "Stok"), ("BirimFiyat", "Birim Fiyat"));
+                if (_viewKritikStok.Columns["KategoriAdi"] is { } katCol) katCol.Width = 126;
+                if (_viewKritikStok.Columns["Stok"] is { } stokCol)
+                {
+                    stokCol.Width = 54;
+                    stokCol.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
+                    stokCol.AppearanceHeader.Options.UseTextOptions = true;
+                    stokCol.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
+                    stokCol.AppearanceCell.Options.UseTextOptions = true;
+                }
+                if (_viewKritikStok.Columns["BirimFiyat"] is { } fiyatCol)
+                {
+                    fiyatCol.Width = 96;
+                    fiyatCol.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
+                    fiyatCol.AppearanceHeader.Options.UseTextOptions = true;
+                    fiyatCol.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
+                    fiyatCol.AppearanceCell.Options.UseTextOptions = true;
+                }
                 OptikTema.SetColumnCaptions(_viewSonSatislar,
                     ("Tarih", "Tarih"), ("Musteri", "Müşteri"), ("Odeme", "Ödeme"), ("Tutar", "Toplam"));
-
-                _viewKritikStok.BestFitColumns();
-                _viewSonSatislar.BestFitColumns();
+                if (_viewSonSatislar.Columns["Tutar"] is { } tutarCol)
+                {
+                    tutarCol.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
+                    tutarCol.AppearanceHeader.Options.UseTextOptions = true;
+                    tutarCol.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
+                    tutarCol.AppearanceCell.Options.UseTextOptions = true;
+                }
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(
-                    $"Rapor verileri hazırlanamadı:\n{ex.Message}",
-                    "Rapor hatası",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                XtraMessageBox.Show($"Rapor verileri hazırlanamadı:\n{ex.Message}", "Rapor hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -231,33 +295,15 @@ namespace OptikOtomasyonu.Forms
                 FileName = $"OPTIKA_Satis_Raporu_{DateTime.Now:yyyyMMdd}.pdf"
             };
             if (sfd.ShowDialog(this) != DialogResult.OK) return;
-
             try
             {
                 _gridSonSatislar.ExportToPdf(sfd.FileName);
-                XtraMessageBox.Show(
-                    this,
-                    $"PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}",
-                    "PDF Raporu Hazır",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                XtraMessageBox.Show(this, $"PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}", "PDF Raporu Hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(
-                    this,
-                    "PDF raporu dışa aktarılamadı:\n" + ex.Message,
-                    "PDF Hatası",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, "PDF raporu dışa aktarılamadı:\n" + ex.Message, "PDF Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-        }
-
-        protected override void OnShown(EventArgs e)
-        {
-            base.OnShown(e);
-            _viewKritikStok.BestFitColumns();
-            _viewSonSatislar.BestFitColumns();
         }
     }
 }

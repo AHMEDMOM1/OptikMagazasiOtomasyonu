@@ -10,13 +10,14 @@ namespace OptikOtomasyonu.UI
 {
     /// <summary>
     /// Google Stitch Luxury-Clinical tasarım sistemini tüm formlara tek merkezden uygular.
+    /// Tüm başlıklar, KPI kartları, giriş alanları, butonlar ve tablolar modern yuvarlatılmış stile sahiptir.
     /// </summary>
     public static class StitchTemaYonetici
     {
         public static readonly Color LacivertMenu = Color.FromArgb(15, 23, 42);        // #0F172A
         public static readonly Color LacivertAktif = Color.FromArgb(30, 41, 59);       // #1E293B
         public static readonly Color LacivertHover = Color.FromArgb(23, 33, 52);       // #172134
-        public static readonly Color MenuMetin = Color.FromArgb(203, 213, 225);        // #CBD5E1 (high contrast on #0F172A)
+        public static readonly Color MenuMetin = Color.FromArgb(203, 213, 225);        // #CBD5E1
         public static readonly Color MenuAltBaslik = Color.FromArgb(148, 163, 184);    // #94A3B8
         public static readonly Color OptikTurkuaz = Color.FromArgb(13, 148, 136);      // #0D9488
         public static readonly Color TurkuazKoyu = Color.FromArgb(15, 118, 110);       // #0F766E
@@ -36,11 +37,8 @@ namespace OptikOtomasyonu.UI
         public static readonly Font GovdeYazisi = new("Segoe UI", 9.5F, FontStyle.Regular);
         public static readonly Font KartBasligiYazisi = new("Segoe UI", 9.5F, FontStyle.Bold);
         public static readonly Font DegerYazisi = new("Segoe UI", 21F, FontStyle.Bold);
-        public static readonly Font SayfaBasligiYazisi = new("Segoe UI", 18.5F, FontStyle.Bold);
+        public static readonly Font SayfaBasligiYazisi = new("Segoe UI", 17.5F, FontStyle.Bold);
 
-        /// <summary>
-        /// Formun temel arka plan, yazı tipi ve başlık ayarlarını uygular.
-        /// </summary>
         public static void FormuStille(XtraForm form, string baslik)
         {
             ArgumentNullException.ThrowIfNull(form);
@@ -52,7 +50,7 @@ namespace OptikOtomasyonu.UI
         }
 
         /// <summary>
-        /// DevExpress GridView bileşenini temiz, çizgisiz ve yüksek okunabilirlikli Stitch tarzına getirir.
+        /// GridView bileşenine modern, dikey çizgisiz, pürüzsüz başlıklı Stitch görünümü uygular.
         /// </summary>
         public static void GridStille(GridView view)
         {
@@ -67,13 +65,14 @@ namespace OptikOtomasyonu.UI
             view.OptionsView.EnableAppearanceEvenRow = true;
             view.OptionsView.EnableAppearanceOddRow = true;
             view.OptionsView.RowAutoHeight = false;
+            view.OptionsView.ColumnAutoWidth = true;
             view.OptionsFind.AlwaysVisible = false;
             view.OptionsBehavior.Editable = false;
             view.OptionsSelection.EnableAppearanceFocusedCell = false;
             view.OptionsSelection.EnableAppearanceHideSelection = false;
             view.FocusRectStyle = DrawFocusRectStyle.None;
-            view.RowHeight = 42;
-            view.ColumnPanelRowHeight = 42;
+            view.RowHeight = 44;
+            view.ColumnPanelRowHeight = 40;
 
             view.Appearance.HorzLine.BackColor = Color.FromArgb(241, 245, 249);
             view.Appearance.HorzLine.Options.UseBackColor = true;
@@ -85,14 +84,14 @@ namespace OptikOtomasyonu.UI
             view.Appearance.Row.Options.UseForeColor = true;
             view.Appearance.Row.Options.UseFont = true;
 
-            view.Appearance.EvenRow.BackColor = Color.FromArgb(248, 250, 252);
+            view.Appearance.EvenRow.BackColor = Color.FromArgb(250, 252, 254);
             view.Appearance.EvenRow.Options.UseBackColor = true;
             view.Appearance.OddRow.BackColor = KartBeyaz;
             view.Appearance.OddRow.Options.UseBackColor = true;
 
             view.Appearance.HeaderPanel.BackColor = Color.FromArgb(248, 250, 252);
             view.Appearance.HeaderPanel.ForeColor = MetinSoluk;
-            view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 8.8F, FontStyle.Bold);
             view.Appearance.HeaderPanel.Options.UseBackColor = true;
             view.Appearance.HeaderPanel.Options.UseForeColor = true;
             view.Appearance.HeaderPanel.Options.UseFont = true;
@@ -107,11 +106,40 @@ namespace OptikOtomasyonu.UI
             view.Appearance.SelectedRow.Options.UseForeColor = true;
             view.Appearance.HotTrackedRow.BackColor = Color.FromArgb(241, 247, 249);
             view.Appearance.HotTrackedRow.Options.UseBackColor = true;
+
+            view.Appearance.Empty.BackColor = KartBeyaz;
+            view.Appearance.Empty.Options.UseBackColor = true;
+
+            // Klasik dikey başlık ayırıcılarını kaldırarak tüm tablolara tek tip modern başlık verir.
+            view.CustomDrawColumnHeader -= ModernBaslikCiz;
+            view.CustomDrawColumnHeader += ModernBaslikCiz;
         }
 
-        /// <summary>
-        /// Birincil Optical Teal eylem düğmesi stilini uygular.
-        /// </summary>
+        private static void ModernBaslikCiz(object sender, ColumnHeaderCustomDrawEventArgs e)
+        {
+            if (e.Column == null) return;
+            e.Handled = true;
+            using (var bg = new SolidBrush(Color.FromArgb(248, 250, 252)))
+                e.Graphics.FillRectangle(bg, e.Bounds);
+
+            using (var linePen = new Pen(Color.FromArgb(236, 241, 246)))
+                e.Graphics.DrawLine(linePen, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+
+            bool saga = e.Column.AppearanceHeader.TextOptions.HAlignment == HorzAlignment.Far
+                        || e.Column.AppearanceCell.TextOptions.HAlignment == HorzAlignment.Far;
+            var rect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 24), e.Bounds.Height);
+            TextRenderer.DrawText(
+                e.Graphics,
+                e.Column.Caption,
+                new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                rect,
+                MetinSoluk,
+                (saga ? TextFormatFlags.Right : TextFormatFlags.Left)
+                | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.EndEllipsis
+                | TextFormatFlags.NoPrefix);
+        }
+
         public static void BirincilButonStille(SimpleButton btn)
         {
             ArgumentNullException.ThrowIfNull(btn);
@@ -139,10 +167,6 @@ namespace OptikOtomasyonu.UI
             btn.AppearanceHovered.ForeColor = KartBeyaz;
             btn.AppearanceHovered.Options.UseBackColor = true;
             btn.AppearanceHovered.Options.UseForeColor = true;
-            btn.AppearancePressed.BackColor = TurkuazKoyu;
-            btn.AppearancePressed.ForeColor = KartBeyaz;
-            btn.AppearancePressed.Options.UseBackColor = true;
-            btn.AppearancePressed.Options.UseForeColor = true;
             btn.ButtonStyle = BorderStyles.NoBorder;
             btn.LookAndFeel.UseDefaultLookAndFeel = false;
             btn.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
@@ -150,9 +174,6 @@ namespace OptikOtomasyonu.UI
             btn.Cursor = Cursors.Hand;
         }
 
-        /// <summary>
-        /// İkincil yumuşak gri kenarlıklı eylem düğmesi stilini uygular.
-        /// </summary>
         public static void IkincilButonStille(SimpleButton btn)
         {
             ArgumentNullException.ThrowIfNull(btn);
@@ -180,12 +201,6 @@ namespace OptikOtomasyonu.UI
             btn.Appearance.Options.UseForeColor = true;
             btn.Appearance.Options.UseBorderColor = true;
             btn.Appearance.Options.UseFont = true;
-            btn.AppearanceHovered.BackColor = Color.FromArgb(241, 245, 249);
-            btn.AppearanceHovered.ForeColor = MetinKoyu;
-            btn.AppearanceHovered.BorderColor = Color.FromArgb(203, 213, 225);
-            btn.AppearanceHovered.Options.UseBackColor = true;
-            btn.AppearanceHovered.Options.UseForeColor = true;
-            btn.AppearanceHovered.Options.UseBorderColor = true;
             btn.ButtonStyle = BorderStyles.Simple;
             btn.LookAndFeel.UseDefaultLookAndFeel = false;
             btn.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
@@ -193,9 +208,6 @@ namespace OptikOtomasyonu.UI
             btn.Cursor = Cursors.Hand;
         }
 
-        /// <summary>
-        /// Silme / kritik eylemler için yumuşak kırmızı düğme stilini uygular.
-        /// </summary>
         public static void TehlikeButonStille(SimpleButton btn)
         {
             ArgumentNullException.ThrowIfNull(btn);
@@ -223,10 +235,6 @@ namespace OptikOtomasyonu.UI
             btn.Appearance.Options.UseForeColor = true;
             btn.Appearance.Options.UseBorderColor = true;
             btn.Appearance.Options.UseFont = true;
-            btn.AppearanceHovered.BackColor = Color.FromArgb(254, 202, 202);
-            btn.AppearanceHovered.ForeColor = KirmiziKritikYazi;
-            btn.AppearanceHovered.Options.UseBackColor = true;
-            btn.AppearanceHovered.Options.UseForeColor = true;
             btn.ButtonStyle = BorderStyles.Simple;
             btn.LookAndFeel.UseDefaultLookAndFeel = false;
             btn.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
@@ -234,9 +242,20 @@ namespace OptikOtomasyonu.UI
             btn.Cursor = Cursors.Hand;
         }
 
-        /// <summary>
-        /// GridControl kenarlarına yuvarlatılmış kırpma bölgesi uygular; satır ve başlık şeritleri keskin kesilmez.
-        /// </summary>
+        public static void KartPanelStille(PanelControl panel)
+        {
+            ArgumentNullException.ThrowIfNull(panel);
+
+            panel.BackColor = KartBeyaz;
+            panel.BorderStyle = BorderStyles.Simple;
+            panel.Appearance.BackColor = KartBeyaz;
+            panel.Appearance.BorderColor = KenarlikGri;
+            panel.Appearance.Options.UseBackColor = true;
+            panel.Appearance.Options.UseBorderColor = true;
+            panel.LookAndFeel.UseDefaultLookAndFeel = false;
+            panel.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+        }
+
         public static void YuvarlakBolgeBagla(Control control, int koseYaricapi)
         {
             ArgumentNullException.ThrowIfNull(control);
@@ -257,67 +276,69 @@ namespace OptikOtomasyonu.UI
         }
 
         /// <summary>
-        /// Beyaz yüzeyli ve ince gri çerçeveli kart stilini uygular.
+        /// GridControl'ü yumuşak yuvarlatılmış bir Stitch çerçevesi içine alır.
         /// </summary>
-        public static void KartPanelStille(PanelControl panel)
+        public static YuvarlakKartPanel YuvarlakTabloKapsayiciOlustur(Control grid, int koseYaricapi = 11)
         {
-            ArgumentNullException.ThrowIfNull(panel);
-
-            panel.BackColor = KartBeyaz;
-            panel.BorderStyle = BorderStyles.Simple;
-            panel.Appearance.BackColor = KartBeyaz;
-            panel.Appearance.BorderColor = KenarlikGri;
-            panel.Appearance.Options.UseBackColor = true;
-            panel.Appearance.Options.UseBorderColor = true;
-            panel.LookAndFeel.UseDefaultLookAndFeel = false;
-            panel.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+            var cerceve = new YuvarlakKartPanel
+            {
+                Dock = DockStyle.Fill,
+                KoseYaricapi = koseYaricapi + 1,
+                YuzeyRengi = KartBeyaz,
+                KenarlikRengi = Color.FromArgb(236, 241, 246),
+                GolgeGoster = false,
+                Padding = new Padding(1)
+            };
+            grid.Dock = DockStyle.Fill;
+            YuvarlakBolgeBagla(grid, koseYaricapi);
+            cerceve.Controls.Add(grid);
+            return cerceve;
         }
 
         /// <summary>
-        /// Taşma yapmayan, kompakt rozetli modern Stitch KPI kartı üretir.
+        /// Taşma yapmayan, pürüzsüz yuvarlak kenarlı ve kapsül rozetli Stitch KPI kartı üretir.
         /// </summary>
-        public static PanelControl KpiKartiOlustur(
+        public static YuvarlakKartPanel KpiKartiOlustur(
             string baslik,
             string deger,
             string rozetMetni,
             Color rozetBg,
             Color rozetYazi,
-            out LabelControl degerLabel)
+            out LabelControl degerLabel,
+            StitchIkonTuru? ikonTuru = null,
+            Color? ikonKutuBg = null,
+            Color? ikonRengi = null)
         {
-            var kart = new PanelControl
+            var kart = new YuvarlakKartPanel
             {
-                Size = new Size(240, 128),
-                MinimumSize = new Size(180, 120),
-                Padding = new Padding(16, 14, 16, 14)
+                Size = new Size(240, 118),
+                MinimumSize = new Size(170, 108),
+                KoseYaricapi = 14,
+                Padding = new Padding(18, 14, 18, 14)
             };
-            KartPanelStille(kart);
 
             var duzen = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 1,
-                RowCount = 3,
+                ColumnCount = 2,
+                RowCount = 2,
                 BackColor = KartBeyaz,
-                Margin = Padding.Empty,
-                Padding = Padding.Empty
+                Margin = Padding.Empty
             };
             duzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            duzen.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+            duzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 46));
+            duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 54));
 
-            var baslikLabel = new LabelControl
+            var baslikLabel = new Label
             {
                 Text = baslik ?? string.Empty,
                 Dock = DockStyle.Fill,
-                AutoSizeMode = LabelAutoSizeMode.None
+                Font = new Font("Segoe UI", 9.3F, FontStyle.Regular),
+                ForeColor = MetinSoluk,
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false
             };
-            baslikLabel.Appearance.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            baslikLabel.Appearance.ForeColor = MetinSoluk;
-            baslikLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            baslikLabel.Appearance.Options.UseFont = true;
-            baslikLabel.Appearance.Options.UseForeColor = true;
-            baslikLabel.Appearance.Options.UseTextOptions = true;
 
             degerLabel = new LabelControl
             {
@@ -325,99 +346,118 @@ namespace OptikOtomasyonu.UI
                 Dock = DockStyle.Fill,
                 AutoSizeMode = LabelAutoSizeMode.None
             };
-            degerLabel.Appearance.Font = DegerYazisi;
             degerLabel.Appearance.ForeColor = MetinKoyu;
-            degerLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            degerLabel.Appearance.TextOptions.VAlignment = VertAlignment.Bottom;
             degerLabel.Appearance.Options.UseFont = true;
             degerLabel.Appearance.Options.UseForeColor = true;
             degerLabel.Appearance.Options.UseTextOptions = true;
 
-            var rozetKapsayici = new FlowLayoutPanel
+            var lblRef = degerLabel;
+            void DegerBoyutunuAyarla()
             {
-                Dock = DockStyle.Fill,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                BackColor = KartBeyaz,
-                Margin = Padding.Empty,
-                Padding = new Padding(0, 2, 0, 0)
+                int len = (lblRef.Text ?? string.Empty).Length;
+                float pt = len >= 11 ? 14.5F : (len >= 8 ? 17.5F : 20.5F);
+                lblRef.Appearance.Font = new Font("Segoe UI", pt, FontStyle.Bold);
+            }
+            lblRef.TextChanged += (_, _) => DegerBoyutunuAyarla();
+            DegerBoyutunuAyarla();
+
+            var rozet = new YuvarlakRozet
+            {
+                Text = rozetMetni ?? string.Empty,
+                ArkaPlanRengi = rozetBg,
+                YaziRengi = rozetYazi,
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+                Margin = new Padding(6, 12, 0, 2)
             };
 
-            var rozet = new LabelControl
-            {
-                Text = "  " + (rozetMetni ?? string.Empty) + "  ",
-                AutoSizeMode = LabelAutoSizeMode.Horizontal,
-                Height = 22,
-                Padding = new Padding(6, 2, 6, 2)
-            };
-            rozet.Appearance.BackColor = rozetBg;
-            rozet.Appearance.ForeColor = rozetYazi;
-            rozet.Appearance.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
-            rozet.Appearance.Options.UseBackColor = true;
-            rozet.Appearance.Options.UseForeColor = true;
-            rozet.Appearance.Options.UseFont = true;
-            rozet.Appearance.TextOptions.HAlignment = HorzAlignment.Center;
-            rozet.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            rozet.Appearance.Options.UseTextOptions = true;
-
-            rozetKapsayici.Controls.Add(rozet);
             duzen.Controls.Add(baslikLabel, 0, 0);
+            if (ikonTuru.HasValue)
+            {
+                duzen.Controls.Add(new YuvarlakIkonKutu
+                {
+                    IkonTuru = ikonTuru.Value,
+                    KutuRengi = ikonKutuBg ?? TurkuazYumusakBg,
+                    IkonRengi = ikonRengi ?? OptikTurkuaz,
+                    Size = new Size(34, 34),
+                    Margin = new Padding(4, 0, 0, 0)
+                }, 1, 0);
+            }
             duzen.Controls.Add(degerLabel, 0, 1);
-            duzen.Controls.Add(rozetKapsayici, 0, 2);
+            duzen.Controls.Add(rozet, 1, 1);
             kart.Controls.Add(duzen);
             return kart;
         }
 
         /// <summary>
-        /// Üst sayfa başlığını taşma ve kırpılma olmadan oluşturur.
+        /// Çakışma ve kırpılma yapmayan, sağ eylemleri güvenli 2 sütunlu yuvarlak Stitch sayfa başlığı üretir.
         /// </summary>
-        public static PanelControl UstBaslikOlustur(string baslik, string altBaslik)
+        public static YuvarlakKartPanel UstBaslikOlustur(string baslik, string altBaslik, params Control[] sagKontroller)
         {
-            var panel = new PanelControl
+            var panel = new YuvarlakKartPanel
             {
                 Dock = DockStyle.Top,
-                Height = 92,
-                Padding = new Padding(20, 14, 20, 14)
+                Height = 86,
+                KoseYaricapi = 14,
+                Padding = new Padding(22, 12, 22, 12)
             };
-            KartPanelStille(panel);
 
-            var solBilgi = new Panel
+            var duzen = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                BackColor = KartBeyaz
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = KartBeyaz,
+                Margin = Padding.Empty
             };
+            duzen.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            duzen.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            duzen.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            var baslikLabel = new LabelControl
+            var solBilgi = new Panel { Dock = DockStyle.Fill, BackColor = KartBeyaz };
+            var baslikLabel = new Label
             {
                 Text = baslik ?? string.Empty,
                 Dock = DockStyle.Top,
-                Height = 36,
-                AutoSizeMode = LabelAutoSizeMode.None
+                Height = 32,
+                Font = SayfaBasligiYazisi,
+                ForeColor = MetinKoyu,
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false
             };
-            baslikLabel.Appearance.Font = SayfaBasligiYazisi;
-            baslikLabel.Appearance.ForeColor = MetinKoyu;
-            baslikLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            baslikLabel.Appearance.Options.UseFont = true;
-            baslikLabel.Appearance.Options.UseForeColor = true;
-            baslikLabel.Appearance.Options.UseTextOptions = true;
-
-            var altBaslikLabel = new LabelControl
+            var altBaslikLabel = new Label
             {
                 Text = altBaslik ?? string.Empty,
                 Dock = DockStyle.Top,
-                Height = 24,
-                AutoSizeMode = LabelAutoSizeMode.None
+                Height = 26,
+                Font = new Font("Segoe UI", 9.3F, FontStyle.Regular),
+                ForeColor = MetinSoluk,
+                TextAlign = ContentAlignment.MiddleLeft,
+                UseMnemonic = false
             };
-            altBaslikLabel.Appearance.Font = GovdeYazisi;
-            altBaslikLabel.Appearance.ForeColor = MetinSoluk;
-            altBaslikLabel.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            altBaslikLabel.Appearance.Options.UseFont = true;
-            altBaslikLabel.Appearance.Options.UseForeColor = true;
-            altBaslikLabel.Appearance.Options.UseTextOptions = true;
-
-            // WinForms DockStyle.Top sırası: alt başlık önce, üst başlık sonra eklenir.
             solBilgi.Controls.Add(altBaslikLabel);
             solBilgi.Controls.Add(baslikLabel);
-            panel.Controls.Add(solBilgi);
+            duzen.Controls.Add(solBilgi, 0, 0);
+
+            if (sagKontroller != null && sagKontroller.Length > 0)
+            {
+                var sagAkis = new FlowLayoutPanel
+                {
+                    AutoSize = true,
+                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    BackColor = KartBeyaz,
+                    Anchor = AnchorStyles.Right,
+                    Margin = Padding.Empty,
+                    Padding = new Padding(10, 8, 2, 0)
+                };
+                foreach (var c in sagKontroller)
+                    sagAkis.Controls.Add(c);
+                duzen.Controls.Add(sagAkis, 1, 0);
+            }
+
+            panel.Controls.Add(duzen);
             return panel;
         }
     }

@@ -4,8 +4,8 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
-using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using OptikOtomasyonu.Data;
@@ -18,7 +18,6 @@ namespace OptikOtomasyonu.Forms
 {
     /// <summary>
     /// Ürün ve Stok Yönetimi Formu (Google Stitch Luxury-Clinical Tasarımı).
-    /// Çerçeve, Cam ve Güneş Gözlüğü ürünlerinin polimorfik CRUD ve PDF/Excel dışa aktarımını yönetir.
     /// </summary>
     public class UrunStokForm : XtraForm
     {
@@ -29,11 +28,12 @@ namespace OptikOtomasyonu.Forms
 
         private GridControl gcUrunler;
         private GridView gvUrunler;
-        private TextEdit _aramaKutusu;
+        private StitchAramaKutusu _aramaKutusu;
         private LabelControl _kpiCesit;
         private LabelControl _kpiToplamStok;
         private LabelControl _kpiKritik;
         private LabelControl _kpiDeger;
+        private Label _altOzetEtiketi;
         private List<OptikUrun> _tumUrunler = new();
         private string _aktifKategori = "Tumu";
         private readonly Dictionary<string, SimpleButton> _kategoriButonlari = new();
@@ -62,37 +62,26 @@ namespace OptikOtomasyonu.Forms
                 BackColor = StitchTemaYonetici.TuvalArkaPlan
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 148));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 138));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            // 1. Başlık ve Dışa Aktarma
-            var header = StitchTemaYonetici.UstBaslikOlustur(
-                "Ürün ve Stok Yönetimi",
-                "Çerçeve, numaralı cam ve güneş gözlüğü envanteri ile kritik stok takibi");
-            header.Dock = DockStyle.Fill;
-
-            var ustButonlar = new FlowLayoutPanel
-            {
-                AutoSize = true,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                BackColor = StitchTemaYonetici.KartBeyaz,
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-
-            var btnPdf = new StitchButon { Text = "PDF / Excel Dışa Aktar", Width = 182, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
+            // 1. Çakışmasız yuvarlak başlık + PDF/Excel + Yenile butonları
+            var btnPdf = new StitchButon { Text = "PDF / Excel Dışa Aktar", Width = 186, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.BirincilButonStille(btnPdf);
             btnPdf.Click += DisaAktar_Click;
 
-            var btnYenile = new StitchButon { Text = "↻ Yenile", Width = 98, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
+            var btnYenile = new StitchButon { Text = string.Empty, VektorIkon = StitchIkonTuru.Yenile, Width = 38, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
+            btnYenile.ToolTip = "Stok listesini yenile";
             StitchTemaYonetici.IkincilButonStille(btnYenile);
             btnYenile.Click += (_, _) => VerileriYukle();
 
-            ustButonlar.Controls.AddRange(new Control[] { btnPdf, btnYenile });
-            header.Controls.Add(ustButonlar);
-            header.Resize += (_, _) => ustButonlar.Location = new Point(Math.Max(300, header.ClientSize.Width - ustButonlar.Width - 20), 26);
+            var header = StitchTemaYonetici.UstBaslikOlustur(
+                "Ürün ve Stok Yönetimi",
+                "Çerçeve, numaralı cam ve güneş gözlüğü envanteri ile kritik stok takibi",
+                btnPdf, btnYenile);
+            header.Dock = DockStyle.Fill;
             root.Controls.Add(header, 0, 0);
 
             // 2. KPI Kartları
@@ -101,27 +90,30 @@ namespace OptikOtomasyonu.Forms
                 Dock = DockStyle.Fill,
                 ColumnCount = 4,
                 RowCount = 1,
-                Padding = new Padding(0, 12, 0, 12),
+                Padding = new Padding(0, 14, 0, 14),
                 BackColor = StitchTemaYonetici.TuvalArkaPlan
             };
             for (int i = 0; i < 4; i++)
                 kpiGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
             kpiGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            KpiEkle(kpiGrid, 0, "Ürün Çeşidi", "0", "KATALOG", Color.FromArgb(241, 245, 249), StitchTemaYonetici.MetinSoluk, out _kpiCesit);
-            KpiEkle(kpiGrid, 1, "Toplam Stok", "0", "ADET", StitchTemaYonetici.YesilTamamBg, StitchTemaYonetici.YesilTamamYazi, out _kpiToplamStok);
-            KpiEkle(kpiGrid, 2, "Kritik Stok", "0", $"EŞİK ≤ {KritikStokEsigi}", StitchTemaYonetici.KirmiziKritikBg, StitchTemaYonetici.KirmiziKritikYazi, out _kpiKritik);
-            KpiEkle(kpiGrid, 3, "Envanter Değeri", "₺0,00", "KDV HARİÇ", StitchTemaYonetici.AltinVipBg, StitchTemaYonetici.AltinVipYazi, out _kpiDeger);
+            KpiEkle(kpiGrid, 0, "Ürün Çeşidi", "0", "KATALOG", Color.FromArgb(241, 245, 249), StitchTemaYonetici.MetinSoluk,
+                StitchIkonTuru.Gozluk, Color.FromArgb(241, 245, 249), StitchTemaYonetici.MetinSoluk, out _kpiCesit);
+            KpiEkle(kpiGrid, 1, "Toplam Stok", "0", "ADET", StitchTemaYonetici.YesilTamamBg, StitchTemaYonetici.YesilTamamYazi,
+                StitchIkonTuru.Gozluk, Color.FromArgb(204, 251, 241), StitchTemaYonetici.OptikTurkuaz, out _kpiToplamStok);
+            KpiEkle(kpiGrid, 2, "Kritik Stok", "0", $"EŞİK ≤ {KritikStokEsigi}", StitchTemaYonetici.KirmiziKritikBg, StitchTemaYonetici.KirmiziKritikYazi,
+                StitchIkonTuru.Uyari, StitchTemaYonetici.KirmiziKritikBg, StitchTemaYonetici.KirmiziKritikYazi, out _kpiKritik);
+            KpiEkle(kpiGrid, 3, "Envanter Değeri", "₺0,00", "KDV HARİÇ", StitchTemaYonetici.AltinVipBg, StitchTemaYonetici.AltinVipYazi,
+                StitchIkonTuru.Kasa, StitchTemaYonetici.AltinVipBg, StitchTemaYonetici.AltinVipYazi, out _kpiDeger);
             root.Controls.Add(kpiGrid, 0, 1);
 
-            // 3. İşlem Çubuğu
-            var aracCubugu = new PanelControl
+            // 3. Yuvarlak İşlem Çubuğu
+            var aracCubugu = new YuvarlakKartPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(12, 10, 12, 10),
-                Margin = new Padding(0, 0, 0, 10)
+                Padding = new Padding(14, 10, 14, 10),
+                Margin = new Padding(0, 0, 0, 12)
             };
-            StitchTemaYonetici.KartPanelStille(aracCubugu);
 
             var solEylemler = new FlowLayoutPanel
             {
@@ -134,9 +126,9 @@ namespace OptikOtomasyonu.Forms
 
             var btnCerceve = new StitchButon { Text = "+ Çerçeve", Width = 108, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
             var btnCam = new StitchButon { Text = "+ Cam", Width = 92, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
-            var btnGunes = new StitchButon { Text = "+ Güneş Gözlüğü", Width = 142, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 12, 0) };
+            var btnGunes = new StitchButon { Text = "+ Güneş Gözlüğü", Width = 144, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 14, 0) };
             var btnStok = new StitchButon { Text = "Stok Güncelle", Width = 122, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
-            var btnSil = new StitchButon { Text = "Seçileni Sil", Width = 106, Height = 34, KoseYaricapi = 9, Margin = Padding.Empty };
+            var btnSil = new StitchButon { Text = "Seçileni Sil", Width = 108, Height = 34, KoseYaricapi = 9, Margin = Padding.Empty };
 
             StitchTemaYonetici.BirincilButonStille(btnCerceve);
             StitchTemaYonetici.BirincilButonStille(btnCam);
@@ -154,58 +146,58 @@ namespace OptikOtomasyonu.Forms
             aracCubugu.Controls.Add(solEylemler);
             root.Controls.Add(aracCubugu, 0, 2);
 
-            // 4. Tablo Kartı (Türkçe arama + kategori filtreleri + kritik stok satır vurgusu)
-            var tabloKart = new PanelControl
+            // 4. Yuvarlak Tablo Kartı (Klasik gri alt çubuk yerine modern özet satırı)
+            var tabloKart = new YuvarlakKartPanel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(16, 14, 16, 14)
+                Padding = new Padding(18, 16, 18, 14)
             };
-            StitchTemaYonetici.KartPanelStille(tabloKart);
 
             var filtreBar = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 42,
+                Height = 48,
                 ColumnCount = 2,
                 RowCount = 1,
                 BackColor = StitchTemaYonetici.KartBeyaz,
-                Padding = new Padding(0, 0, 0, 8)
+                Padding = new Padding(0, 0, 0, 10)
             };
             filtreBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             filtreBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             filtreBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            _aramaKutusu = new TextEdit { Dock = DockStyle.Fill };
-            _aramaKutusu.Properties.NullValuePrompt = "Barkod, marka, model veya teknik detay ile ara…";
-            _aramaKutusu.Properties.NullValuePromptShowForEmptyValue = true;
-            _aramaKutusu.Properties.BorderStyle = BorderStyles.Simple;
-            _aramaKutusu.Properties.Appearance.BorderColor = StitchTemaYonetici.KenarlikGri;
-            _aramaKutusu.EditValueChanged += (_, _) => TabloyuFiltrele();
+            _aramaKutusu = new StitchAramaKutusu
+            {
+                Dock = DockStyle.Fill,
+                KoseYaricapi = 11,
+                PlaceholderText = "Barkod, marka, model veya teknik detay ile ara..."
+            };
+            _aramaKutusu.AramaDegisti += (_, _) => TabloyuFiltrele();
 
             var katPanel = new FlowLayoutPanel
             {
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = false,
                 BackColor = StitchTemaYonetici.KartBeyaz,
-                Padding = new Padding(10, 0, 0, 0)
+                Padding = new Padding(12, 4, 2, 0),
+                Margin = Padding.Empty
             };
-            KategoriFiltreEkle(katPanel, "Tumu", "Tümü");
-            KategoriFiltreEkle(katPanel, "Cerceve", "Çerçeve");
-            KategoriFiltreEkle(katPanel, "Gozluk Cami", "Cam");
-            KategoriFiltreEkle(katPanel, "Gunes Gozlugu", "Güneş Gözlüğü");
+            KategoriFiltreEkle(katPanel, "Tumu", "Tümü", 74);
+            KategoriFiltreEkle(katPanel, "Cerceve", "Çerçeve", 88);
+            KategoriFiltreEkle(katPanel, "Gozluk Cami", "Cam", 70);
+            KategoriFiltreEkle(katPanel, "Gunes Gozlugu", "Güneş Gözlüğü", 126);
 
             filtreBar.Controls.Add(_aramaKutusu, 0, 0);
             filtreBar.Controls.Add(katPanel, 1, 0);
 
-            gcUrunler = new GridControl { Dock = DockStyle.Fill };
+            gcUrunler = new GridControl();
             gvUrunler = new GridView(gcUrunler);
             gcUrunler.MainView = gvUrunler;
             StitchTemaYonetici.GridStille(gvUrunler);
-            StitchTemaYonetici.YuvarlakBolgeBagla(gcUrunler, 10);
-            gvUrunler.OptionsView.ShowFooter = true;
+            gvUrunler.OptionsView.ShowFooter = false;
 
-            // Kritik stok (<= 5) satırlarını yumuşak kırmızı (#FEE2E2) ile vurgula
             gvUrunler.RowStyle += (_, e) =>
             {
                 if (e.RowHandle < 0) return;
@@ -218,7 +210,21 @@ namespace OptikOtomasyonu.Forms
                 }
             };
 
-            tabloKart.Controls.Add(gcUrunler);
+            var altOzet = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = StitchTemaYonetici.KartBeyaz, Padding = new Padding(4, 6, 4, 0) };
+            _altOzetEtiketi = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "Toplam 0 ürün listeleniyor",
+                Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+                ForeColor = StitchTemaYonetici.MetinSoluk,
+                TextAlign = ContentAlignment.MiddleRight,
+                UseMnemonic = false
+            };
+            altOzet.Controls.Add(_altOzetEtiketi);
+
+            var tabloCerceve = StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(gcUrunler, 11);
+            tabloKart.Controls.Add(tabloCerceve);
+            tabloKart.Controls.Add(altOzet);
             tabloKart.Controls.Add(filtreBar);
             root.Controls.Add(tabloKart, 0, 3);
 
@@ -226,7 +232,7 @@ namespace OptikOtomasyonu.Forms
             KategoriButonlariniGuncelle();
         }
 
-        private void KategoriFiltreEkle(FlowLayoutPanel panel, string anahtar, string etiket)
+        private void KategoriFiltreEkle(FlowLayoutPanel panel, string anahtar, string etiket, int genislik)
         {
             var btn = new StitchButon
             {
@@ -234,7 +240,7 @@ namespace OptikOtomasyonu.Forms
                 Height = 30,
                 TamYuvarlak = true,
                 YatayBosluk = 10,
-                Width = etiket.Length > 10 ? 124 : 84,
+                Width = genislik,
                 Margin = new Padding(6, 0, 0, 0)
             };
             btn.Click += (_, _) =>
@@ -259,16 +265,10 @@ namespace OptikOtomasyonu.Forms
         }
 
         private static void KpiEkle(
-            TableLayoutPanel panel,
-            int col,
-            string baslik,
-            string deger,
-            string rozet,
-            Color rozetBg,
-            Color rozetYazi,
-            out LabelControl degerLabel)
+            TableLayoutPanel panel, int col, string baslik, string deger, string rozet,
+            Color rozetBg, Color rozetYazi, StitchIkonTuru ikon, Color ikonBg, Color ikonFg, out LabelControl degerLabel)
         {
-            var kart = StitchTemaYonetici.KpiKartiOlustur(baslik, deger, rozet, rozetBg, rozetYazi, out degerLabel);
+            var kart = StitchTemaYonetici.KpiKartiOlustur(baslik, deger, rozet, rozetBg, rozetYazi, out degerLabel, ikon, ikonBg, ikonFg);
             kart.Dock = DockStyle.Fill;
             kart.Margin = new Padding(col == 0 ? 0 : 7, 0, col == 3 ? 0 : 7, 0);
             panel.Controls.Add(kart, col, 0);
@@ -296,46 +296,70 @@ namespace OptikOtomasyonu.Forms
         private void TabloyuFiltrele()
         {
             string arama = _aramaKutusu.Text?.Trim() ?? string.Empty;
-            var gridVerisi = _tumUrunler
+            var filtrelenmis = _tumUrunler
                 .Where(u => _aktifKategori == "Tumu" || string.Equals(u.KategoriAdi, _aktifKategori, StringComparison.OrdinalIgnoreCase))
                 .Where(u => string.IsNullOrEmpty(arama) ||
                             u.Barkod.Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
                             u.Marka.Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
                             u.ModelAdi.Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
                             OptikTema.ProductDetails(u).Contains(arama, StringComparison.CurrentCultureIgnoreCase))
-                .Select(u => new
-                {
-                    u.Id,
-                    u.Barkod,
-                    Kategori = OptikTema.DisplayCategory(u.KategoriAdi),
-                    u.Marka,
-                    Model = u.ModelAdi,
-                    Stok = u.StokAdedi,
-                    BirimFiyat = OptikTema.FormatMoney(u.BirimFiyat),
-                    KdvDahilFiyat = OptikTema.FormatMoney(u.KdvDahilFiyatHesapla()),
-                    TeknikDetaylar = OptikTema.ProductDetails(u),
-                    Tarih = u.OlusturmaTarihi.ToString("dd.MM.yyyy")
-                }).ToList();
+                .ToList();
+
+            var gridVerisi = filtrelenmis.Select(u => new
+            {
+                u.Id,
+                u.Barkod,
+                Kategori = OptikTema.DisplayCategory(u.KategoriAdi),
+                u.Marka,
+                Model = u.ModelAdi,
+                Stok = u.StokAdedi,
+                BirimFiyat = OptikTema.FormatMoney(u.BirimFiyat),
+                KdvDahilFiyat = OptikTema.FormatMoney(u.KdvDahilFiyatHesapla()),
+                TeknikDetaylar = OptikTema.ProductDetails(u),
+                Tarih = u.OlusturmaTarihi.ToString("dd.MM.yyyy")
+            }).ToList();
 
             gcUrunler.DataSource = gridVerisi;
+            gcUrunler.ForceInitialize();
             OptikTema.SetColumnCaptions(gvUrunler,
                 ("Barkod", "Barkod"),
                 ("Kategori", "Kategori"),
                 ("Marka", "Marka"),
                 ("Model", "Model"),
-                ("Stok", "Stok Adedi"),
+                ("Stok", "Stok"),
                 ("BirimFiyat", "Birim Fiyat"),
-                ("KdvDahilFiyat", "KDV Dahil Fiyat"),
+                ("KdvDahilFiyat", "KDV Dahil"),
                 ("TeknikDetaylar", "Teknik Detaylar"),
-                ("Tarih", "Eklenme Tarihi"));
+                ("Tarih", "Eklenme"));
             if (gvUrunler.Columns["Id"] != null) gvUrunler.Columns["Id"].Visible = false;
-            gvUrunler.BestFitColumns();
-
-            if (gvUrunler.Columns["Stok"] != null)
+            var genislikler = new (string Alan, int Genislik, bool Saga)[]
             {
-                gvUrunler.Columns["Stok"].Summary.Clear();
-                gvUrunler.Columns["Stok"].Summary.Add(DevExpress.Data.SummaryItemType.Sum, "Stok", "Toplam: {0}");
+                ("Barkod", 70, false),
+                ("Kategori", 128, false),
+                ("Marka", 76, false),
+                ("Model", 122, false),
+                ("Stok", 56, true),
+                ("BirimFiyat", 92, true),
+                ("KdvDahilFiyat", 92, true),
+                ("TeknikDetaylar", 340, false),
+                ("Tarih", 86, false)
+            };
+            foreach (var (alan, genislik, saga) in genislikler)
+            {
+                if (gvUrunler.Columns[alan] is { } col)
+                {
+                    col.Width = genislik;
+                    col.MinWidth = Math.Min(56, genislik);
+                    if (saga)
+                    {
+                        col.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
+                        col.AppearanceHeader.Options.UseTextOptions = true;
+                        col.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
+                        col.AppearanceCell.Options.UseTextOptions = true;
+                    }
+                }
             }
+            _altOzetEtiketi.Text = $"Gösterilen: {filtrelenmis.Count} ürün çeşidi  •  Toplam stok: {filtrelenmis.Sum(u => u.StokAdedi)} adet";
         }
 
         private async Task UrunEkleAsync(string tip)
@@ -344,18 +368,14 @@ namespace OptikOtomasyonu.Forms
             {
                 string barkod = XtraInputBox.Show("Ürün barkodunu girin:", "Yeni ürün", "BRK-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper());
                 if (string.IsNullOrWhiteSpace(barkod)) return;
-
                 string marka = XtraInputBox.Show("Markayı girin:", "Yeni ürün", "Ray-Ban");
                 if (string.IsNullOrWhiteSpace(marka)) return;
-
                 string model = XtraInputBox.Show("Modeli girin:", "Yeni ürün", "Aviator");
                 if (string.IsNullOrWhiteSpace(model)) return;
-
                 string fiyatStr = XtraInputBox.Show("Birim fiyat (₺):", "Yeni ürün", "1500");
                 if (fiyatStr == null) return;
                 if (!decimal.TryParse(fiyatStr, out decimal fiyat) || fiyat < 0)
                     throw new GecersizVeriException("Sıfır veya daha yüksek geçerli bir fiyat girin.");
-
                 string stokStr = XtraInputBox.Show("Başlangıç stok adedi:", "Yeni ürün", "10");
                 if (stokStr == null) return;
                 if (!int.TryParse(stokStr, out int stok) || stok < 0)
@@ -363,21 +383,9 @@ namespace OptikOtomasyonu.Forms
 
                 OptikUrun yeniUrun = tip switch
                 {
-                    "Cerceve" => new CerceveUrunu
-                    {
-                        Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok,
-                        MalzemeTipi = "Asetat", YuzTipiUyumu = "Oval", EkartmanOlcusu = 54
-                    },
-                    "Cam" => new GozlukCamiUrunu
-                    {
-                        Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok,
-                        CamIndeksi = 1.61, MaviIsikFiltreli = true, AntirefleKaplama = true
-                    },
-                    "Gunes" => new GunesGozluguUrunu
-                    {
-                        Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok,
-                        PolarizeMi = true, UvKorumaSeviyesi = "UV400"
-                    },
+                    "Cerceve" => new CerceveUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, MalzemeTipi = "Asetat", YuzTipiUyumu = "Oval", EkartmanOlcusu = 54 },
+                    "Cam" => new GozlukCamiUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, CamIndeksi = 1.61, MaviIsikFiltreli = true, AntirefleKaplama = true },
+                    "Gunes" => new GunesGozluguUrunu { Barkod = barkod.Trim(), Marka = marka.Trim(), ModelAdi = model.Trim(), BirimFiyat = fiyat, StokAdedi = stok, PolarizeMi = true, UvKorumaSeviyesi = "UV400" },
                     _ => null
                 };
 
@@ -399,19 +407,16 @@ namespace OptikOtomasyonu.Forms
         private async Task StokGuncelleAsync()
         {
             if (gvUrunler.GetFocusedRow() == null) return;
-
             try
             {
                 int id = (int)gvUrunler.GetFocusedRowCellValue("Id");
                 var urun = _db.Urunler.Find(id);
-
                 if (urun != null)
                 {
                     string yeniStokStr = XtraInputBox.Show($"{urun.Marka} {urun.ModelAdi} için yeni stok adedi:", "Stok güncelle", urun.StokAdedi.ToString());
                     if (yeniStokStr == null) return;
                     if (!int.TryParse(yeniStokStr, out int yeniStok) || yeniStok < 0)
                         throw new GecersizVeriException("Sıfır veya daha yüksek bir stok adedi girin.");
-
                     urun.StokAdedi = yeniStok;
                     _urunServis.UrunGuncelle(urun);
                     VerileriYukle();
@@ -427,14 +432,10 @@ namespace OptikOtomasyonu.Forms
         private async Task UrunSilAsync()
         {
             if (gvUrunler.GetFocusedRow() == null) return;
-
             int id = (int)gvUrunler.GetFocusedRowCellValue("Id");
             string marka = gvUrunler.GetFocusedRowCellValue("Marka")?.ToString() ?? string.Empty;
             string model = gvUrunler.GetFocusedRowCellValue("Model")?.ToString() ?? string.Empty;
-
-            var onay = XtraMessageBox.Show($"{marka} {model} stoktan silinsin mi?", "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (onay == DialogResult.Yes)
+            if (XtraMessageBox.Show($"{marka} {model} stoktan silinsin mi?", "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
@@ -459,14 +460,12 @@ namespace OptikOtomasyonu.Forms
                 FileName = $"OPTIKA_Stok_Raporu_{DateTime.Now:yyyyMMdd}.pdf"
             };
             if (sfd.ShowDialog() != DialogResult.OK) return;
-
             try
             {
                 if (sfd.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
                     gcUrunler.ExportToXlsx(sfd.FileName);
                 else
                     gcUrunler.ExportToPdf(sfd.FileName);
-
                 XtraMessageBox.Show("Ürün raporu başarıyla dışa aktarıldı.", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)

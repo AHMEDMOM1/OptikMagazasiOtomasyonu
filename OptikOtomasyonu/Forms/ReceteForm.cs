@@ -94,8 +94,8 @@ public class ReceteForm : XtraForm
             BackColor = StitchTemaYonetici.TuvalArkaPlan
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 148));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 138));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         Controls.Add(root);
 
@@ -115,6 +115,8 @@ public class ReceteForm : XtraForm
         kpis.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         string[] titles = { "Toplam Reçete", "Miyop (-)", "Hipermetrop (+)", "Astigmat" };
+        Color[] rozetBg = { Color.FromArgb(241, 245, 249), StitchTemaYonetici.YesilTamamBg, StitchTemaYonetici.AltinVipBg, Color.FromArgb(224, 231, 255) };
+        Color[] rozetFg = { StitchTemaYonetici.MetinSoluk, StitchTemaYonetici.YesilTamamYazi, StitchTemaYonetici.AltinVipYazi, Color.FromArgb(67, 56, 202) };
         for (int i = 0; i < titles.Length; i++)
         {
             kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
@@ -122,12 +124,15 @@ public class ReceteForm : XtraForm
                 titles[i],
                 "0",
                 i == 0 ? "Tüm kayıtlar" : "En az bir göz",
-                StitchTemaYonetici.YesilTamamBg,
-                StitchTemaYonetici.YesilTamamYazi,
-                out _kpi[i]);
+                rozetBg[i],
+                rozetFg[i],
+                out _kpi[i],
+                StitchIkonTuru.Gozluk,
+                rozetBg[i],
+                rozetFg[i]);
 
             card.Dock = DockStyle.Fill;
-            card.Margin = new Padding(0, 8, i == 3 ? 0 : 12, 12);
+            card.Margin = new Padding(i == 0 ? 0 : 7, 14, i == 3 ? 0 : 7, 14);
             kpis.Controls.Add(card, i, 0);
         }
         root.Controls.Add(kpis, 0, 1);
@@ -144,13 +149,12 @@ public class ReceteForm : XtraForm
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.Controls.Add(content, 0, 2);
 
-        var editor = new PanelControl
+        var editor = new YuvarlakKartPanel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(16),
-            Margin = new Padding(0, 0, 16, 0)
+            Padding = new Padding(18, 16, 18, 16),
+            Margin = new Padding(0, 0, 14, 0)
         };
-        StitchTemaYonetici.KartPanelStille(editor);
         content.Controls.Add(editor, 0, 0);
 
         var editorScroll = new Panel
@@ -235,7 +239,13 @@ public class ReceteForm : XtraForm
         {
             bool axis = i % 3 == 2;
             ConfigureSpin(spins[i], axis ? 0 : -30, axis ? 180 : 30, axis);
-            optical.Controls.Add(spins[i], i % 3 + 1, i / 3 + 1);
+            var spinKutu = new StitchGirisCercevesi(spins[i])
+            {
+                Dock = DockStyle.Fill,
+                KoseYaricapi = 8,
+                Margin = new Padding(3, 4, 3, 4)
+            };
+            optical.Controls.Add(spinKutu, i % 3 + 1, i / 3 + 1);
         }
         fields.Controls.Add(optical, 0, 5);
         fields.SetColumnSpan(optical, 2);
@@ -250,18 +260,22 @@ public class ReceteForm : XtraForm
 
         _oneri.Properties.ReadOnly = true;
         _oneri.Properties.WordWrap = true;
-        _oneri.Dock = DockStyle.Fill;
         _oneri.Text = OneriAciklamasi;
-        fields.Controls.Add(_oneri, 0, 9);
-        fields.SetColumnSpan(_oneri, 2);
-
-        var listCard = new PanelControl
+        var oneriCerceve = new StitchGirisCercevesi(_oneri, cokSatirli: true, yuzeyRengi: StitchTemaYonetici.TuvalArkaPlan)
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(12),
+            KoseYaricapi = 10,
+            Margin = new Padding(0, 6, 0, 0)
+        };
+        fields.Controls.Add(oneriCerceve, 0, 9);
+        fields.SetColumnSpan(oneriCerceve, 2);
+
+        var listCard = new YuvarlakKartPanel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(16, 14, 16, 16),
             Margin = Padding.Empty
         };
-        StitchTemaYonetici.KartPanelStille(listCard);
         content.Controls.Add(listCard, 1, 0);
 
         var actions = new FlowLayoutPanel
@@ -285,9 +299,8 @@ public class ReceteForm : XtraForm
         StitchTemaYonetici.BirincilButonStille(_kaydet);
         StitchTemaYonetici.TehlikeButonStille(_sil);
 
-        _grid.Dock = DockStyle.Fill;
         _grid.MainView = _view;
-        listCard.Controls.Add(_grid);
+        listCard.Controls.Add(StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(_grid, 11));
         listCard.Controls.Add(actions);
 
         StitchTemaYonetici.GridStille(_view);
@@ -316,9 +329,19 @@ public class ReceteForm : XtraForm
 
         foreach (string field in new[] { nameof(GozRecetesi.SagSph), nameof(GozRecetesi.SolSph) })
         {
-            _view.Columns[field].DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
-            _view.Columns[field].DisplayFormat.FormatString = "0.00";
+            var col = _view.Columns[field];
+            col.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
+            col.DisplayFormat.FormatString = "0.00";
+            col.Width = 78;
+            col.MinWidth = 72;
+            col.AppearanceHeader.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            col.AppearanceHeader.Options.UseTextOptions = true;
         }
+        _view.Columns[nameof(GozRecetesi.ReceteNo)].Width = 92;
+        _view.Columns[nameof(GozRecetesi.ReceteNo)].MinWidth = 86;
+        _view.Columns[$"{nameof(GozRecetesi.Musteri)}.{nameof(Musteri.AdSoyad)}"].Width = 122;
+        dateColumn.Width = 92;
+        _view.Columns[nameof(GozRecetesi.DoktorAdi)].Width = 114;
 
         yeni.Click += (_, _) => YeniKayit();
         _kaydet.Click += Kaydet;
@@ -346,30 +369,44 @@ public class ReceteForm : XtraForm
             input.EditValueChanged += (_, _) => OneriyiGecersizKil();
     }
 
-    // Ortak kontrol ayarları tek yerde tutulur; arayüz kodunda tekrar önlenir.
+    // Ortak yuvarlak giriş alanı üretici; tüm kontrollerde keskin dikdörtgen kenar yerine modern çerçeve kullanılır.
     private static void AddField(TableLayoutPanel panel, string caption, Control control, int row)
     {
-        panel.Controls.Add(new LabelControl
+        panel.Controls.Add(new Label
         {
             Text = caption,
-            Dock = DockStyle.Fill
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 8.8F, FontStyle.Bold),
+            ForeColor = StitchTemaYonetici.MetinSoluk,
+            TextAlign = ContentAlignment.MiddleLeft,
+            UseMnemonic = false
         }, 0, row);
 
-        control.Dock = DockStyle.Fill;
-        control.Margin = new Padding(3, 4, 3, 4);
-        panel.Controls.Add(control, 1, row);
+        bool cokSatirli = control is MemoEdit;
+        var cerceve = new StitchGirisCercevesi(control, cokSatirli: cokSatirli)
+        {
+            Dock = DockStyle.Fill,
+            KoseYaricapi = 9,
+            Margin = new Padding(2, 3, 2, 3)
+        };
+        panel.Controls.Add(cerceve, 1, row);
     }
 
     private static void ConfigureSpin(SpinEdit spin, decimal min, decimal max, bool integer)
     {
         spin.Dock = DockStyle.Fill;
+        spin.BorderStyle = BorderStyles.NoBorder;
         spin.Properties.MinValue = min;
         spin.Properties.MaxValue = max;
         spin.Properties.IsFloatValue = !integer;
         spin.Properties.Increment = integer ? 1m : 0.25m;
         spin.Properties.Mask.EditMask = integer ? "n0" : "n2";
         spin.Properties.Mask.UseMaskAsDisplayFormat = true;
-        spin.Properties.Appearance.Font = new Font("Consolas", 10);
+        spin.Properties.Appearance.Font = new Font("Consolas", 9.8f);
+        spin.Properties.Appearance.BackColor = Color.FromArgb(248, 250, 252);
+        spin.Properties.Appearance.Options.UseBackColor = true;
+        spin.Properties.LookAndFeel.UseDefaultLookAndFeel = false;
+        spin.Properties.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
     }
 
     private void VerileriYukle()

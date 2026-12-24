@@ -538,4 +538,149 @@ namespace OptikOtomasyonu.UI
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }
+
+    /// <summary>
+    /// DevExpress giriş alanlarını (TextEdit, ComboBoxEdit, LookUpEdit, SpinEdit, DateEdit, MemoEdit)
+    /// keskin dikdörtgen kenar olmadan pürüzsüz yuvarlatılmış bir çerçeve içinde barındırır.
+    /// </summary>
+    public sealed class StitchGirisCercevesi : Panel
+    {
+        private readonly Control _editor;
+        private readonly bool _cokSatirli;
+        private bool _odakta;
+
+        public Color YuzeyRengi { get; set; } = Color.FromArgb(248, 250, 252);
+        public Color NormalKenarlik { get; set; } = Color.FromArgb(226, 232, 240);
+        public Color OdakKenarlik { get; set; } = StitchTemaYonetici.OptikTurkuaz;
+        public int KoseYaricapi { get; set; } = 10;
+
+        public StitchGirisCercevesi(Control editor, bool cokSatirli = false, Color? yuzeyRengi = null)
+        {
+            _editor = editor ?? throw new ArgumentNullException(nameof(editor));
+            _cokSatirli = cokSatirli;
+            if (yuzeyRengi.HasValue) YuzeyRengi = yuzeyRengi.Value;
+
+            SetStyle(
+                ControlStyles.UserPaint
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw,
+                true);
+            BackColor = Color.Transparent;
+            Height = cokSatirli ? 92 : 36;
+            Padding = cokSatirli ? new Padding(10, 8, 8, 8) : new Padding(10, 6, 8, 6);
+
+            if (_editor is BaseEdit be)
+            {
+                be.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+                be.Properties.Appearance.BackColor = YuzeyRengi;
+                be.Properties.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
+                be.Properties.Appearance.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+                be.Properties.Appearance.Options.UseBackColor = true;
+                be.Properties.Appearance.Options.UseForeColor = true;
+                be.Properties.Appearance.Options.UseFont = true;
+                be.Properties.AppearanceFocused.BackColor = YuzeyRengi;
+                be.Properties.AppearanceFocused.Options.UseBackColor = true;
+                be.Properties.AppearanceDisabled.BackColor = Color.FromArgb(241, 245, 249);
+                be.Properties.AppearanceDisabled.ForeColor = Color.FromArgb(148, 163, 184);
+                be.Properties.AppearanceDisabled.Options.UseBackColor = true;
+                be.Properties.AppearanceDisabled.Options.UseForeColor = true;
+                if (be is not MemoEdit)
+                    be.Properties.AutoHeight = false;
+                if (be is ButtonEdit btnEdit)
+                {
+                    btnEdit.Properties.LookAndFeel.UseDefaultLookAndFeel = false;
+                    btnEdit.Properties.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+                    btnEdit.Properties.ButtonsStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+                }
+                if (be is MemoEdit memo)
+                {
+                    memo.Properties.ScrollBars = ScrollBars.None;
+                    void ScrollBarGuncelle()
+                    {
+                        if (!memo.IsHandleCreated || memo.IsDisposed) return;
+                        int lineCount = memo.Lines?.Length ?? 1;
+                        int estHeight = lineCount * Math.Max(16, memo.Font.Height + 3);
+                        var hedef = estHeight > Math.Max(20, memo.ClientSize.Height - 4)
+                            ? ScrollBars.Vertical
+                            : ScrollBars.None;
+                        if (memo.Properties.ScrollBars != hedef)
+                            memo.Properties.ScrollBars = hedef;
+                    }
+                    memo.EditValueChanged += (_, _) => ScrollBarGuncelle();
+                    memo.SizeChanged += (_, _) => ScrollBarGuncelle();
+                    memo.HandleCreated += (_, _) => ScrollBarGuncelle();
+                }
+            }
+            else if (_editor is TextBox tb)
+            {
+                tb.BorderStyle = BorderStyle.None;
+                tb.BackColor = YuzeyRengi;
+                tb.ForeColor = StitchTemaYonetici.MetinKoyu;
+            }
+
+            _editor.Enter += (_, _) => { _odakta = true; Invalidate(); };
+            _editor.Leave += (_, _) => { _odakta = false; Invalidate(); };
+            _editor.EnabledChanged += (_, _) =>
+            {
+                Color bg = _editor.Enabled ? YuzeyRengi : Color.FromArgb(241, 245, 249);
+                if (_editor is BaseEdit b)
+                {
+                    b.Properties.Appearance.BackColor = bg;
+                    b.Properties.Appearance.Options.UseBackColor = true;
+                }
+                Invalidate();
+            };
+
+            if (_cokSatirli)
+            {
+                _editor.Dock = DockStyle.Fill;
+                Controls.Add(_editor);
+            }
+            else
+            {
+                Controls.Add(_editor);
+                Resize += (_, _) => Yerlestir();
+                Layout += (_, _) => Yerlestir();
+                Yerlestir();
+            }
+
+            Click += (_, _) => { if (_editor.Enabled) _editor.Focus(); };
+        }
+
+        private void Yerlestir()
+        {
+            if (_cokSatirli) return;
+            int padX = 10;
+            int h = Math.Min(Math.Max(22, Height - 10), 26);
+            _editor.Location = new Point(padX, Math.Max(2, (Height - h) / 2));
+            _editor.Size = new Size(Math.Max(20, Width - padX - 8), h);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            // Pürüzsüz yuvarlak köşeler için tüm çizim OnPaint içinde yapılır.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(YuvarlakKartPanel.EbeveynYuzeyRengiBul(this));
+
+            var rect = new RectangleF(0.75f, 0.75f, Width - 1.5f, Height - 1.5f);
+            if (rect.Width <= 4 || rect.Height <= 4) return;
+
+            Color bg = _editor.Enabled ? YuzeyRengi : Color.FromArgb(241, 245, 249);
+            Color border = !_editor.Enabled
+                ? Color.FromArgb(226, 232, 240)
+                : (_odakta ? OdakKenarlik : NormalKenarlik);
+
+            using var path = YuvarlakKartPanel.YuvarlakYol(rect, Math.Min(KoseYaricapi, rect.Height / 2f));
+            using var fillBrush = new SolidBrush(bg);
+            using var borderPen = new Pen(border, _odakta ? 1.35f : 1f);
+            g.FillPath(fillBrush, path);
+            g.DrawPath(borderPen, path);
+        }
+    }
 }

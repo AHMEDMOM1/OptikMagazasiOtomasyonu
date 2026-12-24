@@ -247,13 +247,29 @@ public static class OptikTema
     public static void ApplyChart(DevExpress.XtraCharts.ChartControl chart)
     {
         chart.BackColor = Surface;
+        chart.BorderOptions.Visibility = DefaultBoolean.False;
         foreach (DevExpress.XtraCharts.ChartTitle title in chart.Titles)
         {
-            title.TextColor = Ink;
-            title.Font = new Font("Segoe UI Semibold", 11f, FontStyle.Bold);
+            title.TextColor = Color.FromArgb(15, 23, 42);
+            title.Font = new Font("Segoe UI", 11.5f, FontStyle.Bold);
         }
 
-        chart.PaletteName = "Nature Colors";
+        // Google Stitch Luxury-Clinical kurumsal renk paleti (çamurlu kahverengi yerine)
+        const string paletteName = "OptikaStitch";
+        if (!chart.PaletteRepository.Contains(paletteName))
+        {
+            var palette = new DevExpress.XtraCharts.Palette(paletteName);
+            palette.Add(Color.FromArgb(13, 148, 136));  // Optical Teal
+            palette.Add(Color.FromArgb(79, 70, 229));   // Soft Indigo
+            palette.Add(Color.FromArgb(217, 119, 6));   // Champagne Amber
+            palette.Add(Color.FromArgb(16, 185, 129));  // Emerald
+            palette.Add(Color.FromArgb(239, 68, 68));   // Soft Coral
+            chart.PaletteRepository.Add(paletteName, palette);
+        }
+        chart.PaletteName = paletteName;
+        chart.Legend.Border.Visibility = DefaultBoolean.False;
+        chart.Legend.Font = new Font("Segoe UI", 9f);
+        chart.Legend.TextColor = Color.FromArgb(71, 85, 105);
     }
 
     private static IEnumerable<Control> AllControls(Control parent)

@@ -63,11 +63,11 @@ public class SatisForm : XtraForm
             RowCount = 2
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var header = StitchTemaYonetici.UstBaslikOlustur(
-            "Satış & Kasa",
+            "Satış ve Kasa",
             "Yeni satış oluşturun, sepeti kontrol edin ve ödemeyi tamamlayın.");
         header.Dock = DockStyle.Fill;
         root.Controls.Add(header, 0, 0);
@@ -148,7 +148,7 @@ public class SatisForm : XtraForm
             Dock = DockStyle.Right,
             Width = 160,
             KoseYaricapi = 10,
-            Margin = new Padding(0, 6, 0, 8)
+            Margin = new Padding(0, 6, 10, 8)
         };
         StitchTemaYonetici.BirincilButonStille(ekle);
         ekle.Click += (_, _) => GuvenliCalistir(SepeteEkle);
@@ -187,7 +187,7 @@ public class SatisForm : XtraForm
         }
 
         _grid.DataSource = _sepet;
-        pos.Controls.Add(_grid, 0, 3);
+        pos.Controls.Add(StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(_grid, 11), 0, 3);
 
         var sil = new StitchButon
         {
@@ -222,7 +222,7 @@ public class SatisForm : XtraForm
         summary.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         right.Controls.Add(summary);
 
-        summary.Controls.Add(Yazi("Sipariş Özeti & Ödeme", 11, FontStyle.Bold), 0, 0);
+        summary.Controls.Add(Yazi("Sipariş Özeti ve Ödeme", 12, FontStyle.Bold), 0, 0);
         _sepetBilgi.Dock = DockStyle.Fill;
         _sepetBilgi.AutoSizeMode = LabelAutoSizeMode.None;
         _sepetBilgi.Appearance.Font = new Font("Segoe UI", 9.5f);
@@ -478,30 +478,22 @@ public class SatisForm : XtraForm
         XtraMessageBox.Show(this, mesaj, "Satış & Kasa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
-    private static PanelControl KartOlustur()
+    private static YuvarlakKartPanel KartOlustur() => new()
     {
-        var panel = new PanelControl
-        {
-            Dock = DockStyle.Fill,
-            Padding = new Padding(16)
-        };
-        StitchTemaYonetici.KartPanelStille(panel);
-        return panel;
-    }
+        Dock = DockStyle.Fill,
+        Padding = new Padding(20),
+        KoseYaricapi = 14
+    };
 
-    private static LabelControl Yazi(string text, float size = 9.5f, FontStyle style = FontStyle.Regular)
+    private static Label Yazi(string text, float size = 9.5f, FontStyle style = FontStyle.Regular) => new()
     {
-        var label = new LabelControl
-        {
-            Text = text,
-            Dock = DockStyle.Fill,
-            AutoSizeMode = LabelAutoSizeMode.None
-        };
-        label.Appearance.Font = new Font("Segoe UI", size, style);
-        label.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
-        label.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
-        return label;
-    }
+        Text = text,
+        Dock = DockStyle.Fill,
+        Font = new Font("Segoe UI", size, style),
+        ForeColor = StitchTemaYonetici.MetinKoyu,
+        TextAlign = ContentAlignment.MiddleLeft,
+        UseMnemonic = false
+    };
 
     private static TableLayoutPanel SatirOlustur(params float[] widths)
     {
@@ -509,7 +501,8 @@ public class SatisForm : XtraForm
         {
             Dock = DockStyle.Fill,
             ColumnCount = widths.Length,
-            RowCount = 1
+            RowCount = 1,
+            BackColor = StitchTemaYonetici.KartBeyaz
         };
         foreach (var width in widths)
         {
@@ -524,15 +517,17 @@ public class SatisForm : XtraForm
         var panel = new Panel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(0, 0, 8, 8)
+            Padding = new Padding(0, 0, 10, 6),
+            BackColor = StitchTemaYonetici.KartBeyaz
         };
-        editor.Dock = DockStyle.Top;
+        var cerceve = new StitchGirisCercevesi(editor) { Dock = DockStyle.Top, Height = 36, KoseYaricapi = 9 };
 
-        var label = Yazi(title);
+        var label = Yazi(title, 8.8f, FontStyle.Bold);
+        label.ForeColor = StitchTemaYonetici.MetinSoluk;
         label.Dock = DockStyle.Top;
-        label.Height = 26;
+        label.Height = 22;
 
-        panel.Controls.Add(editor);
+        panel.Controls.Add(cerceve);
         panel.Controls.Add(label);
         return panel;
     }
