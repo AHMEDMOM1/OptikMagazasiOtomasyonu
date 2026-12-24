@@ -74,11 +74,11 @@ namespace OptikOtomasyonu.Forms
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
-            var btnPdf = new SimpleButton { Text = "PDF Raporu İndir (.pdf)", Width = 178, Height = 38, Margin = new Padding(0, 0, 8, 0) };
+            var btnPdf = new StitchButon { Text = "PDF Raporu İndir (.pdf)", Width = 186, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.BirincilButonStille(btnPdf);
             btnPdf.Click += PdfIndir_Click;
 
-            var btnYenile = new SimpleButton { Text = "↻ Yenile", Width = 96, Height = 38, Margin = Padding.Empty };
+            var btnYenile = new StitchButon { Text = "↻ Yenile", Width = 98, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
             StitchTemaYonetici.IkincilButonStille(btnYenile);
             btnYenile.Click += (_, _) => VerileriYukle();
 

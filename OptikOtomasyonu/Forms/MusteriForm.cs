@@ -142,10 +142,10 @@ namespace OptikOtomasyonu.Forms
                 Padding = new Padding(0, 4, 0, 0)
             };
 
-            var sil = new SimpleButton { Text = "Sil", Width = 94, Height = 36, Margin = new Padding(8, 0, 0, 0) };
-            var guncelle = new SimpleButton { Text = "Güncelle", Width = 108, Height = 36, Margin = new Padding(8, 0, 0, 0) };
-            var ekle = new SimpleButton { Text = "+ Yeni Ekle", Width = 116, Height = 36, Margin = new Padding(8, 0, 0, 0) };
-            var temizle = new SimpleButton { Text = "Temizle", Width = 94, Height = 36, Margin = Padding.Empty };
+            var sil = new StitchButon { Text = "Sil", Width = 94, Height = 36, KoseYaricapi = 10, Margin = new Padding(8, 0, 0, 0) };
+            var guncelle = new StitchButon { Text = "Güncelle", Width = 108, Height = 36, KoseYaricapi = 10, Margin = new Padding(8, 0, 0, 0) };
+            var ekle = new StitchButon { Text = "+ Yeni Ekle", Width = 116, Height = 36, KoseYaricapi = 10, Margin = new Padding(8, 0, 0, 0) };
+            var temizle = new StitchButon { Text = "Temizle", Width = 94, Height = 36, KoseYaricapi = 10, Margin = Padding.Empty };
             StitchTemaYonetici.TehlikeButonStille(sil);
             StitchTemaYonetici.IkincilButonStille(guncelle);
             StitchTemaYonetici.BirincilButonStille(ekle);
@@ -172,6 +172,7 @@ namespace OptikOtomasyonu.Forms
             _grid.MainView = _view;
             _grid.ViewCollection.Add(_view);
             StitchTemaYonetici.GridStille(_view);
+            StitchTemaYonetici.YuvarlakBolgeBagla(_grid, 10);
             _view.FocusedRowChanged += (_, _) => SeciliKaydiFormaYukle();
             tabloKart.Controls.Add(_grid);
             root.Controls.Add(tabloKart, 0, 3);

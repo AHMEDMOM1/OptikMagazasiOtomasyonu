@@ -40,14 +40,15 @@ public class ReceteForm : XtraForm
     private readonly GridView _view;
     private readonly LabelControl[] _kpi = new LabelControl[4];
 
-    private readonly SimpleButton _ai = new()
+    private readonly SimpleButton _ai = new StitchButon
     {
         Text = "AI ile optik öneri al",
-        Dock = DockStyle.Fill
+        Dock = DockStyle.Fill,
+        KoseYaricapi = 10
     };
 
-    private readonly SimpleButton _kaydet = new() { Text = "Kaydet" };
-    private readonly SimpleButton _sil = new() { Text = "Sil" };
+    private readonly SimpleButton _kaydet = new StitchButon { Text = "Kaydet", KoseYaricapi = 10 };
+    private readonly SimpleButton _sil = new StitchButon { Text = "Sil", KoseYaricapi = 10 };
 
     private int _seciliId;
     private bool _yukleniyor;
@@ -270,13 +271,14 @@ public class ReceteForm : XtraForm
             WrapContents = false,
             AutoScroll = true
         };
-        var yeni = new SimpleButton { Text = "Yeni reçete", CausesValidation = false };
+        var yeni = new StitchButon { Text = "Yeni reçete", CausesValidation = false, KoseYaricapi = 10 };
         _sil.CausesValidation = false;
         _sil.Enabled = false;
 
         foreach (var button in new[] { yeni, _kaydet, _sil })
         {
-            button.Size = new Size(115, 36);
+            button.Size = new Size(118, 36);
+            button.Margin = new Padding(0, 0, 8, 0);
             actions.Controls.Add(button);
         }
         StitchTemaYonetici.IkincilButonStille(yeni);

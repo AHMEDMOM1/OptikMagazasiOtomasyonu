@@ -82,11 +82,11 @@ namespace OptikOtomasyonu.Forms
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
-            var btnPdf = new SimpleButton { Text = "PDF / Excel Dışa Aktar", Width = 175, Height = 38, Margin = new Padding(0, 0, 8, 0) };
+            var btnPdf = new StitchButon { Text = "PDF / Excel Dışa Aktar", Width = 182, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.BirincilButonStille(btnPdf);
             btnPdf.Click += DisaAktar_Click;
 
-            var btnYenile = new SimpleButton { Text = "↻ Yenile", Width = 96, Height = 38, Margin = Padding.Empty };
+            var btnYenile = new StitchButon { Text = "↻ Yenile", Width = 98, Height = 38, KoseYaricapi = 10, Margin = Padding.Empty };
             StitchTemaYonetici.IkincilButonStille(btnYenile);
             btnYenile.Click += (_, _) => VerileriYukle();
 
@@ -132,11 +132,11 @@ namespace OptikOtomasyonu.Forms
                 BackColor = StitchTemaYonetici.KartBeyaz
             };
 
-            var btnCerceve = new SimpleButton { Text = "+ Çerçeve", Width = 104, Height = 34, Margin = new Padding(0, 0, 8, 0) };
-            var btnCam = new SimpleButton { Text = "+ Cam", Width = 90, Height = 34, Margin = new Padding(0, 0, 8, 0) };
-            var btnGunes = new SimpleButton { Text = "+ Güneş Gözlüğü", Width = 136, Height = 34, Margin = new Padding(0, 0, 12, 0) };
-            var btnStok = new SimpleButton { Text = "Stok Güncelle", Width = 118, Height = 34, Margin = new Padding(0, 0, 8, 0) };
-            var btnSil = new SimpleButton { Text = "Seçileni Sil", Width = 102, Height = 34, Margin = Padding.Empty };
+            var btnCerceve = new StitchButon { Text = "+ Çerçeve", Width = 108, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
+            var btnCam = new StitchButon { Text = "+ Cam", Width = 92, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
+            var btnGunes = new StitchButon { Text = "+ Güneş Gözlüğü", Width = 142, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 12, 0) };
+            var btnStok = new StitchButon { Text = "Stok Güncelle", Width = 122, Height = 34, KoseYaricapi = 9, Margin = new Padding(0, 0, 8, 0) };
+            var btnSil = new StitchButon { Text = "Seçileni Sil", Width = 106, Height = 34, KoseYaricapi = 9, Margin = Padding.Empty };
 
             StitchTemaYonetici.BirincilButonStille(btnCerceve);
             StitchTemaYonetici.BirincilButonStille(btnCam);
@@ -202,6 +202,7 @@ namespace OptikOtomasyonu.Forms
             gvUrunler = new GridView(gcUrunler);
             gcUrunler.MainView = gvUrunler;
             StitchTemaYonetici.GridStille(gvUrunler);
+            StitchTemaYonetici.YuvarlakBolgeBagla(gcUrunler, 10);
             gvUrunler.OptionsView.ShowFooter = true;
 
             // Kritik stok (<= 5) satırlarını yumuşak kırmızı (#FEE2E2) ile vurgula
@@ -227,7 +228,15 @@ namespace OptikOtomasyonu.Forms
 
         private void KategoriFiltreEkle(FlowLayoutPanel panel, string anahtar, string etiket)
         {
-            var btn = new SimpleButton { Text = etiket, Height = 30, AutoWidthInLayoutControl = true, Width = etiket.Length > 10 ? 116 : 80, Margin = new Padding(4, 0, 0, 0) };
+            var btn = new StitchButon
+            {
+                Text = etiket,
+                Height = 30,
+                TamYuvarlak = true,
+                YatayBosluk = 10,
+                Width = etiket.Length > 10 ? 124 : 84,
+                Margin = new Padding(6, 0, 0, 0)
+            };
             btn.Click += (_, _) =>
             {
                 _aktifKategori = anahtar;

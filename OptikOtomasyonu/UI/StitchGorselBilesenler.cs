@@ -2,11 +2,12 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using DevExpress.XtraEditors;
 
 namespace OptikOtomasyonu.UI
 {
     /// <summary>
-    /// Google Stitch tasarım sistemindeki 14px yuvarlatılmış, hafif gölgeli beyaz kart yüzeyi.
+    /// Google Stitch tasarım sistemindeki yuvarlatılmış, hafif gölgeli beyaz kart yüzeyi.
     /// </summary>
     public sealed class YuvarlakKartPanel : Panel
     {
@@ -67,6 +68,272 @@ namespace OptikOtomasyonu.UI
             path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
             path.CloseFigure();
             return path;
+        }
+
+        /// <summary>
+        /// Üst ebeveyn kontrolün gerçek arka plan rengini bulur; yuvarlak köşeler kusursuz kaynaşır.
+        /// </summary>
+        public static Color EbeveynYuzeyRengiBul(Control control)
+        {
+            Control cur = control?.Parent;
+            while (cur != null)
+            {
+                if (cur is YuvarlakKartPanel kart && kart.YuzeyRengi.A == 255)
+                    return kart.YuzeyRengi;
+                if (cur.BackColor != Color.Transparent && cur.BackColor.A == 255)
+                    return cur.BackColor;
+                cur = cur.Parent;
+            }
+            return StitchTemaYonetici.TuvalArkaPlan;
+        }
+    }
+
+    /// <summary>
+    /// SimpleButton tabanlı, anti-aliased yuvarlatılmış köşeli modern Google Stitch butonu.
+    /// DevExpress SimpleButton test ve olay uyumluluğunu %100 korur; keskin kenar ve odak kutusu üretmez.
+    /// </summary>
+    public class StitchButon : SimpleButton
+    {
+        private bool _uzerinde;
+        private bool _basili;
+
+        public int KoseYaricapi { get; set; } = 10;
+        public bool TamYuvarlak { get; set; }
+        public bool KenarlikGoster { get; set; } = true;
+        public Color NormalArkaPlan { get; set; } = StitchTemaYonetici.KartBeyaz;
+        public Color HoverArkaPlan { get; set; } = Color.FromArgb(241, 245, 249);
+        public Color BasiliArkaPlan { get; set; } = Color.FromArgb(226, 232, 240);
+        public Color KenarlikRengi { get; set; } = StitchTemaYonetici.KenarlikGri;
+        public Color HoverKenarlikRengi { get; set; } = Color.FromArgb(203, 213, 225);
+        public Color YaziRengi { get; set; } = StitchTemaYonetici.MetinKoyu;
+        public Color HoverYaziRengi { get; set; } = StitchTemaYonetici.MetinKoyu;
+        public ContentAlignment MetinHizalama { get; set; } = ContentAlignment.MiddleCenter;
+        public int YatayBosluk { get; set; } = 14;
+        public StitchIkonTuru? VektorIkon { get; set; }
+
+        public StitchButon()
+        {
+            SetStyle(
+                ControlStyles.UserPaint
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw,
+                true);
+            Cursor = Cursors.Hand;
+            ShowFocusRectangle = DevExpress.Utils.DefaultBoolean.False;
+            ButtonStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+            LookAndFeel.UseDefaultLookAndFeel = false;
+            LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        }
+
+        protected override bool ShowFocusCues => false;
+
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            // Titremeyi önlemek ve köşeleri pürüzsüz çizmek için tüm çizim OnPaint içinde yapılır.
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _uzerinde = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _uzerinde = false;
+            _basili = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left)
+            {
+                _basili = true;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            _basili = false;
+            Invalidate();
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnTextChanged(EventArgs e)
+        {
+            base.OnTextChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(YuvarlakKartPanel.EbeveynYuzeyRengiBul(this));
+
+            var rect = new RectangleF(0.75f, 0.75f, Width - 1.5f, Height - 1.5f);
+            if (rect.Width <= 4 || rect.Height <= 4) return;
+
+            float radius = TamYuvarlak ? rect.Height / 2f : Math.Min(KoseYaricapi, rect.Height / 2f);
+
+            Color fill = !Enabled
+                ? Color.FromArgb(241, 245, 249)
+                : _basili ? BasiliArkaPlan : (_uzerinde ? HoverArkaPlan : NormalArkaPlan);
+
+            Color border = !Enabled
+                ? Color.FromArgb(226, 232, 240)
+                : (_uzerinde ? HoverKenarlikRengi : KenarlikRengi);
+
+            Color fg = !Enabled
+                ? Color.FromArgb(148, 163, 184)
+                : (_uzerinde ? HoverYaziRengi : YaziRengi);
+
+            using var path = YuvarlakKartPanel.YuvarlakYol(rect, radius);
+            using var fillBrush = new SolidBrush(fill);
+            g.FillPath(fillBrush, path);
+
+            if (KenarlikGoster)
+            {
+                using var borderPen = new Pen(border, 1.05f);
+                g.DrawPath(borderPen, path);
+            }
+
+            if (VektorIkon.HasValue)
+            {
+                YuvarlakIkonKutu.CizIkon(g, VektorIkon.Value, Width / 2f, Height / 2f, fg);
+                return;
+            }
+
+            var textRect = new Rectangle(
+                YatayBosluk,
+                0,
+                Math.Max(0, Width - YatayBosluk * 2),
+                Height);
+
+            TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            if (MetinHizalama == ContentAlignment.MiddleLeft || MetinHizalama == ContentAlignment.TopLeft || MetinHizalama == ContentAlignment.BottomLeft)
+                flags |= TextFormatFlags.Left;
+            else if (MetinHizalama == ContentAlignment.MiddleRight)
+                flags |= TextFormatFlags.Right;
+            else
+                flags |= TextFormatFlags.HorizontalCenter;
+
+            TextRenderer.DrawText(g, Text ?? string.Empty, Font, textRect, fg, flags);
+        }
+    }
+
+    /// <summary>
+    /// İç içe beyaz dikdörtgen olmadan, büyüteç ikonlu kusursuz yuvarlatılmış arama çubuğu.
+    /// </summary>
+    public sealed class StitchAramaKutusu : Panel
+    {
+        private readonly TextBox _input;
+        private bool _odakta;
+        private Color _kutuRengi = Color.FromArgb(245, 247, 250);
+        private Color _normalKenarlik = Color.FromArgb(226, 232, 240);
+        private Color _odakKenarlik = StitchTemaYonetici.OptikTurkuaz;
+
+        public int KoseYaricapi { get; set; } = 12;
+
+        public override string Text
+        {
+            get => _input.Text;
+            set => _input.Text = value ?? string.Empty;
+        }
+
+        public string PlaceholderText
+        {
+            get => _input.PlaceholderText;
+            set => _input.PlaceholderText = value ?? string.Empty;
+        }
+
+        public event EventHandler AramaDegisti;
+
+        public StitchAramaKutusu()
+        {
+            SetStyle(
+                ControlStyles.UserPaint
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw,
+                true);
+            Height = 40;
+            BackColor = Color.Transparent;
+
+            _input = new TextBox
+            {
+                BorderStyle = BorderStyle.None,
+                BackColor = _kutuRengi,
+                ForeColor = StitchTemaYonetici.MetinKoyu,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular)
+            };
+            _input.TextChanged += (_, e) => AramaDegisti?.Invoke(this, e);
+            _input.GotFocus += (_, _) => { _odakta = true; Invalidate(); };
+            _input.LostFocus += (_, _) => { _odakta = false; Invalidate(); };
+            Controls.Add(_input);
+
+            Cursor = Cursors.IBeam;
+            Click += (_, _) => _input.Focus();
+            Resize += (_, _) => Konumlandir();
+            Konumlandir();
+        }
+
+        public void Temizle() => _input.Text = string.Empty;
+
+        public void Odaklan() => _input.Focus();
+
+        private void Konumlandir()
+        {
+            int left = 38;
+            int right = 14;
+            int inputHeight = Math.Max(18, _input.PreferredHeight);
+            _input.Location = new Point(left, Math.Max(0, (Height - inputHeight) / 2));
+            _input.Width = Math.Max(40, Width - left - right);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs pevent)
+        {
+            // Titremesiz çizim OnPaint içinde yapılır.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(YuvarlakKartPanel.EbeveynYuzeyRengiBul(this));
+
+            var rect = new RectangleF(0.75f, 0.75f, Width - 1.5f, Height - 1.5f);
+            if (rect.Width <= 4 || rect.Height <= 4) return;
+
+            float radius = Math.Min(KoseYaricapi, rect.Height / 2f);
+            using var path = YuvarlakKartPanel.YuvarlakYol(rect, radius);
+            using var fill = new SolidBrush(_kutuRengi);
+            using var pen = new Pen(_odakta ? _odakKenarlik : _normalKenarlik, _odakta ? 1.4f : 1f);
+            g.FillPath(fill, path);
+            g.DrawPath(pen, path);
+
+            // Temiz vektör büyüteç ikonu (emoji yok, keskin kutu yok)
+            YuvarlakIkonKutu.CizIkon(g, StitchIkonTuru.Arama, 21f, Height / 2f,
+                _odakta ? StitchTemaYonetici.OptikTurkuaz : Color.FromArgb(148, 163, 184));
         }
     }
 
@@ -130,7 +397,9 @@ namespace OptikOtomasyonu.UI
         Gozluk,
         Musteriler,
         Uyari,
-        Logo
+        Logo,
+        Arama,
+        Yenile
     }
 
     /// <summary>
@@ -167,16 +436,19 @@ namespace OptikOtomasyonu.UI
             using var bg = new SolidBrush(KutuRengi);
             g.FillPath(bg, path);
 
-            using var pen = new Pen(IkonRengi, 1.9f)
+            CizIkon(g, IkonTuru, Width / 2f, Height / 2f, IkonRengi);
+        }
+
+        public static void CizIkon(Graphics g, StitchIkonTuru tur, float cx, float cy, Color renk)
+        {
+            using var pen = new Pen(renk, 1.85f)
             {
                 StartCap = LineCap.Round,
                 EndCap = LineCap.Round,
                 LineJoin = LineJoin.Round
             };
-            float cx = Width / 2f;
-            float cy = Height / 2f;
 
-            switch (IkonTuru)
+            switch (tur)
             {
                 case StitchIkonTuru.Kasa:
                     g.DrawRectangle(pen, cx - 9, cy - 6, 18, 12);
@@ -201,13 +473,28 @@ namespace OptikOtomasyonu.UI
                     };
                     g.DrawPolygon(pen, tri);
                     g.DrawLine(pen, cx, cy - 3, cx, cy + 2);
-                    using (var dot = new SolidBrush(IkonRengi))
+                    using (var dot = new SolidBrush(renk))
                         g.FillEllipse(dot, cx - 1.2f, cy + 4f, 2.4f, 2.4f);
                     break;
                 case StitchIkonTuru.Logo:
                     g.DrawArc(pen, cx - 10, cy - 7, 20, 14, 180, 180);
                     g.DrawArc(pen, cx - 10, cy - 7, 20, 14, 0, 180);
                     g.DrawEllipse(pen, cx - 3.5f, cy - 3.5f, 7, 7);
+                    break;
+                case StitchIkonTuru.Arama:
+                    g.DrawEllipse(pen, cx - 6.5f, cy - 6.5f, 10.5f, 10.5f);
+                    g.DrawLine(pen, cx + 2.5f, cy + 2.5f, cx + 7f, cy + 7f);
+                    break;
+                case StitchIkonTuru.Yenile:
+                    g.DrawArc(pen, cx - 7f, cy - 7f, 14f, 14f, -45f, 275f);
+                    var arrow = new[]
+                    {
+                        new PointF(cx + 3f, cy - 8.2f),
+                        new PointF(cx + 7.2f, cy - 3.8f),
+                        new PointF(cx + 1.8f, cy - 2.6f)
+                    };
+                    using (var arrowBrush = new SolidBrush(renk))
+                        g.FillPolygon(arrowBrush, arrow);
                     break;
             }
         }

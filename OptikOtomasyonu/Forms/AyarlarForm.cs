@@ -144,11 +144,12 @@ namespace OptikOtomasyonu.Forms
                 "Veritabanı Durumu",
                 "SQLite yerel veri deposu ve kayıt özeti");
 
-            _yenileButton = new SimpleButton
+            _yenileButton = new StitchButon
             {
                 Text = "Veritabanını Yenile",
-                Width = 170,
+                Width = 178,
                 Height = 36,
+                KoseYaricapi = 10,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
             StitchTemaYonetici.IkincilButonStille(_yenileButton);

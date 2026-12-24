@@ -42,8 +42,8 @@ namespace OptikOtomasyonu.Forms
 
         private readonly GridControl _siparisGrid = new();
         private readonly GridView _siparisView = new();
-        private readonly TextEdit _aramaKutusu = new();
-        private readonly Dictionary<string, SimpleButton> _filtreButonlari = new();
+        private readonly StitchAramaKutusu _aramaKutusu = new();
+        private readonly Dictionary<string, StitchButon> _filtreButonlari = new();
 
         private readonly Label _onizlemeAltBaslik = new();
         private readonly Label[,] _receteHucreleri = new Label[2, 4];
@@ -238,43 +238,26 @@ namespace OptikOtomasyonu.Forms
 
         private void NavEkle(FlowLayoutPanel nav, string ad, string ikon, Action eylem)
         {
-            var kapsayici = new YuvarlakKartPanel
+            var buton = new StitchButon
             {
+                Text = $"{ikon}   {ad}",
+                Tag = ad,
                 Width = 210,
                 Height = 42,
                 Margin = new Padding(0, 2, 0, 2),
-                KoseYaricapi = 9,
-                YuzeyRengi = SidebarArkaPlan,
-                KenarlikRengi = SidebarArkaPlan,
-                GolgeGoster = false,
-                Padding = new Padding(4, 2, 4, 2)
+                KoseYaricapi = 10,
+                MetinHizalama = ContentAlignment.MiddleLeft,
+                YatayBosluk = 14,
+                NormalArkaPlan = SidebarArkaPlan,
+                HoverArkaPlan = SidebarHoverBg,
+                BasiliArkaPlan = SidebarAktifBg,
+                KenarlikGoster = false,
+                KenarlikRengi = Color.FromArgb(56, 68, 80),
+                HoverKenarlikRengi = Color.FromArgb(71, 85, 105),
+                YaziRengi = Color.FromArgb(203, 213, 225),
+                HoverYaziRengi = Color.White,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular)
             };
-
-            var buton = new SimpleButton
-            {
-                Text = $"  {ikon}   {ad}",
-                Tag = ad,
-                Dock = DockStyle.Fill,
-                ButtonStyle = BorderStyles.NoBorder,
-                ShowFocusRectangle = DefaultBoolean.False,
-                Cursor = Cursors.Hand
-            };
-            buton.LookAndFeel.UseDefaultLookAndFeel = false;
-            buton.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
-            buton.Appearance.BackColor = SidebarArkaPlan;
-            buton.Appearance.ForeColor = Color.FromArgb(203, 213, 225);
-            buton.Appearance.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            buton.Appearance.TextOptions.HAlignment = HorzAlignment.Near;
-            buton.Appearance.TextOptions.VAlignment = VertAlignment.Center;
-            buton.Appearance.Options.UseBackColor = true;
-            buton.Appearance.Options.UseForeColor = true;
-            buton.Appearance.Options.UseFont = true;
-            buton.Appearance.Options.UseTextOptions = true;
-
-            buton.AppearanceHovered.BackColor = SidebarHoverBg;
-            buton.AppearanceHovered.ForeColor = Color.White;
-            buton.AppearanceHovered.Options.UseBackColor = true;
-            buton.AppearanceHovered.Options.UseForeColor = true;
 
             buton.Click += (_, _) =>
             {
@@ -285,9 +268,8 @@ namespace OptikOtomasyonu.Forms
                 }
             };
 
-            kapsayici.Controls.Add(buton);
-            nav.Controls.Add(kapsayici);
-            _navOgeleri[ad] = new NavOgesi(kapsayici, buton);
+            nav.Controls.Add(buton);
+            _navOgeleri[ad] = new NavOgesi(buton);
         }
 
         private void AktifMenuyuVurgula(string sayfaAdi)
@@ -298,14 +280,16 @@ namespace OptikOtomasyonu.Forms
             foreach (var kvp in _navOgeleri)
             {
                 bool aktif = kvp.Key == sayfaAdi;
-                var oge = kvp.Value;
-                oge.Kapsayici.YuzeyRengi = aktif ? SidebarAktifBg : SidebarArkaPlan;
-                oge.Kapsayici.KenarlikRengi = aktif ? Color.FromArgb(56, 68, 80) : SidebarArkaPlan;
-                oge.Kapsayici.Invalidate();
-
-                oge.Buton.Appearance.BackColor = aktif ? SidebarAktifBg : SidebarArkaPlan;
-                oge.Buton.Appearance.ForeColor = aktif ? Color.White : Color.FromArgb(203, 213, 225);
-                oge.Buton.Appearance.Font = new Font("Segoe UI", 9.5F, aktif ? FontStyle.Bold : FontStyle.Regular);
+                var buton = kvp.Value.Buton;
+                buton.NormalArkaPlan = aktif ? SidebarAktifBg : SidebarArkaPlan;
+                buton.HoverArkaPlan = aktif ? SidebarAktifBg : SidebarHoverBg;
+                buton.KenarlikGoster = aktif;
+                buton.KenarlikRengi = Color.FromArgb(62, 76, 90);
+                buton.HoverKenarlikRengi = Color.FromArgb(75, 92, 108);
+                buton.YaziRengi = aktif ? Color.White : Color.FromArgb(203, 213, 225);
+                buton.HoverYaziRengi = Color.White;
+                buton.Font = new Font("Segoe UI", 9.5F, aktif ? FontStyle.Bold : FontStyle.Regular);
+                buton.Invalidate();
             }
         }
 
@@ -392,11 +376,12 @@ namespace OptikOtomasyonu.Forms
                     "Müşteri muayene tarihleri ve yıllık reçete yenileme takvimi");
                 ust.Dock = DockStyle.Top;
 
-                var hizliReceteBtn = new SimpleButton
+                var hizliReceteBtn = new StitchButon
                 {
                     Text = "+ Yeni Muayene / Reçete",
-                    Width = 185,
+                    Width = 195,
                     Height = 38,
+                    KoseYaricapi = 10,
                     Anchor = AnchorStyles.Top | AnchorStyles.Right
                 };
                 StitchTemaYonetici.BirincilButonStille(hizliReceteBtn);
@@ -409,6 +394,8 @@ namespace OptikOtomasyonu.Forms
                 var view = new GridView(grid);
                 grid.MainView = view;
                 StitchTemaYonetici.GridStille(view);
+                view.OptionsView.ColumnAutoWidth = true;
+                StitchTemaYonetici.YuvarlakBolgeBagla(grid, 10);
 
                 var kayitlar = _db.Receteler
                     .AsNoTracking()
@@ -502,35 +489,18 @@ namespace OptikOtomasyonu.Forms
             baslikKutu.Controls.Add(tarihEtiketi);
             baslikKutu.Controls.Add(sayfaBaslik);
 
-            // Orta Yuvarlak Arama Çubuğu
+            // Orta Yuvarlak Arama Çubuğu (İç içe beyaz kutu olmadan, vektör büyüteç ikonlu)
             var aramaKapsayici = new Panel
             {
                 Dock = DockStyle.Fill,
                 Padding = new Padding(12, 4, 18, 4),
                 BackColor = StitchTemaYonetici.KartBeyaz
             };
-            var aramaPill = new YuvarlakKartPanel
-            {
-                Dock = DockStyle.Fill,
-                KoseYaricapi = 10,
-                YuzeyRengi = Color.FromArgb(245, 247, 250),
-                KenarlikRengi = StitchTemaYonetici.KenarlikGri,
-                GolgeGoster = false,
-                Padding = new Padding(12, 7, 12, 5)
-            };
             _aramaKutusu.Dock = DockStyle.Fill;
-            _aramaKutusu.BorderStyle = BorderStyles.NoBorder;
-            _aramaKutusu.Properties.Appearance.BackColor = Color.FromArgb(245, 247, 250);
-            _aramaKutusu.Properties.Appearance.ForeColor = StitchTemaYonetici.MetinKoyu;
-            _aramaKutusu.Properties.Appearance.Font = new Font("Segoe UI", 9.5F);
-            _aramaKutusu.Properties.Appearance.Options.UseBackColor = true;
-            _aramaKutusu.Properties.Appearance.Options.UseForeColor = true;
-            _aramaKutusu.Properties.Appearance.Options.UseFont = true;
-            _aramaKutusu.Properties.NullValuePrompt = "🔍  Müşteri, TC No, reçete veya barkod ara…";
-            _aramaKutusu.Properties.NullValuePromptShowForEmptyValue = true;
-            _aramaKutusu.EditValueChanged += (_, _) => DashboardTablosunuFiltrele();
-            aramaPill.Controls.Add(_aramaKutusu);
-            aramaKapsayici.Controls.Add(aramaPill);
+            _aramaKutusu.KoseYaricapi = 12;
+            _aramaKutusu.PlaceholderText = "Müşteri, TC No, reçete veya barkod ara...";
+            _aramaKutusu.AramaDegisti += (_, _) => DashboardTablosunuFiltrele();
+            aramaKapsayici.Controls.Add(_aramaKutusu);
 
             // Sağ Eylem Butonları + Profil
             var sagPanel = new FlowLayoutPanel
@@ -543,15 +513,15 @@ namespace OptikOtomasyonu.Forms
                 Margin = Padding.Empty
             };
 
-            var yeniReceteBtn = new SimpleButton { Text = "+ Yeni Reçete", Width = 122, Height = 38, Margin = new Padding(0, 0, 8, 0) };
+            var yeniReceteBtn = new StitchButon { Text = "+ Yeni Reçete", Width = 126, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.IkincilButonStille(yeniReceteBtn);
             yeniReceteBtn.Click += (_, _) => SayfaGom("Reçeteler", () => new ReceteForm(_db, _aiServis));
 
-            var yeniSatisBtn = new SimpleButton { Text = "+ Yeni Satış", Width = 114, Height = 38, Margin = new Padding(0, 0, 8, 0) };
+            var yeniSatisBtn = new StitchButon { Text = "+ Yeni Satış", Width = 118, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 8, 0) };
             StitchTemaYonetici.BirincilButonStille(yeniSatisBtn);
             yeniSatisBtn.Click += (_, _) => SayfaGom("Satış ve Kasa", () => new SatisForm(_db, _satisServis));
 
-            var yenileBtn = new SimpleButton { Text = "↻", Width = 38, Height = 38, Margin = new Padding(0, 0, 14, 0) };
+            var yenileBtn = new StitchButon { Text = string.Empty, VektorIkon = StitchIkonTuru.Yenile, Width = 38, Height = 38, KoseYaricapi = 10, Margin = new Padding(0, 0, 14, 0) };
             StitchTemaYonetici.IkincilButonStille(yenileBtn);
             yenileBtn.ToolTip = "Verileri yenile";
             yenileBtn.Click += (_, _) => VerileriYenile();
@@ -750,11 +720,12 @@ namespace OptikOtomasyonu.Forms
             var ustBar = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 56,
+                Height = 60,
                 ColumnCount = 2,
                 RowCount = 1,
                 BackColor = StitchTemaYonetici.KartBeyaz,
-                Padding = new Padding(0, 0, 0, 10)
+                Padding = new Padding(0, 0, 0, 12),
+                Margin = Padding.Empty
             };
             ustBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             ustBar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -781,25 +752,77 @@ namespace OptikOtomasyonu.Forms
             var filtrePaneli = new FlowLayoutPanel
             {
                 AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = false,
                 BackColor = StitchTemaYonetici.KartBeyaz,
-                Padding = new Padding(0, 6, 0, 0)
+                Padding = new Padding(0, 7, 2, 2),
+                Margin = Padding.Empty
             };
-            FiltreButonuEkle(filtrePaneli, "Tumu", "Tümü");
-            FiltreButonuEkle(filtrePaneli, "Satış", "Satışlar");
-            FiltreButonuEkle(filtrePaneli, "Reçete", "Reçeteler");
+            FiltreButonuEkle(filtrePaneli, "Tumu", "Tümü", 76);
+            FiltreButonuEkle(filtrePaneli, "Satış", "Satışlar", 86);
+            FiltreButonuEkle(filtrePaneli, "Reçete", "Reçeteler", 98);
 
             ustBar.Controls.Add(baslikStack, 0, 0);
             ustBar.Controls.Add(filtrePaneli, 1, 0);
+
+            var gridCerceve = new YuvarlakKartPanel
+            {
+                Dock = DockStyle.Fill,
+                KoseYaricapi = 12,
+                YuzeyRengi = StitchTemaYonetici.KartBeyaz,
+                KenarlikRengi = Color.FromArgb(241, 245, 249),
+                GolgeGoster = false,
+                Padding = new Padding(1, 1, 1, 1)
+            };
 
             _siparisGrid.Dock = DockStyle.Fill;
             _siparisGrid.MainView = _siparisView;
             _siparisGrid.ViewCollection.Add(_siparisView);
             StitchTemaYonetici.GridStille(_siparisView);
-            _siparisView.RowHeight = 46;
+            _siparisView.OptionsView.ColumnAutoWidth = true;
+            _siparisView.ColumnPanelRowHeight = 40;
+            _siparisView.RowHeight = 48;
+            StitchTemaYonetici.YuvarlakBolgeBagla(_siparisGrid, 11);
+
             _siparisView.FocusedRowChanged += (_, _) => SeciliSatiriOnizle();
             _siparisView.RowClick += (_, _) => SeciliSatiriOnizle();
+            _siparisView.CustomDrawColumnHeader += (_, e) =>
+            {
+                if (e.Column == null) return;
+                e.Handled = true;
+                using (var bg = new SolidBrush(Color.FromArgb(248, 250, 252)))
+                    e.Graphics.FillRectangle(bg, e.Bounds);
+
+                bool saga = e.Column.FieldName == nameof(DashboardSatiri.TutarMetni);
+                var rect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 28), e.Bounds.Height);
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    e.Column.Caption,
+                    new Font("Segoe UI", 9F, FontStyle.Bold),
+                    rect,
+                    StitchTemaYonetici.MetinSoluk,
+                    (saga ? TextFormatFlags.Right : TextFormatFlags.Left) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            };
+            _siparisView.CustomDrawCell += (_, e) =>
+            {
+                if (e.Column.FieldName != nameof(DashboardSatiri.Tarih) && e.Column.FieldName != nameof(DashboardSatiri.TutarMetni))
+                    return;
+
+                bool saga = e.Column.FieldName == nameof(DashboardSatiri.TutarMetni);
+                e.Handled = true;
+                using (var bg = new SolidBrush(e.Appearance.BackColor))
+                    e.Graphics.FillRectangle(bg, e.Bounds);
+
+                var rect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, Math.Max(0, e.Bounds.Width - 28), e.Bounds.Height);
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    e.DisplayText ?? string.Empty,
+                    e.Appearance.Font,
+                    rect,
+                    e.Appearance.ForeColor,
+                    (saga ? TextFormatFlags.Right : TextFormatFlags.Left) | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            };
             _siparisView.RowCellStyle += (_, e) =>
             {
                 if (e.Column.FieldName == nameof(DashboardSatiri.Durum))
@@ -817,20 +840,23 @@ namespace OptikOtomasyonu.Forms
                 }
             };
 
-            card.Controls.Add(_siparisGrid);
+            gridCerceve.Controls.Add(_siparisGrid);
+            card.Controls.Add(gridCerceve);
             card.Controls.Add(ustBar);
             workspace.Controls.Add(card, 0, 0);
             FiltreButonlariniGuncelle();
         }
 
-        private void FiltreButonuEkle(FlowLayoutPanel panel, string anahtar, string etiket)
+        private void FiltreButonuEkle(FlowLayoutPanel panel, string anahtar, string etiket, int genislik)
         {
-            var btn = new SimpleButton
+            var btn = new StitchButon
             {
                 Text = etiket,
-                Width = 82,
+                Width = genislik,
                 Height = 32,
-                Margin = new Padding(6, 0, 0, 0)
+                TamYuvarlak = true,
+                YatayBosluk = 12,
+                Margin = new Padding(8, 0, 0, 0)
             };
             btn.Click += (_, _) =>
             {
@@ -990,6 +1016,7 @@ namespace OptikOtomasyonu.Forms
             }
 
             tabloKutu.Controls.Add(miniTablo);
+            StitchTemaYonetici.YuvarlakBolgeBagla(miniTablo, 8);
             var araBosluk = new Panel { Dock = DockStyle.Top, Height = 10, BackColor = StitchTemaYonetici.KartBeyaz };
             onizlemeKart.Controls.Add(tabloKutu);
             onizlemeKart.Controls.Add(araBosluk);
@@ -1211,19 +1238,38 @@ namespace OptikOtomasyonu.Forms
                 tarihKolonu.Caption = "Tarih";
                 tarihKolonu.DisplayFormat.FormatType = FormatType.DateTime;
                 tarihKolonu.DisplayFormat.FormatString = "dd.MM.yyyy HH:mm";
+                tarihKolonu.MinWidth = 132;
             }
-            if (_siparisView.Columns[nameof(DashboardSatiri.Tur)] is { } turKolonu) turKolonu.Caption = "Tür";
-            if (_siparisView.Columns[nameof(DashboardSatiri.Kisi)] is { } kisiKolonu) kisiKolonu.Caption = "Müşteri";
-            if (_siparisView.Columns[nameof(DashboardSatiri.Aciklama)] is { } aciklamaKolonu) aciklamaKolonu.Caption = "Açıklama";
-            if (_siparisView.Columns[nameof(DashboardSatiri.Durum)] is { } durumKolonu) durumKolonu.Caption = "Durum";
+            if (_siparisView.Columns[nameof(DashboardSatiri.Tur)] is { } turKolonu)
+            {
+                turKolonu.Caption = "Tür";
+                turKolonu.MinWidth = 72;
+            }
+            if (_siparisView.Columns[nameof(DashboardSatiri.Kisi)] is { } kisiKolonu)
+            {
+                kisiKolonu.Caption = "Müşteri";
+                kisiKolonu.MinWidth = 140;
+            }
+            if (_siparisView.Columns[nameof(DashboardSatiri.Aciklama)] is { } aciklamaKolonu)
+            {
+                aciklamaKolonu.Caption = "Açıklama";
+                aciklamaKolonu.MinWidth = 120;
+            }
+            if (_siparisView.Columns[nameof(DashboardSatiri.Durum)] is { } durumKolonu)
+            {
+                durumKolonu.Caption = "Durum";
+                durumKolonu.MinWidth = 104;
+            }
             if (_siparisView.Columns[nameof(DashboardSatiri.TutarMetni)] is { } tutarKolonu)
             {
                 tutarKolonu.Caption = "Tutar";
+                tutarKolonu.MinWidth = 112;
+                tutarKolonu.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
+                tutarKolonu.AppearanceHeader.Options.UseTextOptions = true;
                 tutarKolonu.AppearanceCell.TextOptions.HAlignment = HorzAlignment.Far;
                 tutarKolonu.AppearanceCell.Options.UseTextOptions = true;
             }
             if (_siparisView.Columns[nameof(DashboardSatiri.ReceteId)] is { } receteKolonu) receteKolonu.Visible = false;
-            _siparisView.BestFitColumns();
         }
 
         private void SeciliSatiriOnizle()
@@ -1289,7 +1335,7 @@ namespace OptikOtomasyonu.Forms
             base.OnFormClosed(e);
         }
 
-        private sealed record NavOgesi(YuvarlakKartPanel Kapsayici, SimpleButton Buton);
+        private sealed record NavOgesi(StitchButon Buton);
 
         private sealed class DashboardSatiri
         {

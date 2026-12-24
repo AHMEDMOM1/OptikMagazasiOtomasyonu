@@ -116,6 +116,19 @@ namespace OptikOtomasyonu.UI
         {
             ArgumentNullException.ThrowIfNull(btn);
 
+            if (btn is StitchButon sb)
+            {
+                sb.NormalArkaPlan = OptikTurkuaz;
+                sb.HoverArkaPlan = TurkuazKoyu;
+                sb.BasiliArkaPlan = Color.FromArgb(17, 94, 89);
+                sb.KenarlikGoster = false;
+                sb.YaziRengi = KartBeyaz;
+                sb.HoverYaziRengi = KartBeyaz;
+                sb.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+                sb.Invalidate();
+                return;
+            }
+
             btn.Appearance.BackColor = OptikTurkuaz;
             btn.Appearance.ForeColor = KartBeyaz;
             btn.Appearance.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
@@ -138,11 +151,26 @@ namespace OptikOtomasyonu.UI
         }
 
         /// <summary>
-        /// İkincil beyaz kenarlıklı eylem düğmesi stilini uygular.
+        /// İkincil yumuşak gri kenarlıklı eylem düğmesi stilini uygular.
         /// </summary>
         public static void IkincilButonStille(SimpleButton btn)
         {
             ArgumentNullException.ThrowIfNull(btn);
+
+            if (btn is StitchButon sb)
+            {
+                sb.NormalArkaPlan = KartBeyaz;
+                sb.HoverArkaPlan = Color.FromArgb(241, 245, 249);
+                sb.BasiliArkaPlan = Color.FromArgb(226, 232, 240);
+                sb.KenarlikGoster = true;
+                sb.KenarlikRengi = KenarlikGri;
+                sb.HoverKenarlikRengi = Color.FromArgb(203, 213, 225);
+                sb.YaziRengi = MetinKoyu;
+                sb.HoverYaziRengi = MetinKoyu;
+                sb.Font = new Font("Segoe UI", 9.3F, FontStyle.Bold);
+                sb.Invalidate();
+                return;
+            }
 
             btn.Appearance.BackColor = KartBeyaz;
             btn.Appearance.ForeColor = MetinKoyu;
@@ -172,6 +200,21 @@ namespace OptikOtomasyonu.UI
         {
             ArgumentNullException.ThrowIfNull(btn);
 
+            if (btn is StitchButon sb)
+            {
+                sb.NormalArkaPlan = KirmiziKritikBg;
+                sb.HoverArkaPlan = Color.FromArgb(254, 202, 202);
+                sb.BasiliArkaPlan = Color.FromArgb(252, 165, 165);
+                sb.KenarlikGoster = true;
+                sb.KenarlikRengi = Color.FromArgb(254, 202, 202);
+                sb.HoverKenarlikRengi = Color.FromArgb(248, 113, 113);
+                sb.YaziRengi = KirmiziKritikYazi;
+                sb.HoverYaziRengi = KirmiziKritikYazi;
+                sb.Font = new Font("Segoe UI", 9.3F, FontStyle.Bold);
+                sb.Invalidate();
+                return;
+            }
+
             btn.Appearance.BackColor = KirmiziKritikBg;
             btn.Appearance.ForeColor = KirmiziKritikYazi;
             btn.Appearance.BorderColor = Color.FromArgb(252, 165, 165);
@@ -189,6 +232,28 @@ namespace OptikOtomasyonu.UI
             btn.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
             btn.ShowFocusRectangle = DefaultBoolean.False;
             btn.Cursor = Cursors.Hand;
+        }
+
+        /// <summary>
+        /// GridControl kenarlarına yuvarlatılmış kırpma bölgesi uygular; satır ve başlık şeritleri keskin kesilmez.
+        /// </summary>
+        public static void YuvarlakBolgeBagla(Control control, int koseYaricapi)
+        {
+            ArgumentNullException.ThrowIfNull(control);
+
+            void Guncelle()
+            {
+                if (control.Width <= 4 || control.Height <= 4) return;
+                var rect = new RectangleF(0, 0, control.Width, control.Height);
+                using var path = YuvarlakKartPanel.YuvarlakYol(rect, koseYaricapi);
+                var eski = control.Region;
+                control.Region = new Region(path);
+                eski?.Dispose();
+            }
+
+            control.SizeChanged += (_, _) => Guncelle();
+            control.HandleCreated += (_, _) => Guncelle();
+            Guncelle();
         }
 
         /// <summary>

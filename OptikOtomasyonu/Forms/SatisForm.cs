@@ -33,7 +33,7 @@ public class SatisForm : XtraForm
     private readonly LabelControl _araToplam = new();
     private readonly LabelControl _genelToplam = new();
     private readonly LabelControl _sepetBilgi = new();
-    private readonly SimpleButton _tamamla = new();
+    private readonly SimpleButton _tamamla = new StitchButon { KoseYaricapi = 12 };
 
     private List<OptikUrun> _urunler = new();
     private bool _islemSuruyor;
@@ -142,11 +142,12 @@ public class SatisForm : XtraForm
         productRow.Controls.Add(AlanOlustur("İndirim (%)", _indirim), 2, 0);
         pos.Controls.Add(productRow, 0, 1);
 
-        var ekle = new SimpleButton
+        var ekle = new StitchButon
         {
             Text = "Sepete Ekle",
             Dock = DockStyle.Right,
             Width = 160,
+            KoseYaricapi = 10,
             Margin = new Padding(0, 6, 0, 8)
         };
         StitchTemaYonetici.BirincilButonStille(ekle);
@@ -188,11 +189,12 @@ public class SatisForm : XtraForm
         _grid.DataSource = _sepet;
         pos.Controls.Add(_grid, 0, 3);
 
-        var sil = new SimpleButton
+        var sil = new StitchButon
         {
             Text = "Seçili Satırı Kaldır",
             Dock = DockStyle.Left,
-            Width = 170
+            Width = 176,
+            KoseYaricapi = 10
         };
         StitchTemaYonetici.TehlikeButonStille(sil);
         sil.Click += (_, _) => GuvenliCalistir(() =>

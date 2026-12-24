@@ -110,10 +110,11 @@ namespace OptikOtomasyonu.Forms
             lueReceteler.Properties.Columns.Add(new LookUpColumnInfo("ReceteNo", "Reçete No", 40));
             lueReceteler.Properties.Columns.Add(new LookUpColumnInfo("Musteri.AdSoyad", "Müşteri", 60));
 
-            btnOneriGetir = new SimpleButton
+            btnOneriGetir = new StitchButon
             {
                 Text = "✦  Çerçeve ve Cam Önerisi Al",
                 Dock = DockStyle.Fill,
+                KoseYaricapi = 10,
                 Margin = new Padding(0, 4, 0, 4)
             };
             StitchTemaYonetici.BirincilButonStille(btnOneriGetir);
@@ -128,10 +129,11 @@ namespace OptikOtomasyonu.Forms
             };
             meSoru.Properties.NullValuePromptShowForEmptyValue = true;
 
-            btnSoruSor = new SimpleButton
+            btnSoruSor = new StitchButon
             {
                 Text = "Mağaza Verilerini Analiz Et",
                 Dock = DockStyle.Fill,
+                KoseYaricapi = 10,
                 Margin = new Padding(0, 8, 0, 0)
             };
             StitchTemaYonetici.IkincilButonStille(btnSoruSor);
