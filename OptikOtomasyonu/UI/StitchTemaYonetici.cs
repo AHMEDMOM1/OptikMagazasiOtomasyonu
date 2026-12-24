@@ -397,9 +397,9 @@ namespace OptikOtomasyonu.UI
             var panel = new YuvarlakKartPanel
             {
                 Dock = DockStyle.Top,
-                Height = 86,
+                Height = 88,
                 KoseYaricapi = 14,
-                Padding = new Padding(22, 12, 22, 12)
+                Padding = new Padding(22, 10, 22, 10)
             };
 
             var duzen = new TableLayoutPanel
@@ -419,7 +419,7 @@ namespace OptikOtomasyonu.UI
             {
                 Text = baslik ?? string.Empty,
                 Dock = DockStyle.Top,
-                Height = 32,
+                Height = 34,
                 Font = SayfaBasligiYazisi,
                 ForeColor = MetinKoyu,
                 TextAlign = ContentAlignment.MiddleLeft,
@@ -429,10 +429,11 @@ namespace OptikOtomasyonu.UI
             {
                 Text = altBaslik ?? string.Empty,
                 Dock = DockStyle.Top,
-                Height = 26,
+                Height = 28,
                 Font = new Font("Segoe UI", 9.3F, FontStyle.Regular),
                 ForeColor = MetinSoluk,
                 TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(0, 0, 0, 2),
                 UseMnemonic = false
             };
             solBilgi.Controls.Add(altBaslikLabel);

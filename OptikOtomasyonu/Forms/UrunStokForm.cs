@@ -35,6 +35,7 @@ namespace OptikOtomasyonu.Forms
         private LabelControl _kpiDeger;
         private Label _altOzetEtiketi;
         private List<OptikUrun> _tumUrunler = new();
+        private List<OptikUrun> _filtrelenmisUrunler = new();
         private string _aktifKategori = "Tumu";
         private readonly Dictionary<string, SimpleButton> _kategoriButonlari = new();
 
@@ -304,6 +305,7 @@ namespace OptikOtomasyonu.Forms
                             u.ModelAdi.Contains(arama, StringComparison.CurrentCultureIgnoreCase) ||
                             OptikTema.ProductDetails(u).Contains(arama, StringComparison.CurrentCultureIgnoreCase))
                 .ToList();
+            _filtrelenmisUrunler = filtrelenmis;
 
             var gridVerisi = filtrelenmis.Select(u => new
             {
@@ -439,14 +441,21 @@ namespace OptikOtomasyonu.Forms
             try
             {
                 if (sfd.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+                {
                     gcUrunler.ExportToXlsx(sfd.FileName);
+                }
                 else
-                    gcUrunler.ExportToPdf(sfd.FileName);
-                XtraMessageBox.Show("Ürün raporu başarıyla dışa aktarıldı.", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                {
+                    string kat = _aktifKategori == "Tumu" ? "Tüm kategoriler" : OptikTema.DisplayCategory(_aktifKategori);
+                    string arama = _aramaKutusu.Text?.Trim();
+                    string filtre = string.IsNullOrEmpty(arama) ? kat : $"{kat} • Arama: \"{arama}\"";
+                    StitchPdfRaporUretici.StokRaporuKaydet(sfd.FileName, _filtrelenmisUrunler, KritikStokEsigi, filtre);
+                }
+                XtraMessageBox.Show(this, $"Ürün raporu başarıyla dışa aktarıldı:\n{sfd.FileName}", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show("Dosya kaydedilemedi: " + ex.Message, "Dışa aktarma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                XtraMessageBox.Show(this, "Dosya kaydedilemedi: " + ex.Message, "Dışa aktarma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

@@ -297,8 +297,11 @@ namespace OptikOtomasyonu.Forms
             if (sfd.ShowDialog(this) != DialogResult.OK) return;
             try
             {
-                _gridSonSatislar.ExportToPdf(sfd.FileName);
-                XtraMessageBox.Show(this, $"PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}", "PDF Raporu Hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                var kritikUrunler = _urunServis.KritikStokUrunleriGetir(5);
+                var satislar = _satisServis.TumSatislariGetir();
+                StitchPdfRaporUretici.SatisVeOperasyonRaporuKaydet(
+                    sfd.FileName, _chartCiro, _chartStok, kritikUrunler, satislar, 5);
+                XtraMessageBox.Show(this, $"Modern PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}", "PDF Raporu Hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
