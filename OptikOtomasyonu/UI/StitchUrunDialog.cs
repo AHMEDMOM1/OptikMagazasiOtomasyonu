@@ -92,12 +92,15 @@ namespace OptikOtomasyonu.UI
             for (int r = 0; r < satirSayisi; r++)
                 govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
 
-            _barkod.Text = "BRK-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpperInvariant();
-            _marka.Text = tip == "Cam" ? "Essilor" : (tip == "Gunes" ? "Oakley" : "Ray-Ban");
-            _model.Text = tip == "Cam" ? "Crizal Sapphire" : (tip == "Gunes" ? "Holbrook" : "Aviator");
+            _barkod.Properties.NullValuePrompt = "Örn: 868004";
+            _barkod.Properties.NullValuePromptShowForEmptyValue = true;
+            _marka.Properties.NullValuePrompt = tip == "Cam" ? "Örn: Zeiss" : (tip == "Gunes" ? "Örn: Persol" : "Örn: Prada");
+            _marka.Properties.NullValuePromptShowForEmptyValue = true;
+            _model.Properties.NullValuePrompt = tip == "Cam" ? "Örn: BlueGuard 1.67" : (tip == "Gunes" ? "Örn: PO0714" : "Örn: PR 17WS");
+            _model.Properties.NullValuePromptShowForEmptyValue = true;
 
-            SpinAyarla(_fiyat, 0, 500000, false, 1500);
-            SpinAyarla(_stok, 0, 100000, true, 10);
+            SpinAyarla(_fiyat, 0, 500000, false, 0);
+            SpinAyarla(_stok, 0, 100000, true, 1);
 
             govde.Controls.Add(Alan("Barkod *", _barkod), 0, 0);
             govde.Controls.Add(Alan("Marka *", _marka), 1, 0);
@@ -203,6 +206,8 @@ namespace OptikOtomasyonu.UI
                     throw new GecersizVeriException("Barkod, marka ve model alanları zorunludur.");
 
                 decimal fiyat = _fiyat.Value;
+                if (fiyat <= 0)
+                    throw new GecersizVeriException("Birim fiyat sıfırdan büyük olmalıdır.");
                 int stok = decimal.ToInt32(_stok.Value);
 
                 OlusturulanUrun = _tip switch

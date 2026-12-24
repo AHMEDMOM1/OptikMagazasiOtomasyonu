@@ -96,15 +96,16 @@ namespace OptikOtomasyonu.UI
             view.Appearance.HeaderPanel.Options.UseForeColor = true;
             view.Appearance.HeaderPanel.Options.UseFont = true;
 
-            view.Appearance.FocusedRow.BackColor = Color.FromArgb(224, 242, 241);
+            // Seçili satır yeşil ("sağlıklı stok") sanılmaması için nötr arduvaz-mavi ton kullanılır.
+            view.Appearance.FocusedRow.BackColor = Color.FromArgb(235, 241, 247);
             view.Appearance.FocusedRow.ForeColor = MetinKoyu;
             view.Appearance.FocusedRow.Options.UseBackColor = true;
             view.Appearance.FocusedRow.Options.UseForeColor = true;
-            view.Appearance.SelectedRow.BackColor = Color.FromArgb(224, 242, 241);
+            view.Appearance.SelectedRow.BackColor = Color.FromArgb(235, 241, 247);
             view.Appearance.SelectedRow.ForeColor = MetinKoyu;
             view.Appearance.SelectedRow.Options.UseBackColor = true;
             view.Appearance.SelectedRow.Options.UseForeColor = true;
-            view.Appearance.HotTrackedRow.BackColor = Color.FromArgb(241, 247, 249);
+            view.Appearance.HotTrackedRow.BackColor = Color.FromArgb(241, 245, 249);
             view.Appearance.HotTrackedRow.Options.UseBackColor = true;
 
             view.Appearance.Empty.BackColor = KartBeyaz;

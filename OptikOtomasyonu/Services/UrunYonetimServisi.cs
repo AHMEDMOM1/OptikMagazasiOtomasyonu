@@ -25,29 +25,29 @@ namespace OptikOtomasyonu.Services
             try
             {
                 return _db.Urunler
+                    .AsNoTracking()
                     .OrderBy(u => u.Marka)
                     .ThenBy(u => u.ModelAdi)
                     .ToList();
             }
             catch (Exception ex)
             {
-                throw new Exception("The product list could not be loaded: " + ex.Message);
+                throw new Exception("Ürün listesi yüklenemedi: " + ex.Message);
             }
         }
 
         /// <summary>
-        /// Yeni bir optik ürünü veritabanına ekler. Barkod çakışmasını kontrol eder.
+        /// Yeni bir optik ürünü veritabanına ekler. Barkod ve aynı kategori/marka/model tekrarlarını engeller.
         /// </summary>
         public void UrunEkle(OptikUrun urun)
         {
             try
             {
                 if (urun == null)
-                    throw new GecersizVeriException("Product details are required.");
+                    throw new GecersizVeriException("Ürün bilgileri boş olamaz.");
 
-                // Barkod çakışma kontrolü
-                if (_db.Urunler.Any(u => u.Barkod == urun.Barkod))
-                    throw new GecersizVeriException($"Barcode {urun.Barkod} is already registered.");
+                UrunAlanlariniNormalizeEt(urun);
+                MukerrerKontroluYap(urun, haricId: 0);
 
                 _db.Urunler.Add(urun);
                 _db.SaveChanges();
@@ -55,23 +55,26 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("The product could not be added: " + ex.Message);
+                throw new Exception("Ürün eklenemedi: " + ex.Message);
             }
         }
 
         /// <summary>
-        /// Mevcut bir ürünün bilgilerini günceller.
+        /// Mevcut bir ürünün bilgilerini barkod ve mükerrer kayıt kontrolüyle günceller.
         /// </summary>
         public void UrunGuncelle(OptikUrun urun)
         {
             try
             {
                 if (urun == null)
-                    throw new GecersizVeriException("Product details are required.");
+                    throw new GecersizVeriException("Ürün bilgileri boş olamaz.");
 
                 var varolanUrun = _db.Urunler.AsNoTracking().FirstOrDefault(u => u.Id == urun.Id);
                 if (varolanUrun == null)
-                    throw new GecersizVeriException("The product to update was not found.");
+                    throw new GecersizVeriException("Güncellenecek ürün bulunamadı.");
+
+                UrunAlanlariniNormalizeEt(urun);
+                MukerrerKontroluYap(urun, haricId: urun.Id);
 
                 _db.Urunler.Update(urun);
                 _db.SaveChanges();
@@ -79,7 +82,56 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("The product could not be updated: " + ex.Message);
+                throw new Exception("Ürün güncellenemedi: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Veritabanında aynı kategori, marka ve modele sahip mevcut mükerrer ürün gruplarını döndürür.
+        /// </summary>
+        public List<List<OptikUrun>> MukerrerGruplariGetir()
+        {
+            return _db.Urunler
+                .AsNoTracking()
+                .AsEnumerable()
+                .GroupBy(u => (
+                    Kategori: (u.KategoriAdi ?? string.Empty).Trim().ToUpperInvariant(),
+                    Marka: (u.Marka ?? string.Empty).Trim().ToUpperInvariant(),
+                    Model: (u.ModelAdi ?? string.Empty).Trim().ToUpperInvariant()))
+                .Where(g => g.Count() > 1)
+                .Select(g => g.OrderBy(u => u.OlusturmaTarihi).ToList())
+                .ToList();
+        }
+
+        private static void UrunAlanlariniNormalizeEt(OptikUrun urun)
+        {
+            urun.Barkod = (urun.Barkod ?? string.Empty).Trim();
+            urun.Marka = (urun.Marka ?? string.Empty).Trim();
+            urun.ModelAdi = (urun.ModelAdi ?? string.Empty).Trim();
+        }
+
+        private void MukerrerKontroluYap(OptikUrun urun, int haricId)
+        {
+            var mevcutlar = _db.Urunler.AsNoTracking().Where(u => u.Id != haricId).ToList();
+
+            var ayniBarkod = mevcutlar.FirstOrDefault(u =>
+                string.Equals((u.Barkod ?? string.Empty).Trim(), urun.Barkod, StringComparison.OrdinalIgnoreCase));
+            if (ayniBarkod != null)
+            {
+                throw new GecersizVeriException(
+                    $"\"{urun.Barkod}\" barkodu zaten kayıtlı ({ayniBarkod.Marka} {ayniBarkod.ModelAdi}).");
+            }
+
+            var ayniUrun = mevcutlar.FirstOrDefault(u =>
+                string.Equals((u.KategoriAdi ?? string.Empty).Trim(), urun.KategoriAdi, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals((u.Marka ?? string.Empty).Trim(), urun.Marka, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals((u.ModelAdi ?? string.Empty).Trim(), urun.ModelAdi, StringComparison.OrdinalIgnoreCase));
+            if (ayniUrun != null)
+            {
+                throw new GecersizVeriException(
+                    $"\"{ayniUrun.Marka} {ayniUrun.ModelAdi}\" bu kategoride zaten kayıtlı " +
+                    $"(Barkod: {ayniUrun.Barkod}, Stok: {ayniUrun.StokAdedi} adet, Fiyat: {ayniUrun.BirimFiyat:C2}).\n\n" +
+                    "Yeni kayıt açmak yerine mevcut ürünü seçip \"Stok Güncelle\" butonunu kullanın.");
             }
         }
 
@@ -92,12 +144,12 @@ namespace OptikOtomasyonu.Services
             {
                 var urun = _db.Urunler.Find(id);
                 if (urun == null)
-                    throw new GecersizVeriException("The product to delete was not found.");
+                    throw new GecersizVeriException("Silinecek ürün bulunamadı.");
 
                 // İlişkisel bütünlük kontrolü: Satış yapılmış ürün silinemez
                 bool satisVarMi = _db.SatisKalemleri.Any(sk => sk.OptikUrunId == id);
                 if (satisVarMi)
-                    throw new GecersizVeriException("A product with sales history cannot be deleted. Set its stock to 0 to mark it unavailable.");
+                    throw new GecersizVeriException("Satış geçmişi bulunan bir ürün silinemez. Satışı durdurmak için stoğu 0 olarak güncelleyin.");
 
                 _db.Urunler.Remove(urun);
                 _db.SaveChanges();
@@ -105,7 +157,7 @@ namespace OptikOtomasyonu.Services
             catch (GecersizVeriException) { throw; }
             catch (Exception ex)
             {
-                throw new Exception("The product could not be deleted: " + ex.Message);
+                throw new Exception("Ürün silinemedi: " + ex.Message);
             }
         }
 

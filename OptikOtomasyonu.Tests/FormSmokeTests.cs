@@ -90,6 +90,10 @@ public class FormSmokeTests
                 decimal expected = lens.IndirimliFiyatHesapla(30) * 2;
                 Assert.Equal(expected.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),
                     Field<LabelControl>(sale, "_genelToplam").Text);
+                // AraToplam must also reflect the capped 15% discount, not raw 30%
+                decimal expectedSub = decimal.Round(lens.BirimFiyat * 0.85m * 2, 2);
+                Assert.Equal(expectedSub.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),
+                    Field<LabelControl>(sale, "_araToplam").Text);
                 sales.SatisOlustur(db.Musteriler.First().Id, null, "Nakit", new() { (lens.Id, 2, 30m) });
                 Assert.Equal(expected, db.Satislar.OrderBy(s => s.Id).Last().ToplamTutar);
                 sale.Hide();

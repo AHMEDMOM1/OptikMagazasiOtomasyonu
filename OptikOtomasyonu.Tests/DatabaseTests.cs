@@ -133,6 +133,36 @@ public sealed class DatabaseTests : IDisposable
     }
 
     [Fact]
+    public void DuplicateBarcodeOrSameBrandModelInCategoryIsRejected()
+    {
+        var service = new UrunYonetimServisi(_db);
+        // Case-insensitive barcode conflict
+        var dupBarcode = new GunesGozluguUrunu
+        {
+            Barkod = " 868003 ", Marka = "Persol", ModelAdi = "PO0714",
+            BirimFiyat = 5000m, StokAdedi = 5, PolarizeMi = true, UvKorumaSeviyesi = "UV400"
+        };
+        Assert.Throws<GecersizVeriException>(() => service.UrunEkle(dupBarcode));
+
+        // Same category + brand + model with a different barcode (the Oakley Holbrook bug)
+        var dupProduct = new GunesGozluguUrunu
+        {
+            Barkod = "BRK-8D29E", Marka = "oakley", ModelAdi = " holbrook ",
+            BirimFiyat = 1500m, StokAdedi = 10, PolarizeMi = true, UvKorumaSeviyesi = "UV400"
+        };
+        var ex = Assert.Throws<GecersizVeriException>(() => service.UrunEkle(dupProduct));
+        Assert.Contains("868003", ex.Message);
+
+        // Existing duplicate inserted directly into SQL is surfaced by MukerrerGruplariGetir
+        _db.Database.ExecuteSqlRaw(
+            "INSERT INTO Urunler (OlusturmaTarihi, Barkod, Marka, ModelAdi, BirimFiyat, StokAdedi, KategoriAdi, UrunTipi, PolarizeMi, UvKorumaSeviyesi) " +
+            "VALUES ('2026-12-24 11:37:57', 'BRK-8D29E', 'Oakley', 'Holbrook', 1500.0, 10, 'Gunes Gozlugu', 'GunesGozlugu', 1, 'UV400')");
+        var gruplar = service.MukerrerGruplariGetir();
+        Assert.Single(gruplar);
+        Assert.Equal(2, gruplar[0].Count);
+    }
+
+    [Fact]
     public void StaleStockCausesConcurrencyFailureWithoutSavingSale()
     {
         var product = _db.Cerceveler.Single();

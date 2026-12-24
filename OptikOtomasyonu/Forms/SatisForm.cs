@@ -248,7 +248,7 @@ public class SatisForm : XtraForm
         }
 
         _odeme.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
-        _odeme.Properties.Items.AddRange(new[] { "Nakit", "Kredi Karti", "Havale/EFT" });
+        _odeme.Properties.Items.AddRange(new[] { "Nakit", "Kredi Kartı", "Havale/EFT" });
         _odeme.SelectedIndex = 0;
         summary.Controls.Add(AlanOlustur("Ödeme Tipi", _odeme), 0, 6);
 
@@ -301,7 +301,8 @@ public class SatisForm : XtraForm
             .AsNoTracking()
             .Where(r => r.MusteriId == id)
             .OrderByDescending(r => r.MuayeneTarihi)
-            .Select(r => new { r.Id, Ad = r.ReceteNo + " • " + r.DoktorAdi })
+            .AsEnumerable()
+            .Select(r => new { r.Id, Ad = r.ReceteNo + " • " + r.DoktorAdi + (r.GecerliMi() ? "" : " (Süresi doldu)") })
             .ToList();
 
         _recete.Enabled = true;
@@ -341,26 +342,46 @@ public class SatisForm : XtraForm
             throw new YetersizStokException(urun.ModelAdi, urun.StokAdedi);
         }
 
+        // Yüksek indeksli camlarda (≥ 1.67) %15 indirim sınırı ara toplam ve genel toplamda tutarlı uygulanır.
+        decimal efektifIndirim = urun is GozlukCamiUrunu cam && cam.CamIndeksi >= 1.67
+            ? Math.Min(_indirim.Value, 15m)
+            : _indirim.Value;
+        bool indirimSinirlandi = efektifIndirim < _indirim.Value;
+
         // Çok biçimlilik: ürünün gerçek türüne ait fiyat/KDV davranışı entity üzerinden çalışır.
-        var toplam = decimal.Round(urun.IndirimliFiyatHesapla(_indirim.Value) * adet, 2);
-        var araToplam = decimal.Round(urun.BirimFiyat * (1 - _indirim.Value / 100) * adet, 2);
+        var toplam = decimal.Round(urun.IndirimliFiyatHesapla(efektifIndirim) * adet, 2);
+        var araToplam = decimal.Round(urun.BirimFiyat * (1 - efektifIndirim / 100m) * adet, 2);
 
         if (araToplam < 0 || toplam < 0)
         {
             throw new GecersizVeriException("Ürün fiyatı geçersiz. Ürün kaydını kontrol edin.");
         }
 
-        _sepet.Add(new SepetSatiri
+        // Aynı ürün ve aynı indirim oranındaki satırları birleştirerek mükerrer fiş satırı oluşmasını önle.
+        var mevcutSatir = _sepet.FirstOrDefault(s => s.UrunId == id && s.IndirimYuzdesi == efektifIndirim);
+        if (mevcutSatir != null)
         {
-            UrunId = id,
-            UrunAdi = $"{urun.Marka} {urun.ModelAdi}",
-            Adet = adet,
-            IndirimYuzdesi = _indirim.Value,
-            AraToplam = araToplam,
-            Toplam = toplam
-        });
+            mevcutSatir.Adet += adet;
+            mevcutSatir.AraToplam = decimal.Round(mevcutSatir.AraToplam + araToplam, 2);
+            mevcutSatir.Toplam = decimal.Round(mevcutSatir.Toplam + toplam, 2);
+            _sepet.ResetBindings();
+        }
+        else
+        {
+            _sepet.Add(new SepetSatiri
+            {
+                UrunId = id,
+                UrunAdi = $"{urun.Marka} {urun.ModelAdi}",
+                Adet = adet,
+                IndirimYuzdesi = efektifIndirim,
+                AraToplam = araToplam,
+                Toplam = toplam
+            });
+        }
 
         ToplamlariGuncelle();
+        if (indirimSinirlandi)
+            _sepetBilgi.Text += "  •  Yüksek indeksli camda indirim %15 ile sınırlandırıldı";
     }
 
     private void SatisiTamamla(object sender, EventArgs e)

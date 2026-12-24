@@ -26,7 +26,10 @@ public class SatisServisi
     public void SatisOlustur(int musteriId, int? receteId, string odemeTipi, List<(int urunId, int adet, decimal indirimYuzdesi)> sepet)
     {
         if (sepet == null || !sepet.Any())
-            throw new GecersizVeriException("The cart cannot be empty.");
+            throw new GecersizVeriException("Sepet boş olamaz.");
+
+        if (string.IsNullOrWhiteSpace(odemeTipi))
+            throw new GecersizVeriException("Ödeme tipi seçilmelidir.");
 
         // Veritabanı işlemi için transaction başlatıyoruz (Atomik işlem)
         using var transaction = _db.Database.BeginTransaction();
@@ -35,13 +38,13 @@ public class SatisServisi
         try
         {
             if (!_db.Musteriler.Any(m => m.Id == musteriId))
-                throw new GecersizVeriException("Customer not found.");
+                throw new GecersizVeriException("Müşteri bulunamadı.");
 
             if (receteId.HasValue && !_db.Receteler.Any(r => r.Id == receteId && r.MusteriId == musteriId))
-                throw new GecersizVeriException("The prescription must belong to the selected customer.");
+                throw new GecersizVeriException("Seçilen reçete bu müşteriye ait olmalıdır.");
 
             if (sepet.Any(i => i.adet <= 0 || i.indirimYuzdesi < 0 || i.indirimYuzdesi > 100))
-                throw new GecersizVeriException("Quantity must be positive and discount must be between 0 and 100.");
+                throw new GecersizVeriException("Adet pozitif olmalı ve indirim oranı 0 ile 100 arasında olmalıdır.");
 
             satis = new SatisKaydi
             {
@@ -60,7 +63,7 @@ public class SatisServisi
                 var urun = _db.Urunler.Find(item.urunId);
                 
                 if (urun == null)
-                    throw new GecersizVeriException($"Product {item.urunId} was not found.");
+                    throw new GecersizVeriException($"Ürün (ID: {item.urunId}) bulunamadı.");
 
                 oncekiStoklar.TryAdd(urun, (urun.StokAdedi, _db.Entry(urun).Property(u => u.StokAdedi).IsModified));
 

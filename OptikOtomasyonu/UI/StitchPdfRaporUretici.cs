@@ -129,15 +129,16 @@ namespace OptikOtomasyonu.UI
 
             var sutunlar = new[]
             {
-                new SutunTanimi("Barkod", 70f, Kalin: true),
-                new SutunTanimi("Kategori", 108f),
-                new SutunTanimi("Marka", 76f, Kalin: true),
-                new SutunTanimi("Model", 114f),
-                new SutunTanimi("Stok", 76f, SagaHizali: true, Kalin: true),
-                new SutunTanimi("Birim Fiyat", 92f, SagaHizali: true),
-                new SutunTanimi("KDV Dahil", 92f, SagaHizali: true),
-                new SutunTanimi("Teknik Detaylar", 334f),
-                new SutunTanimi("Eklenme", 82f, SagaHizali: true)
+                new SutunTanimi("Barkod", 90f, Kalin: true),
+                new SutunTanimi("Kategori", 102f),
+                new SutunTanimi("Marka", 66f, Kalin: true),
+                new SutunTanimi("Model", 92f),
+                new SutunTanimi("Stok", 68f, SagaHizali: true, Kalin: true),
+                new SutunTanimi("Durum", 68f, Kalin: true),
+                new SutunTanimi("Birim Fiyat", 88f, SagaHizali: true),
+                new SutunTanimi("KDV Dahil", 82f, SagaHizali: true),
+                new SutunTanimi("Teknik Detaylar", 312f),
+                new SutunTanimi("Eklenme", 76f, SagaHizali: true)
             };
 
             var satirlar = liste.Select(u => new
@@ -149,7 +150,8 @@ namespace OptikOtomasyonu.UI
                     OptikTema.DisplayCategory(u.KategoriAdi),
                     u.Marka ?? "-",
                     u.ModelAdi ?? "-",
-                    u.StokAdedi <= kritikEsik ? $"{u.StokAdedi} (Kritik)" : $"{u.StokAdedi} adet",
+                    $"{u.StokAdedi} adet",
+                    u.StokAdedi <= 0 ? "Tükendi" : (u.StokAdedi <= kritikEsik ? "Kritik" : "Stokta"),
                     OptikTema.FormatMoney(u.BirimFiyat),
                     OptikTema.FormatMoney(u.KdvDahilFiyatHesapla()),
                     OptikTema.ProductDetails(u),
@@ -296,11 +298,12 @@ namespace OptikOtomasyonu.UI
             var kritikSutunlari = new[]
             {
                 new SutunTanimi("Barkod", 110f, Kalin: true),
-                new SutunTanimi("Marka", 150f, Kalin: true),
-                new SutunTanimi("Model", 240f),
-                new SutunTanimi("Kategori", 200f),
-                new SutunTanimi("Kalan Stok", 144f, SagaHizali: true, Kalin: true),
-                new SutunTanimi("Birim Fiyat", 200f, SagaHizali: true)
+                new SutunTanimi("Marka", 136f, Kalin: true),
+                new SutunTanimi("Model", 214f),
+                new SutunTanimi("Kategori", 174f),
+                new SutunTanimi("Durum", 106f, Kalin: true),
+                new SutunTanimi("Kalan Stok", 124f, SagaHizali: true, Kalin: true),
+                new SutunTanimi("Birim Fiyat", 180f, SagaHizali: true)
             };
             var kritikSatirlari = kritikler.Select(u => (new[]
             {
@@ -308,6 +311,7 @@ namespace OptikOtomasyonu.UI
                 u.Marka ?? "-",
                 u.ModelAdi ?? "-",
                 OptikTema.DisplayCategory(u.KategoriAdi),
+                u.StokAdedi <= 0 ? "Tükendi" : "Kritik",
                 $"{u.StokAdedi} adet",
                 OptikTema.FormatMoney(u.BirimFiyat)
             }, true)).ToList();
@@ -523,7 +527,9 @@ namespace OptikOtomasyonu.UI
                     HeaderCiz();
                 }
 
-                Color bg = kritik ? KritikBg : (r % 2 == 1 ? ZebraBg : Color.White);
+                bool tukendiSatir = kritik && hucreler.Any(h => h == "Tükendi");
+                Color bg = tukendiSatir ? Color.FromArgb(254, 226, 226)
+                    : (kritik ? Color.FromArgb(254, 243, 199) : (r % 2 == 1 ? ZebraBg : Color.White));
                 g.DrawRect(Dr(0, y, SayfaGenislikPx, rowH), BorderSide.Bottom, bg, Color.FromArgb(226, 232, 240));
 
                 float cx = 0;
@@ -531,8 +537,9 @@ namespace OptikOtomasyonu.UI
                 {
                     var s = sutunlar[c];
                     string text = hucreler[c] ?? string.Empty;
-                    Color fg = kritik ? KritikYazi : (s.Kalin ? MetinKoyu : MetinOrta);
-                    bool kalin = s.Kalin || kritik && s.Baslik.Contains("Stok");
+                    Color fg = tukendiSatir ? Color.FromArgb(153, 27, 27)
+                        : (kritik ? Color.FromArgb(146, 64, 14) : (s.Kalin ? MetinKoyu : MetinOrta));
+                    bool kalin = s.Kalin || kritik && (s.Baslik.Contains("Stok") || s.Baslik == "Durum");
 
                     MetinCiz(g, text, new Font("Segoe UI", 8.5f, kalin ? FontStyle.Bold : FontStyle.Regular),
                         fg, Color.Transparent,

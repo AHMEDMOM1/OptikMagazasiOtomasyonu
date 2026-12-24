@@ -34,6 +34,8 @@ namespace OptikOtomasyonu.Forms
         private LabelControl _kpiKritik;
         private LabelControl _kpiDeger;
         private Label _altOzetEtiketi;
+        private YuvarlakKartPanel _mukerrerBanner;
+        private Label _mukerrerMetni;
         private List<OptikUrun> _tumUrunler = new();
         private List<OptikUrun> _filtrelenmisUrunler = new();
         private string _aktifKategori = "Tumu";
@@ -203,13 +205,67 @@ namespace OptikOtomasyonu.Forms
             {
                 if (e.RowHandle < 0) return;
                 var val = gvUrunler.GetRowCellValue(e.RowHandle, "Stok");
-                if (val != null && int.TryParse(val.ToString(), out int stok) && stok <= KritikStokEsigi)
+                if (val == null || !int.TryParse(val.ToString(), out int stok)) return;
+
+                if (stok <= 0)
                 {
-                    e.Appearance.BackColor = StitchTemaYonetici.KirmiziKritikBg;
-                    e.Appearance.ForeColor = StitchTemaYonetici.KirmiziKritikYazi;
+                    e.Appearance.BackColor = Color.FromArgb(254, 226, 226);
+                    e.Appearance.ForeColor = Color.FromArgb(153, 27, 27);
+                    e.HighPriority = true;
+                }
+                else if (stok <= KritikStokEsigi)
+                {
+                    e.Appearance.BackColor = Color.FromArgb(254, 243, 199);
+                    e.Appearance.ForeColor = Color.FromArgb(146, 64, 14);
                     e.HighPriority = true;
                 }
             };
+
+            gvUrunler.RowCellStyle += (_, e) =>
+            {
+                if (e.RowHandle < 0 || e.Column.FieldName != "Durum") return;
+                var durum = e.CellValue?.ToString();
+                if (durum == "Tükendi")
+                {
+                    e.Appearance.ForeColor = Color.FromArgb(153, 27, 27);
+                    e.Appearance.Font = new Font("Segoe UI", 9.0F, FontStyle.Bold);
+                }
+                else if (durum == "Kritik")
+                {
+                    e.Appearance.ForeColor = Color.FromArgb(146, 64, 14);
+                    e.Appearance.Font = new Font("Segoe UI", 9.0F, FontStyle.Bold);
+                }
+                else if (durum == "Stokta")
+                {
+                    e.Appearance.ForeColor = Color.FromArgb(4, 120, 87);
+                    e.Appearance.Font = new Font("Segoe UI", 9.0F, FontStyle.Bold);
+                }
+            };
+
+            _mukerrerBanner = new YuvarlakKartPanel
+            {
+                Dock = DockStyle.Top,
+                Height = 40,
+                Visible = false,
+                KoseYaricapi = 10,
+                YuzeyRengi = Color.FromArgb(254, 243, 199),
+                KenarlikRengi = Color.FromArgb(252, 211, 77),
+                GolgeGoster = false,
+                Padding = new Padding(14, 0, 14, 0),
+                Margin = new Padding(0, 0, 0, 10)
+            };
+            _mukerrerMetni = new Label
+            {
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 8.9F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(146, 64, 14),
+                TextAlign = ContentAlignment.MiddleLeft,
+                BackColor = Color.Transparent,
+                UseMnemonic = false
+            };
+            _mukerrerBanner.Controls.Add(_mukerrerMetni);
+            var mukerrerBosluk = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = StitchTemaYonetici.KartBeyaz, Visible = false };
+            _mukerrerBanner.VisibleChanged += (_, _) => mukerrerBosluk.Visible = _mukerrerBanner.Visible;
 
             var altOzet = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = StitchTemaYonetici.KartBeyaz, Padding = new Padding(4, 6, 4, 0) };
             _altOzetEtiketi = new Label
@@ -226,6 +282,8 @@ namespace OptikOtomasyonu.Forms
             var tabloCerceve = StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(gcUrunler, 11);
             tabloKart.Controls.Add(tabloCerceve);
             tabloKart.Controls.Add(altOzet);
+            tabloKart.Controls.Add(mukerrerBosluk);
+            tabloKart.Controls.Add(_mukerrerBanner);
             tabloKart.Controls.Add(filtreBar);
             root.Controls.Add(tabloKart, 0, 3);
 
@@ -281,10 +339,24 @@ namespace OptikOtomasyonu.Forms
             {
                 _tumUrunler = _urunServis.TumUrunleriGetir() ?? new List<OptikUrun>();
 
+                int tukenen = _tumUrunler.Count(u => u.StokAdedi <= 0);
+                int kritik = _tumUrunler.Count(u => u.StokAdedi <= KritikStokEsigi);
                 _kpiCesit.Text = _tumUrunler.Count.ToString();
                 _kpiToplamStok.Text = _tumUrunler.Sum(u => u.StokAdedi).ToString();
-                _kpiKritik.Text = _tumUrunler.Count(u => u.StokAdedi <= KritikStokEsigi).ToString();
+                _kpiKritik.Text = tukenen > 0 ? $"{kritik} ({tukenen} tükendi)" : kritik.ToString();
                 _kpiDeger.Text = OptikTema.FormatMoney(_tumUrunler.Sum(u => u.BirimFiyat * u.StokAdedi));
+
+                var mukerrerler = _urunServis.MukerrerGruplariGetir();
+                if (mukerrerler.Count > 0)
+                {
+                    string ozet = string.Join(", ", mukerrerler.Select(g => $"{g[0].Marka} {g[0].ModelAdi} ({g.Count} kayıt)"));
+                    _mukerrerMetni.Text = $"⚠  Mükerrer ürün tespit edildi: {ozet}. Stokları tek kayıtta tutmak için mevcut üründe \"Stok Güncelle\" kullanın.";
+                    _mukerrerBanner.Visible = true;
+                }
+                else
+                {
+                    _mukerrerBanner.Visible = false;
+                }
 
                 TabloyuFiltrele();
             }
@@ -315,6 +387,7 @@ namespace OptikOtomasyonu.Forms
                 u.Marka,
                 Model = u.ModelAdi,
                 Stok = u.StokAdedi,
+                Durum = u.StokAdedi <= 0 ? "Tükendi" : (u.StokAdedi <= KritikStokEsigi ? "Kritik" : "Stokta"),
                 BirimFiyat = OptikTema.FormatMoney(u.BirimFiyat),
                 KdvDahilFiyat = OptikTema.FormatMoney(u.KdvDahilFiyatHesapla()),
                 TeknikDetaylar = OptikTema.ProductDetails(u),
@@ -329,6 +402,7 @@ namespace OptikOtomasyonu.Forms
                 ("Marka", "Marka"),
                 ("Model", "Model"),
                 ("Stok", "Stok"),
+                ("Durum", "Durum"),
                 ("BirimFiyat", "Birim Fiyat"),
                 ("KdvDahilFiyat", "KDV Dahil"),
                 ("TeknikDetaylar", "Teknik Detaylar"),
@@ -336,14 +410,15 @@ namespace OptikOtomasyonu.Forms
             if (gvUrunler.Columns["Id"] != null) gvUrunler.Columns["Id"].Visible = false;
             var genislikler = new (string Alan, int Genislik, bool Saga)[]
             {
-                ("Barkod", 70, false),
-                ("Kategori", 128, false),
-                ("Marka", 76, false),
-                ("Model", 122, false),
-                ("Stok", 56, true),
-                ("BirimFiyat", 92, true),
-                ("KdvDahilFiyat", 92, true),
-                ("TeknikDetaylar", 340, false),
+                ("Barkod", 96, false),
+                ("Kategori", 116, false),
+                ("Marka", 74, false),
+                ("Model", 110, false),
+                ("Stok", 64, true),
+                ("Durum", 72, false),
+                ("BirimFiyat", 96, true),
+                ("KdvDahilFiyat", 94, true),
+                ("TeknikDetaylar", 282, false),
                 ("Tarih", 86, false)
             };
             foreach (var (alan, genislik, saga) in genislikler)
@@ -351,7 +426,13 @@ namespace OptikOtomasyonu.Forms
                 if (gvUrunler.Columns[alan] is { } col)
                 {
                     col.Width = genislik;
-                    col.MinWidth = Math.Min(56, genislik);
+                    col.MinWidth = alan switch
+                    {
+                        "Barkod" => 90,
+                        "Stok" => 58,
+                        "BirimFiyat" => 88,
+                        _ => Math.Min(56, genislik)
+                    };
                     if (saga)
                     {
                         col.AppearanceHeader.TextOptions.HAlignment = HorzAlignment.Far;
@@ -361,7 +442,9 @@ namespace OptikOtomasyonu.Forms
                     }
                 }
             }
-            _altOzetEtiketi.Text = $"Gösterilen: {filtrelenmis.Count} ürün çeşidi  •  Toplam stok: {filtrelenmis.Sum(u => u.StokAdedi)} adet";
+            int gosterilenTukendi = filtrelenmis.Count(u => u.StokAdedi <= 0);
+            int gosterilenKritik = filtrelenmis.Count(u => u.StokAdedi > 0 && u.StokAdedi <= KritikStokEsigi);
+            _altOzetEtiketi.Text = $"Gösterilen: {filtrelenmis.Count} ürün çeşidi  •  Toplam stok: {filtrelenmis.Sum(u => u.StokAdedi)} adet  •  Tükenen: {gosterilenTukendi}  •  Kritik: {gosterilenKritik}";
         }
 
         private async Task UrunEkleAsync(string tip)

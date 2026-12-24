@@ -1182,15 +1182,16 @@ namespace OptikOtomasyonu.Forms
                     };
                     satir.Click += (_, _) => SayfaGom("Ürün ve Stok", () => new UrunStokForm(_db, _urunServis));
 
+                    bool tukendi = urun.StokAdedi <= 0;
                     var rozet = new YuvarlakRozet
                     {
-                        Text = $"{urun.StokAdedi} adet",
-                        ArkaPlanRengi = StitchTemaYonetici.KirmiziKritikBg,
-                        YaziRengi = StitchTemaYonetici.KirmiziKritikYazi,
+                        Text = tukendi ? "Tükendi" : $"{urun.StokAdedi} adet",
+                        ArkaPlanRengi = tukendi ? Color.FromArgb(254, 226, 226) : Color.FromArgb(254, 243, 199),
+                        YaziRengi = tukendi ? Color.FromArgb(153, 27, 27) : Color.FromArgb(146, 64, 14),
                         Dock = DockStyle.Right
                     };
 
-                    var rozetSarici = new Panel { Dock = DockStyle.Right, Width = 72, Padding = new Padding(0, 14, 0, 14), BackColor = StitchTemaYonetici.KartBeyaz };
+                    var rozetSarici = new Panel { Dock = DockStyle.Right, Width = 84, Padding = new Padding(0, 14, 0, 14), BackColor = StitchTemaYonetici.KartBeyaz };
                     rozetSarici.Controls.Add(rozet);
 
                     var solMetin = new Panel { Dock = DockStyle.Fill, BackColor = StitchTemaYonetici.KartBeyaz, Padding = new Padding(0, 6, 8, 6) };

@@ -91,10 +91,20 @@ namespace OptikOtomasyonu.Data
                 .Property(m => m.TcKimlikNo)
                 .HasMaxLength(11)
                 .IsRequired();
+            modelBuilder.Entity<Musteri>()
+                .HasIndex(m => m.TcKimlikNo)
+                .IsUnique();
+
+            modelBuilder.Entity<GozRecetesi>()
+                .HasIndex(r => r.ReceteNo)
+                .IsUnique();
 
             modelBuilder.Entity<OptikUrun>()
                 .Property(u => u.Barkod)
                 .IsRequired();
+            modelBuilder.Entity<OptikUrun>()
+                .HasIndex(u => u.Barkod)
+                .IsUnique();
 
             // Reject sales based on stock values changed by another connection.
             modelBuilder.Entity<OptikUrun>()
