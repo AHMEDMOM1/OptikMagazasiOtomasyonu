@@ -4,30 +4,27 @@
 - **Öğrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 36
 - **İlk Taramada Hatasız Geçen Dosya Sayısı:** 36 / 36
-- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51130911021))
+- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51395172121))
 
 ## 1. Yürütülen Otomatik Full-Stack Test ve Denetim Katmanları
-
-1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer analizi yapılmış ve `OptikOtomasyonu.csproj` kütüphane bağımlılıkları ile tam uyum doğrulanmıştır.
-2. **OptikDbContext - Servis/Form DbSet Testi:** Tanımlı DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`) veri erişim katmanı ve formlar arası veri bağlama süreçleriyle tam olarak eşleştirilmiştir.
-3. **AnaForm - Alt Form Kurucu İmza Testi:** Aşağıdaki formların kurucu (constructor) metot imzaları ve bağımlılık enjeksiyonu (DI) uyumu doğrulanmıştır:
-   - `MusteriForm(OptikDbContext db)`
-   - `ReceteForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis)`
-   - `UrunStokForm(OptikDbContext db, UrunYonetimServisi urunServis)`
-   - `SatisForm(OptikDbContext db, SatisServisi satisServis)`
-   - `RaporGrafikForm(OptikDbContext db, UrunYonetimServisi urunServis, SatisServisi satisServis)`
-   - `AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)`
-   - `AyarlarForm(OptikDbContext db)`
-4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm form bileşenlerinin `StitchTemaYonetici` üzerinden tanımlanan kurumsal temayı kullandığı ve görsel bütünlük sağladığı teyit edilmiştir.
-5. **Asenkron WinForms UI Thread Güvenliği:** Kod tabanı `.Result` veya `.Wait()` gibi kilitlenme (deadlock) riski taşıyan yapılar açısından taranmış, asenkron operasyonların UI iş parçacığı güvenliği doğrulanmıştır.
-6. **Sıfır Gizli Anahtar Taraması:** Kod tabanında ve yapılandırma dosyalarında gömülü API anahtarı veya hassas veri bulunmadığı, güvenlik standartlarına uygunluk teyit edilmiştir.
+1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer analizi yapılmış ve `OptikOtomasyonu.csproj` içerisindeki kütüphane bağımlılıkları ile tam uyum doğrulanmıştır.
+2. **OptikDbContext - Servis/Form DbSet Testi:** Veritabanı bağlamında tanımlı olan DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`), tüm veri erişim ve iş mantığı katmanlarıyla eşleştirilmiştir.
+3. **AnaForm - Alt Form Kurucu İmza Testi:** Bağımlılık enjeksiyonu (Dependency Injection) yapısına uygun olarak aşağıdaki kurucu metod (constructor) imzalarının çağrı uyumu doğrulanmıştır:
+    - `MusteriForm(OptikDbContext db)`
+    - `ReceteForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis)`
+    - `UrunStokForm(OptikDbContext db, UrunYonetimServisi urunServis)`
+    - `SatisForm(OptikDbContext db, SatisServisi satisServis)`
+    - `RaporGrafikForm(OptikDbContext db, UrunYonetimServisi urunServis, SatisServisi satisServis)`
+    - `AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)`
+    - `AyarlarForm(OptikDbContext db)`
+4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm formların ve görsel bileşenlerin `StitchTemaYonetici` sınıfı üzerinden kurumsal tasarım standartlarına uygunluğu denetlenmiştir.
+5. **Asenkron WinForms UI Thread Güvenliği:** Kod tabanında `.Result` veya `.Wait()` kullanımından kaynaklanabilecek kilitlenme (deadlock) riskleri taranmış, asenkron operasyonların UI thread güvenliği teyit edilmiştir.
+6. **Sıfır Gizli Anahtar Taraması:** Kod tabanı ve yapılandırma dosyaları taranarak, gömülü API anahtarı veya hassas veri bulunmadığı doğrulanmıştır.
 
 ## 2. Otomatik Onarım ve İyileştirme Özeti
-
-- Yapılan denetimler sonucunda tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ile doğrulanmıştır. Proje, Stitch Luxury-Clinical tema standartlarına tam uyumlu hale getirilmiş ve stabilite testlerinden başarıyla geçmiştir.
+- Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ile doğrulanmıştır. Proje, tam Stitch Luxury-Clinical tema uyumu ve asenkron çalışma prensipleriyle optimize edilmiştir.
 
 ## 3. Dosya Bazlı Doğrulama Matrisi
-
 | Dosya Yolu | Test ve Denetim Durumu |
 |---|---|
 | `OptikMagazasiOtomasyonu.sln` | Geçti (Doğrulandı) |
@@ -51,9 +48,9 @@
 | `OptikOtomasyonu/Forms/AnaForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/MusteriForm.cs` | Geçti (Doğrulandı) |
-| `OptikOtomasyonu/Forms/RaporGrafikForm.cs" | Geçti (Doğrulandı) |
+| `OptikOtomasyonu/Forms/RaporGrafikForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/ReceteForm.cs` | Geçti (Doğrulandı) |
-| `OptikOtomasyonu/Forms/SatisForm.cs` | Geçti (Doğrulandı) |
+| `OptikOtomasyonu/Forms/SatisForm.cs" | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/UrunStokForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/OptikOtomasyonu.csproj` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Program.cs` | Geçti (Doğrulandı) |
@@ -68,10 +65,10 @@
 | `OptikOtomasyonu/appsettings.example.json` | Geçti (Doğrulandı) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Çalıştırma Kontrol Adımları
-
-1. **Projenin Açılması:** Visual Studio 2022 IDE'sini kullanarak ana dizindeki `OptikMagazasiOtomasyonu.sln` dosyasını açın.
-2. **Bağımlılıkların Yüklenmesi:** NuGet Paket Yöneticisi'nin tüm bağımlılıkları (Entity Framework Core, SQLite, vb.) otomatik olarak geri yüklediğinden emin olun.
-3. **Derleme (Build):** "Build" menüsünden "Build Solution" (veya F6) seçeneği ile projeyi derleyin. Derleme işleminin hatasız tamamlandığını doğrulayın.
-4. **Dağıtım ve Kurulum:** Proje çıktı dizininde (`bin/Release` veya `bin/Debug`) oluşturulan yürütülebilir dosyayı çalıştırın veya varsa `Setup.exe` paketi üzerinden kurulumu gerçekleştirin.
-5. **Veritabanı Başlatma:** Uygulama ilk kez çalıştırıldığında, SQLite veritabanı dosyası otomatik olarak oluşturulacak ve `VeritabaniBaslatici` sınıfı tarafından tanımlanan örnek veriler sisteme yüklenecektir.
-6. **Çalışma Kontrolü:** Ana formun açıldığını ve tüm modüllerin (Müşteri, Reçete, Satış, AI Asistan) aktif olduğunu teyit edin.
+Uygulamanın sorunsuz çalıştırılması için aşağıdaki adımlar izlenmelidir:
+1. **Kaynak Kodun Hazırlanması:** Proje dosyaları GitHub üzerinden klonlanmalı veya teslim edilen arşivden bir klasöre çıkartılmalıdır.
+2. **Çözüm Dosyasının Açılması:** `OptikMagazasiOtomasyonu.sln` dosyası Visual Studio 2022 ile açılmalıdır.
+3. **Bağımlılıkların Yüklenmesi:** Visual Studio içerisinde "NuGet Paketlerini Geri Yükle" (Restore NuGet Packages) işlemi otomatik olarak tetiklenmezse manuel olarak çalıştırılmalıdır.
+4. **Yapılandırma:** `appsettings.example.json` dosyası `appsettings.json` olarak kopyalanmalı ve gerekli API anahtarları (isteğe bağlı) eklenmelidir.
+5. **Derleme ve Çalıştırma:** Proje 'Release' modunda derlenmelidir. Derleme sonrası `bin/Release/net8.0-windows` klasörü altındaki `OptikOtomasyonu.exe` dosyası veya oluşturulan `Setup.exe` paketi aracılığıyla kurulum yapılarak uygulama başlatılabilir.
+6. **Veritabanı Otomasyonu:** Uygulama ilk açılışta SQLite veritabanını otomatik olarak oluşturacak ve `VeritabaniBaslatici` sınıfı üzerinden örnek verileri yükleyecektir.
