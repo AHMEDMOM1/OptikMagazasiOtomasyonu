@@ -143,12 +143,13 @@ namespace OptikOtomasyonu.Forms
             var istatistikGrid = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 112,
+                Height = 132,
                 ColumnCount = 5,
                 RowCount = 1,
                 BackColor = StitchTemaYonetici.KartBeyaz,
-                Padding = new Padding(0, 16, 0, 0)
+                Padding = new Padding(0, 14, 0, 6)
             };
+            istatistikGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             string[] adlar = { "Müşteriler", "Reçeteler", "Ürünler", "Satışlar", "Satış Kalemleri" };
             for (int i = 0; i < 5; i++)
             {
@@ -160,14 +161,14 @@ namespace OptikOtomasyonu.Forms
                     YuzeyRengi = StitchTemaYonetici.TuvalArkaPlan,
                     KenarlikRengi = StitchTemaYonetici.KenarlikGri,
                     GolgeGoster = false,
-                    Padding = new Padding(14, 12, 14, 12),
-                    Margin = new Padding(i == 0 ? 0 : 6, 0, i == 4 ? 0 : 6, 0)
+                    Padding = new Padding(16, 14, 16, 14),
+                    Margin = new Padding(i == 0 ? 0 : 6, 2, i == 4 ? 0 : 6, 2)
                 };
                 var sayi = new Label
                 {
                     Text = "0",
                     Dock = DockStyle.Bottom,
-                    Height = 38,
+                    Height = 40,
                     Font = new Font("Segoe UI", 20F, FontStyle.Bold),
                     ForeColor = StitchTemaYonetici.MetinKoyu,
                     TextAlign = ContentAlignment.BottomLeft
@@ -178,7 +179,7 @@ namespace OptikOtomasyonu.Forms
                 {
                     Text = adlar[i],
                     Dock = DockStyle.Top,
-                    Height = 20,
+                    Height = 22,
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                     ForeColor = StitchTemaYonetici.MetinSoluk
                 });
@@ -208,10 +209,12 @@ namespace OptikOtomasyonu.Forms
             {
                 Text = metin ?? string.Empty,
                 Location = new Point(x, y),
-                Size = new Size(310, 24),
+                Size = new Size(Math.Max(120, parent.ClientSize.Width - x - 16), 24),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Font = new Font("Segoe UI", boyut, stil),
                 ForeColor = renk,
                 BackColor = Color.Transparent,
+                AutoEllipsis = true,
                 UseMnemonic = false
             });
         }
@@ -235,7 +238,7 @@ namespace OptikOtomasyonu.Forms
             try
             {
                 VeritabaniBilgileriniYukle();
-                XtraMessageBox.Show(this, "Veritabanı kayıtları güncellendi.", "Veritabanı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                StitchMesajKutusu.Show(this, "Veritabanı kayıtları güncellendi.", "Veritabanı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { VeritabaniHatasiGoster(ex); }
         }
@@ -246,7 +249,7 @@ namespace OptikOtomasyonu.Forms
             _veritabaniDurumRozeti.ArkaPlanRengi = StitchTemaYonetici.KirmiziKritikBg;
             _veritabaniDurumRozeti.YaziRengi = StitchTemaYonetici.KirmiziKritikYazi;
             _veritabaniDurumRozeti.Invalidate();
-            XtraMessageBox.Show(this, "Veritabanı bilgileri alınırken hata oluştu:\n" + ex?.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            StitchMesajKutusu.Show(this, "Veritabanı bilgileri alınırken hata oluştu:\n" + ex?.Message, "Veritabanı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private static string AyarMetniniGuvenliGetir(string deger) =>

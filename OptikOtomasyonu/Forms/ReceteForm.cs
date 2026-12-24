@@ -641,7 +641,7 @@ public class ReceteForm : XtraForm
             if (_seciliId == 0)
                 return;
 
-            if (XtraMessageBox.Show(
+            if (StitchMesajKutusu.Show(
                     this,
                     "Seçili reçete silinsin mi? Bu işlem geri alınamaz.",
                     "Silme onayı",
@@ -740,7 +740,7 @@ public class ReceteForm : XtraForm
             ? ex.Message
             : "İşlem tamamlanamadı. Verileri ve bağlantıyı kontrol ederek tekrar deneyiniz.";
 
-        XtraMessageBox.Show(
+        StitchMesajKutusu.Show(
             this,
             mesaj,
             "Reçeteler",

@@ -414,7 +414,7 @@ public class SatisForm : XtraForm
             _indirim.Value = 0;
             ToplamlariGuncelle();
 
-            XtraMessageBox.Show(
+            StitchMesajKutusu.Show(
                 this,
                 "Satış başarıyla tamamlandı.",
                 "Satış & Kasa",
@@ -481,7 +481,7 @@ public class SatisForm : XtraForm
 
     private void HataGoster(string mesaj)
     {
-        XtraMessageBox.Show(this, mesaj, "Satış & Kasa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        StitchMesajKutusu.Show(this, mesaj, "Satış & Kasa", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     private static YuvarlakKartPanel KartOlustur() => new()

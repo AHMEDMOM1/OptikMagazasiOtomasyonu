@@ -290,7 +290,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Ürün listesi yüklenemedi: {ex.Message}", "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show($"Ürün listesi yüklenemedi: {ex.Message}", "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -375,11 +375,11 @@ namespace OptikOtomasyonu.Forms
                 _urunServis.UrunEkle(dlg.OlusturulanUrun);
                 VerileriYukle();
                 string productType = tip switch { "Cerceve" => "Çerçeve", "Cam" => "Cam", "Gunes" => "Güneş gözlüğü", _ => "Ürün" };
-                XtraMessageBox.Show(this, $"{productType} başarıyla eklendi.", "Eklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                StitchMesajKutusu.Show(this, $"{productType} başarıyla eklendi.", "Eklendi", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Ürün eklenemedi: {ex.Message}", "Kayıt hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show(this, $"Ürün eklenemedi: {ex.Message}", "Kayıt hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }
@@ -402,7 +402,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Stok güncellenemedi: {ex.Message}", "Güncelleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show(this, $"Stok güncellenemedi: {ex.Message}", "Güncelleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             await Task.CompletedTask;
         }
@@ -413,17 +413,17 @@ namespace OptikOtomasyonu.Forms
             int id = (int)gvUrunler.GetFocusedRowCellValue("Id");
             string marka = gvUrunler.GetFocusedRowCellValue("Marka")?.ToString() ?? string.Empty;
             string model = gvUrunler.GetFocusedRowCellValue("Model")?.ToString() ?? string.Empty;
-            if (XtraMessageBox.Show($"{marka} {model} stoktan silinsin mi?", "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            if (StitchMesajKutusu.Show($"{marka} {model} stoktan silinsin mi?", "Silme onayı", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try
                 {
                     _urunServis.UrunSil(id);
                     VerileriYukle();
-                    XtraMessageBox.Show("Ürün stoktan silindi.", "Silindi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    StitchMesajKutusu.Show("Ürün stoktan silindi.", "Silindi", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    XtraMessageBox.Show($"Ürün silinemedi: {ex.Message}", "Silme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    StitchMesajKutusu.Show($"Ürün silinemedi: {ex.Message}", "Silme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             await Task.CompletedTask;
@@ -451,11 +451,11 @@ namespace OptikOtomasyonu.Forms
                     string filtre = string.IsNullOrEmpty(arama) ? kat : $"{kat} • Arama: \"{arama}\"";
                     StitchPdfRaporUretici.StokRaporuKaydet(sfd.FileName, _filtrelenmisUrunler, KritikStokEsigi, filtre);
                 }
-                XtraMessageBox.Show(this, $"Ürün raporu başarıyla dışa aktarıldı:\n{sfd.FileName}", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                StitchMesajKutusu.Show(this, $"Ürün raporu başarıyla dışa aktarıldı:\n{sfd.FileName}", "Dışa aktarıldı", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, "Dosya kaydedilemedi: " + ex.Message, "Dışa aktarma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show(this, "Dosya kaydedilemedi: " + ex.Message, "Dışa aktarma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

@@ -81,7 +81,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(
+                StitchMesajKutusu.Show(
                     this,
                     "Veritabanı başlatılamadı. Uygulama sınırlı verilerle açıldı.\n" + ex.Message,
                     "Başlangıç hatası",
@@ -264,7 +264,7 @@ namespace OptikOtomasyonu.Forms
                 try { eylem?.Invoke(); }
                 catch (Exception ex)
                 {
-                    XtraMessageBox.Show(this, "Sayfa açılamadı.\n" + ex.Message, "Gezinme hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    StitchMesajKutusu.Show(this, "Sayfa açılamadı.\n" + ex.Message, "Gezinme hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
 
@@ -1140,7 +1140,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, "Gösterge paneli verileri yüklenemedi.\n" + ex.Message, "Veri yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                StitchMesajKutusu.Show(this, "Gösterge paneli verileri yüklenemedi.\n" + ex.Message, "Veri yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

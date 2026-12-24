@@ -208,7 +208,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show("Asistan verileri yüklenemedi: " + ex.Message, "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show("Asistan verileri yüklenemedi: " + ex.Message, "Yükleme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -216,7 +216,7 @@ namespace OptikOtomasyonu.Forms
         {
             if (lueReceteler.EditValue == null)
             {
-                XtraMessageBox.Show("Öneri istemeden önce bir reçete seçin.", "Seçim gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                StitchMesajKutusu.Show("Öneri istemeden önce bir reçete seçin.", "Seçim gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             try
@@ -232,7 +232,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Reçete analiz edilemedi: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show($"Reçete analiz edilemedi: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -244,7 +244,7 @@ namespace OptikOtomasyonu.Forms
         {
             if (string.IsNullOrWhiteSpace(meSoru.Text))
             {
-                XtraMessageBox.Show("Mağaza hakkında bir soru yazın.", "Soru gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                StitchMesajKutusu.Show("Mağaza hakkında bir soru yazın.", "Soru gerekli", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             try
@@ -262,7 +262,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Mağaza analizi başarısız oldu: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show($"Mağaza analizi başarısız oldu: {ex.Message}", "Asistan hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {

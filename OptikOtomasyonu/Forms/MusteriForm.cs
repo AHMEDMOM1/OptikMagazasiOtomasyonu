@@ -241,7 +241,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Müşteriler yüklenemedi: {ex.Message}", "Veri Hatası");
+                StitchMesajKutusu.Show(this, $"Müşteriler yüklenemedi: {ex.Message}", "Veri Hatası");
             }
         }
 
@@ -297,7 +297,7 @@ namespace OptikOtomasyonu.Forms
                 string tc = _tc.Text.Trim();
                 if (_db.Musteriler.Any(m => m.TcKimlikNo == tc))
                 {
-                    XtraMessageBox.Show(this, "Bu T.C. Kimlik Numarası zaten kayıtlı.", "Mükerrer Kayıt");
+                    StitchMesajKutusu.Show(this, "Bu T.C. Kimlik Numarası zaten kayıtlı.", "Mükerrer Kayıt");
                     return;
                 }
 
@@ -315,7 +315,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Müşteri eklenemedi: {ex.Message}", "Kayıt Hatası");
+                StitchMesajKutusu.Show(this, $"Müşteri eklenemedi: {ex.Message}", "Kayıt Hatası");
             }
         }
 
@@ -327,14 +327,14 @@ namespace OptikOtomasyonu.Forms
                 string tc = _tc.Text.Trim();
                 if (_db.Musteriler.Any(m => m.TcKimlikNo == tc && m.Id != id))
                 {
-                    XtraMessageBox.Show(this, "Bu T.C. Kimlik Numarası başka bir müşteriye ait.", "Mükerrer Kayıt");
+                    StitchMesajKutusu.Show(this, "Bu T.C. Kimlik Numarası başka bir müşteriye ait.", "Mükerrer Kayıt");
                     return;
                 }
 
                 var musteri = _db.Musteriler.Find(id);
                 if (musteri == null)
                 {
-                    XtraMessageBox.Show(this, "Güncellenecek müşteri bulunamadı.", "Kayıt Bulunamadı");
+                    StitchMesajKutusu.Show(this, "Güncellenecek müşteri bulunamadı.", "Kayıt Bulunamadı");
                     return;
                 }
 
@@ -348,7 +348,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Müşteri güncellenemedi: {ex.Message}", "Kayıt Hatası");
+                StitchMesajKutusu.Show(this, $"Müşteri güncellenemedi: {ex.Message}", "Kayıt Hatası");
             }
         }
 
@@ -359,18 +359,18 @@ namespace OptikOtomasyonu.Forms
                 if (!SeciliId(out var id)) return;
                 if (_db.Satislar.Any(s => s.MusteriId == id))
                 {
-                    XtraMessageBox.Show(this, "Satış geçmişi bulunan bir müşteri silinemez.", "Silme Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    StitchMesajKutusu.Show(this, "Satış geçmişi bulunan bir müşteri silinemez.", "Silme Engellendi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                if (XtraMessageBox.Show(this, "Seçili müşteri ve bağlı reçeteleri silinsin mi?", "Silme Onayı",
+                if (StitchMesajKutusu.Show(this, "Seçili müşteri ve bağlı reçeteleri silinsin mi?", "Silme Onayı",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                     return;
 
                 var musteri = _db.Musteriler.Find(id);
                 if (musteri == null)
                 {
-                    XtraMessageBox.Show(this, "Silinecek müşteri bulunamadı.", "Kayıt Bulunamadı");
+                    StitchMesajKutusu.Show(this, "Silinecek müşteri bulunamadı.", "Kayıt Bulunamadı");
                     return;
                 }
 
@@ -381,7 +381,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, $"Müşteri silinemedi. İlişkili kayıtları kontrol edin: {ex.Message}", "Silme Hatası");
+                StitchMesajKutusu.Show(this, $"Müşteri silinemedi. İlişkili kayıtları kontrol edin: {ex.Message}", "Silme Hatası");
             }
         }
 
@@ -390,19 +390,19 @@ namespace OptikOtomasyonu.Forms
             var tc = _tc.Text?.Trim() ?? string.Empty;
             if (tc.Length != 11 || !tc.All(char.IsDigit))
             {
-                XtraMessageBox.Show(this, "T.C. Kimlik No 11 rakamdan oluşmalıdır.", "Eksik veya Hatalı Bilgi");
+                StitchMesajKutusu.Show(this, "T.C. Kimlik No 11 rakamdan oluşmalıdır.", "Eksik veya Hatalı Bilgi");
                 _tc.Focus();
                 return false;
             }
             if (string.IsNullOrWhiteSpace(_adSoyad.Text))
             {
-                XtraMessageBox.Show(this, "Ad Soyad alanı zorunludur.", "Eksik Bilgi");
+                StitchMesajKutusu.Show(this, "Ad Soyad alanı zorunludur.", "Eksik Bilgi");
                 _adSoyad.Focus();
                 return false;
             }
             if (string.IsNullOrWhiteSpace(_telefon.Text))
             {
-                XtraMessageBox.Show(this, "Telefon alanı zorunludur.", "Eksik Bilgi");
+                StitchMesajKutusu.Show(this, "Telefon alanı zorunludur.", "Eksik Bilgi");
                 _telefon.Focus();
                 return false;
             }
@@ -415,7 +415,7 @@ namespace OptikOtomasyonu.Forms
             var value = _view.GetFocusedRowCellValue("Id");
             if (value == null || value == DBNull.Value || !int.TryParse(value.ToString(), out id))
             {
-                XtraMessageBox.Show(this, "Önce listeden bir müşteri seçin.", "Seçim Gerekli");
+                StitchMesajKutusu.Show(this, "Önce listeden bir müşteri seçin.", "Seçim Gerekli");
                 return false;
             }
             return true;

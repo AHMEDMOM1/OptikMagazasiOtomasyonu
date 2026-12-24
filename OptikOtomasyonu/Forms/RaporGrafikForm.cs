@@ -282,7 +282,7 @@ namespace OptikOtomasyonu.Forms
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show($"Rapor verileri hazırlanamadı:\n{ex.Message}", "Rapor hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show($"Rapor verileri hazırlanamadı:\n{ex.Message}", "Rapor hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -301,11 +301,11 @@ namespace OptikOtomasyonu.Forms
                 var satislar = _satisServis.TumSatislariGetir();
                 StitchPdfRaporUretici.SatisVeOperasyonRaporuKaydet(
                     sfd.FileName, _chartCiro, _chartStok, kritikUrunler, satislar, 5);
-                XtraMessageBox.Show(this, $"Modern PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}", "PDF Raporu Hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                StitchMesajKutusu.Show(this, $"Modern PDF raporu başarıyla oluşturuldu:\n{sfd.FileName}", "PDF Raporu Hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, "PDF raporu dışa aktarılamadı:\n" + ex.Message, "PDF Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                StitchMesajKutusu.Show(this, "PDF raporu dışa aktarılamadı:\n" + ex.Message, "PDF Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

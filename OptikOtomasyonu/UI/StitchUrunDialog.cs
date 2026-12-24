@@ -247,7 +247,7 @@ namespace OptikOtomasyonu.UI
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(this, ex.Message, "Eksik veya Hatalı Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                StitchMesajKutusu.Show(this, ex.Message, "Eksik veya Hatalı Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
