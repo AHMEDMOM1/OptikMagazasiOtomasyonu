@@ -54,7 +54,7 @@ namespace OptikOtomasyonu.UI
             string baslikMetni = tip switch
             {
                 "Cerceve" => "Yeni Çerçeve Ekle",
-                "Cam" => "Yeni Numaralı Cam Ekle",
+                "Cam" => "Yeni Cam Ekle",
                 "Gunes" => "Yeni Güneş Gözlüğü Ekle",
                 _ => "Yeni Ürün Ekle"
             };

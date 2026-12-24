@@ -115,7 +115,7 @@ namespace OptikOtomasyonu.UI
             };
 
             string altBaslik = string.IsNullOrWhiteSpace(filtreBilgisi)
-                ? "Çerçeve, numaralı cam ve güneş gözlüğü envanter özeti"
+                ? "Çerçeve, cam ve güneş gözlüğü envanter özeti"
                 : $"Filtrelenmiş envanter özeti  •  {filtreBilgisi}";
 
             var ps = SistemOlustur(out copResimler);

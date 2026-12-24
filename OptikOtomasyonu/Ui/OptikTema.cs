@@ -24,9 +24,9 @@ public static class OptikTema
 
     public static string DisplayCategory(string category) => category switch
     {
-        "Cerceve" => "Çerçeveler",
-        "Gozluk Cami" or "GozlukCami" => "Numaralı camlar",
-        "Gunes Gozlugu" or "GunesGozlugu" => "Güneş gözlükleri",
+        "Cerceve" => "Çerçeve",
+        "Gozluk Cami" or "GozlukCami" => "Cam",
+        "Gunes Gozlugu" or "GunesGozlugu" => "Güneş Gözlüğü",
         _ => category
     };
 

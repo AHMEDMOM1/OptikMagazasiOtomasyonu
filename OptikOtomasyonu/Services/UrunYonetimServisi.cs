@@ -122,7 +122,7 @@ namespace OptikOtomasyonu.Services
             if (string.IsNullOrWhiteSpace(urun.KategoriAdi) || !GecerliKategoriler.Contains(urun.KategoriAdi.Trim()))
             {
                 throw new GecersizVeriException(
-                    "Geçersiz kategori. Yalnızca Çerçeve, Numaralı Cam veya Güneş Gözlüğü eklenebilir.");
+                    "Geçersiz kategori. Yalnızca Çerçeve, Cam veya Güneş Gözlüğü eklenebilir.");
             }
 
             var mevcutlar = _db.Urunler.AsNoTracking().Where(u => u.Id != haricId).ToList();

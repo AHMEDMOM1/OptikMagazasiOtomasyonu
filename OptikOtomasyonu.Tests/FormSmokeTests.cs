@@ -54,7 +54,9 @@ public class FormSmokeTests
                 Assert.Equal("Kare", OptikTema.DisplayFaceShape("Kare"));
                 Assert.Equal("Kare", OptikTema.StoredFaceShape("Square"));
                 Assert.Equal("Kredi kartı", OptikTema.DisplayPayment("Kredi Kartı"));
-                Assert.Equal("Çerçeveler", OptikTema.DisplayCategory("Cerceve"));
+                Assert.Equal("Çerçeve", OptikTema.DisplayCategory("Cerceve"));
+                Assert.Equal("Cam", OptikTema.DisplayCategory("Gozluk Cami"));
+                Assert.Equal("Güneş Gözlüğü", OptikTema.DisplayCategory("Gunes Gozlugu"));
                 var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
                 try
                 {

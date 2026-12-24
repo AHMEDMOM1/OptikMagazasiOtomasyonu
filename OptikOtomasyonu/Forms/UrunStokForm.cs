@@ -80,7 +80,7 @@ namespace OptikOtomasyonu.Forms
 
             var header = StitchTemaYonetici.UstBaslikOlustur(
                 "Ürün ve Stok Yönetimi",
-                "Çerçeve, numaralı cam ve güneş gözlüğü envanteri ile kritik stok takibi",
+                "Çerçeve, cam ve güneş gözlüğü envanteri ile kritik stok takibi",
                 btnPdf, btnYenile);
             header.Dock = DockStyle.Fill;
             root.Controls.Add(header, 0, 0);
@@ -370,14 +370,14 @@ namespace OptikOtomasyonu.Forms
             var genislikler = new (string Alan, int Genislik, bool Saga)[]
             {
                 ("Barkod", 90, false),
-                ("Kategori", 112, false),
+                ("Kategori", 104, false),
                 ("Marka", 70, false),
                 ("Model", 104, false),
-                ("Stok", 62, true),
+                ("Stok", 56, true),
                 ("Durum", 76, false),
-                ("BirimFiyat", 94, true),
-                ("KdvDahilFiyat", 92, true),
-                ("TeknikDetaylar", 320, false),
+                ("BirimFiyat", 92, true),
+                ("KdvDahilFiyat", 90, true),
+                ("TeknikDetaylar", 342, false),
                 ("Tarih", 86, false)
             };
             foreach (var (alan, genislik, saga) in genislikler)
