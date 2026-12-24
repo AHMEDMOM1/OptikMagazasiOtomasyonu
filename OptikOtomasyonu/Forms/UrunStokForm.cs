@@ -34,8 +34,6 @@ namespace OptikOtomasyonu.Forms
         private LabelControl _kpiKritik;
         private LabelControl _kpiDeger;
         private Label _altOzetEtiketi;
-        private YuvarlakKartPanel _mukerrerBanner;
-        private Label _mukerrerMetni;
         private List<OptikUrun> _tumUrunler = new();
         private List<OptikUrun> _filtrelenmisUrunler = new();
         private string _aktifKategori = "Tumu";
@@ -242,31 +240,6 @@ namespace OptikOtomasyonu.Forms
                 }
             };
 
-            _mukerrerBanner = new YuvarlakKartPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 40,
-                Visible = false,
-                KoseYaricapi = 10,
-                YuzeyRengi = Color.FromArgb(254, 243, 199),
-                KenarlikRengi = Color.FromArgb(252, 211, 77),
-                GolgeGoster = false,
-                Padding = new Padding(14, 0, 14, 0),
-                Margin = new Padding(0, 0, 0, 10)
-            };
-            _mukerrerMetni = new Label
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font("Segoe UI", 8.9F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(146, 64, 14),
-                TextAlign = ContentAlignment.MiddleLeft,
-                BackColor = Color.Transparent,
-                UseMnemonic = false
-            };
-            _mukerrerBanner.Controls.Add(_mukerrerMetni);
-            var mukerrerBosluk = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = StitchTemaYonetici.KartBeyaz, Visible = false };
-            _mukerrerBanner.VisibleChanged += (_, _) => mukerrerBosluk.Visible = _mukerrerBanner.Visible;
-
             var altOzet = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = StitchTemaYonetici.KartBeyaz, Padding = new Padding(4, 6, 4, 0) };
             _altOzetEtiketi = new Label
             {
@@ -282,8 +255,6 @@ namespace OptikOtomasyonu.Forms
             var tabloCerceve = StitchTemaYonetici.YuvarlakTabloKapsayiciOlustur(gcUrunler, 11);
             tabloKart.Controls.Add(tabloCerceve);
             tabloKart.Controls.Add(altOzet);
-            tabloKart.Controls.Add(mukerrerBosluk);
-            tabloKart.Controls.Add(_mukerrerBanner);
             tabloKart.Controls.Add(filtreBar);
             root.Controls.Add(tabloKart, 0, 3);
 
@@ -346,18 +317,6 @@ namespace OptikOtomasyonu.Forms
                 _kpiKritik.Text = tukenen > 0 ? $"{kritik} ({tukenen} tükendi)" : kritik.ToString();
                 _kpiDeger.Text = OptikTema.FormatMoney(_tumUrunler.Sum(u => u.BirimFiyat * u.StokAdedi));
 
-                var mukerrerler = _urunServis.MukerrerGruplariGetir();
-                if (mukerrerler.Count > 0)
-                {
-                    string ozet = string.Join(", ", mukerrerler.Select(g => $"{g[0].Marka} {g[0].ModelAdi} ({g.Count} kayıt)"));
-                    _mukerrerMetni.Text = $"⚠  Mükerrer ürün tespit edildi: {ozet}. Stokları tek kayıtta tutmak için mevcut üründe \"Stok Güncelle\" kullanın.";
-                    _mukerrerBanner.Visible = true;
-                }
-                else
-                {
-                    _mukerrerBanner.Visible = false;
-                }
-
                 TabloyuFiltrele();
             }
             catch (Exception ex)
@@ -410,15 +369,15 @@ namespace OptikOtomasyonu.Forms
             if (gvUrunler.Columns["Id"] != null) gvUrunler.Columns["Id"].Visible = false;
             var genislikler = new (string Alan, int Genislik, bool Saga)[]
             {
-                ("Barkod", 96, false),
-                ("Kategori", 116, false),
-                ("Marka", 74, false),
-                ("Model", 110, false),
-                ("Stok", 64, true),
-                ("Durum", 72, false),
-                ("BirimFiyat", 96, true),
-                ("KdvDahilFiyat", 94, true),
-                ("TeknikDetaylar", 282, false),
+                ("Barkod", 90, false),
+                ("Kategori", 112, false),
+                ("Marka", 70, false),
+                ("Model", 104, false),
+                ("Stok", 62, true),
+                ("Durum", 76, false),
+                ("BirimFiyat", 94, true),
+                ("KdvDahilFiyat", 92, true),
+                ("TeknikDetaylar", 320, false),
                 ("Tarih", 86, false)
             };
             foreach (var (alan, genislik, saga) in genislikler)

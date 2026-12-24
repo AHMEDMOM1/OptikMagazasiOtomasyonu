@@ -61,7 +61,7 @@ public static class OptikTema
     public static string ProductDetails(OptikUrun product) => product switch
     {
         CerceveUrunu frame => $"Malzeme: {DisplayMaterial(frame.MalzemeTipi)} | Yüz uyumu: {DisplayFaceShape(frame.YuzTipiUyumu)} | Ekartman: {frame.EkartmanOlcusu} mm",
-        GozlukCamiUrunu lens => $"Cam indeksi: {lens.CamIndeksi:N2} | Mavi ışık filtresi: {YesNo(lens.MaviIsikFiltreli)} | Antirefle: {YesNo(lens.AntirefleKaplama)}",
+        GozlukCamiUrunu lens => $"İndeks: {lens.CamIndeksi:N2} | Mavi ışık: {YesNo(lens.MaviIsikFiltreli)} | Antirefle: {YesNo(lens.AntirefleKaplama)}",
         GunesGozluguUrunu sunglasses => $"Polarize: {YesNo(sunglasses.PolarizeMi)} | UV koruması: {sunglasses.UvKorumaSeviyesi}",
         _ => product.TeknikDetayGetir()
     };

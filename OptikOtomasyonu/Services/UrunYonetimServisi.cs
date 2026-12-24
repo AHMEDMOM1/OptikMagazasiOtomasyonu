@@ -110,8 +110,21 @@ namespace OptikOtomasyonu.Services
             urun.ModelAdi = (urun.ModelAdi ?? string.Empty).Trim();
         }
 
+        private static readonly HashSet<string> GecerliKategoriler = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Cerceve",
+            "Gozluk Cami",
+            "Gunes Gozlugu"
+        };
+
         private void MukerrerKontroluYap(OptikUrun urun, int haricId)
         {
+            if (string.IsNullOrWhiteSpace(urun.KategoriAdi) || !GecerliKategoriler.Contains(urun.KategoriAdi.Trim()))
+            {
+                throw new GecersizVeriException(
+                    "Geçersiz kategori. Yalnızca Çerçeve, Numaralı Cam veya Güneş Gözlüğü eklenebilir.");
+            }
+
             var mevcutlar = _db.Urunler.AsNoTracking().Where(u => u.Id != haricId).ToList();
 
             var ayniBarkod = mevcutlar.FirstOrDefault(u =>
@@ -147,9 +160,11 @@ namespace OptikOtomasyonu.Services
                     throw new GecersizVeriException("Silinecek ürün bulunamadı.");
 
                 // İlişkisel bütünlük kontrolü: Satış yapılmış ürün silinemez
-                bool satisVarMi = _db.SatisKalemleri.Any(sk => sk.OptikUrunId == id);
-                if (satisVarMi)
-                    throw new GecersizVeriException("Satış geçmişi bulunan bir ürün silinemez. Satışı durdurmak için stoğu 0 olarak güncelleyin.");
+                int satisSatirSayisi = _db.SatisKalemleri.Count(sk => sk.OptikUrunId == id);
+                if (satisSatirSayisi > 0)
+                    throw new GecersizVeriException(
+                        $"Bu ürün {satisSatirSayisi} satış kaydında kullanıldığı için silinemez. " +
+                        "Geçmiş fatura ve ciro raporlarının bozulmaması için stoğu 0 yaparak satışa kapatabilirsiniz.");
 
                 _db.Urunler.Remove(urun);
                 _db.SaveChanges();
