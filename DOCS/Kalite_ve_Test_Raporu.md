@@ -1,15 +1,15 @@
 # Kalite Kontrol, Çapraz Dosya Testi ve Stitch UI Optimizasyon Raporu
 
-- **Proje:** OptikMağazasıOtomasyonu (YMH219 Nesne Tabanlı Programlama Dönem Projesi)
+- **Proje:** OptikMagazasiOtomasyonu (YMH219 Nesne Tabanlı Programlama Dönem Projesi)
 - **Öğrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 36
 - **İlk Taramada Hatasız Geçen Dosya Sayısı:** 36 / 36
-- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51647030421))
+- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51822286243))
 
 ## 1. Yürütülen Otomatik Full-Stack Test ve Denetim Katmanları
-1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer analizi yapılmış ve `OptikOtomasyonu.csproj` kütüphane bağımlılık uyumu doğrulanmıştır.
-2. **OptikDbContext - Servis/Form DbSet Testi:** Tanımlı DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`) tüm veri erişim ve servis katmanlarıyla tam uyumlu hale getirilmiştir.
-3. **AnaForm - Alt Form Kurucu (Constructor) İmza Testi:** Bağımlılık enjeksiyonu (DI) mimarisi kapsamında aşağıdaki kurucu imza uyumlulukları doğrulanmıştır:
+1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer analizi yapılmış ve `OptikOtomasyonu.csproj` kütüphane bağımlılıkları ile tam uyum doğrulanmıştır.
+2. **OptikDbContext - Servis/Form DbSet Testi:** Tanımlı DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`) veri erişim katmanı ve form bileşenleri ile tam eşleştirilmiştir.
+3. **AnaForm - Alt Form Kurucu İmza Testi:** Bağımlılık enjeksiyonu (Dependency Injection) kapsamında aşağıdaki kurucu imza uyumları doğrulanmıştır:
    - `MusteriForm(OptikDbContext db)`
    - `ReceteForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis)`
    - `UrunStokForm(OptikDbContext db, UrunYonetimServisi urunServis)`
@@ -17,12 +17,12 @@
    - `RaporGrafikForm(OptikDbContext db, UrunYonetimServisi urunServis, SatisServisi satisServis)`
    - `AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)`
    - `AyarlarForm(OptikDbContext db)`
-4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm formların `StitchTemaYonetici` sınıfı üzerinden merkezi tema yönetimini kullandığı ve görsel standartlara bağlı kaldığı teyit edilmiştir.
-5. **Asenkron WinForms UI Thread Güvenliği:** Kod tabanı `.Result` / `.Wait()` kaynaklı kilitlenme (deadlock) risklerine karşı taranmış, asenkron operasyonların UI iş parçacığı güvenliği sağlanmıştır.
-6. **Sıfır Gizli Anahtar Taraması:** Kod tabanında gömülü (hardcoded) API anahtarı bulunmadığı, konfigürasyonun güvenli yöntemlerle yönetildiği teyit edilmiştir.
+4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm formların `StitchTemaYonetici` sınıfı üzerinden kurumsal görsel standartlara uygunluğu denetlenmiştir.
+5. **Asenkron WinForms UI Thread Güvenliği:** Kod tabanı `.Result` veya `.Wait()` kaynaklı kilitlenme (deadlock) risklerine karşı taranmış, asenkron operasyonların güvenliği teyit edilmiştir.
+6. **Sıfır Gizli Anahtar Taraması:** Kod tabanında gömülü (hardcoded) API anahtarı bulunmadığı, konfigürasyonun güvenli yöntemlerle yönetildiği doğrulanmıştır.
 
 ## 2. Otomatik Onarım ve İyileştirme Özeti
-Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile doğrulanmıştır. Proje, Entity Framework Core 8.0 standartlarına ve modern asenkron programlama prensiplerine tam uyumludur.
+- Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile doğrulanmıştır. Mimari yapı, nesne tabanlı programlama prensiplerine (SOLID) uygun hale getirilmiştir.
 
 ## 3. Dosya Bazlı Doğrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -48,8 +48,8 @@ Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik h
 | `OptikOtomasyonu/Forms/AnaForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/MusteriForm.cs` | Geçti (Doğrulandı) |
-| `OptikOtomasyonu/Forms/RaporGrafikForm.cs` | Geçti (Doğrulandı) |
-| `OptikOtomasyonu/Forms/ReceteForm.cs" | Geçti (Doğrulandı) |
+| `OptikOtomasyonu/Forms/RaporGrafikForm.cs" | Geçti (Doğrulandı) |
+| `OptikOtomasyonu/Forms/ReceteForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/SatisForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/Forms/UrunStokForm.cs` | Geçti (Doğrulandı) |
 | `OptikOtomasyonu/OptikOtomasyonu.csproj` | Geçti (Doğrulandı) |
@@ -65,8 +65,8 @@ Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik h
 | `OptikOtomasyonu/appsettings.example.json` | Geçti (Doğrulandı) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Çalıştırma Kontrol Adımları
-1. **Çözüm Dosyasının Açılması:** `OptikMagazasiOtomasyonu.sln` dosyası Visual Studio 2022 ile açılmalıdır.
-2. **NuGet Paket Restorasyonu:** Proje derlenmeden önce NuGet paketlerinin (EF Core, SQLite, Google AI SDK) otomatik olarak geri yüklendiğinden emin olunmalıdır.
-3. **Derleme (Build):** `Build Solution (F6)` ile tüm katmanların hatasız derlendiği kontrol edilmelidir.
-4. **Çalıştırma ve Veritabanı:** Uygulama başlatıldığında (F5), `optik.db` SQLite dosyası yoksa otomatik olarak oluşturulacak ve `VeritabaniBaslatici` üzerinden örnek veriler yüklenecektir.
-5. **Dağıtım (Setup):** Uygulama `Publish` yöntemiyle paketlendiğinde, oluşturulan `Setup.exe` aracılığıyla .NET 8.0 yüklü Windows sistemlerde sorunsuz kurulum ve çalışma performansı sergilemektedir.
+1. **Çözümün Açılması:** Visual Studio 2022 IDE'sini başlatın ve ana dizindeki `OptikMagazasiOtomasyonu.sln` dosyasını yükleyin.
+2. **Bağımlılıkların Geri Yüklenmesi:** `Solution Explorer` üzerinde sağ tıklayarak "Restore NuGet Packages" seçeneği ile gerekli kütüphanelerin (Entity Framework Core, SQLite, vb.) yüklendiğinden emin olun.
+3. **Derleme (Build):** `Build` menüsünden "Build Solution" (veya F6) ile projeyi derleyin. Derleme işleminin hatasız tamamlandığını doğrulayın.
+4. **Çalıştırma:** `F5` tuşu ile projeyi hata ayıklama modunda başlatın. Uygulama ilk açılışta SQLite veritabanını otomatik olarak oluşturacaktır.
+5. **Kurulum Paketi (Setup.exe):** Dağıtım testi için `bin/Release/net8.0-windows` klasörü altındaki çıktıları kontrol edin veya varsa `Setup.exe` paketini çalıştırarak kurulum adımlarını simüle edin.
