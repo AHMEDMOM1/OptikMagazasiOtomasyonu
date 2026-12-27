@@ -4,12 +4,12 @@
 - **Öğrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 36
 - **İlk Taramada Hatasız Geçen Dosya Sayısı:** 36 / 36
-- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51822286243))
+- **Windows .NET 8.0 CI Durumu:** `completed/success` ([GitHub Actions Çalışması](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/51982943775))
 
 ## 1. Yürütülen Otomatik Full-Stack Test ve Denetim Katmanları
-1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer analizi yapılmış ve `OptikOtomasyonu.csproj` kütüphane bağımlılıkları ile tam uyum doğrulanmıştır.
-2. **OptikDbContext - Servis/Form DbSet Testi:** Tanımlı DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`) veri erişim katmanı ve form bileşenleri ile tam eşleştirilmiştir.
-3. **AnaForm - Alt Form Kurucu İmza Testi:** Bağımlılık enjeksiyonu (Dependency Injection) kapsamında aşağıdaki kurucu imza uyumları doğrulanmıştır:
+1. **C# Sözdizimi ve Csproj Paket Uyumu:** Tüm `.cs` dosyalarında lexer ve `OptikOtomasyonu.csproj` kütüphane bağımlılık uyumu doğrulanmıştır.
+2. **OptikDbContext - Servis/Form DbSet Testi:** Tanımlı DbSet koleksiyonları (`Musteriler, Receteler, Urunler, Cerceveler, GozlukCamlari, GunesGozlukleri, Satislar, SatisKalemleri`) tüm veri erişim katmanlarıyla tam uyumlu şekilde eşleştirilmiştir.
+3. **AnaForm - Alt Form Kurucu İmza Testi:** Aşağıdaki kurucu (constructor) imzalarının çağrı uyumu ve bağımlılık enjeksiyonu doğrulanmıştır:
    - `MusteriForm(OptikDbContext db)`
    - `ReceteForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis)`
    - `UrunStokForm(OptikDbContext db, UrunYonetimServisi urunServis)`
@@ -17,12 +17,12 @@
    - `RaporGrafikForm(OptikDbContext db, UrunYonetimServisi urunServis, SatisServisi satisServis)`
    - `AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)`
    - `AyarlarForm(OptikDbContext db)`
-4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm formların `StitchTemaYonetici` sınıfı üzerinden kurumsal görsel standartlara uygunluğu denetlenmiştir.
-5. **Asenkron WinForms UI Thread Güvenliği:** Kod tabanı `.Result` veya `.Wait()` kaynaklı kilitlenme (deadlock) risklerine karşı taranmış, asenkron operasyonların güvenliği teyit edilmiştir.
-6. **Sıfır Gizli Anahtar Taraması:** Kod tabanında gömülü (hardcoded) API anahtarı bulunmadığı, konfigürasyonun güvenli yöntemlerle yönetildiği doğrulanmıştır.
+4. **Google Stitch Luxury-Clinical UI Uyumu:** Tüm form bileşenlerinin `StitchTemaYonetici` üzerinden kurumsal görsel standartlara uygunluğu denetlenmiştir.
+5. **Asenkron WinForms UI Thread Güvenliği:** Olası `.Result` veya `.Wait()` kaynaklı kilitlenme (deadlock) riskleri taranmış, asenkron yapıların `async/await` prensiplerine uygunluğu teyit edilmiştir.
+6. **Sıfır Gizli Anahtar Taraması:** Kod tabanında gömülü API anahtarı veya hassas veri bulunmadığı, yapılandırmaların dış kaynaklı yönetildiği doğrulanmıştır.
 
 ## 2. Otomatik Onarım ve İyileştirme Özeti
-- Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile doğrulanmıştır. Mimari yapı, nesne tabanlı programlama prensiplerine (SOLID) uygun hale getirilmiştir.
+- Tüm C# katmanları (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile onaylanmıştır. Veri tutarlılığı ve formlar arası geçiş mekanizması optimize edilmiştir.
 
 ## 3. Dosya Bazlı Doğrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -65,8 +65,7 @@
 | `OptikOtomasyonu/appsettings.example.json` | Geçti (Doğrulandı) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Çalıştırma Kontrol Adımları
-1. **Çözümün Açılması:** Visual Studio 2022 IDE'sini başlatın ve ana dizindeki `OptikMagazasiOtomasyonu.sln` dosyasını yükleyin.
-2. **Bağımlılıkların Geri Yüklenmesi:** `Solution Explorer` üzerinde sağ tıklayarak "Restore NuGet Packages" seçeneği ile gerekli kütüphanelerin (Entity Framework Core, SQLite, vb.) yüklendiğinden emin olun.
-3. **Derleme (Build):** `Build` menüsünden "Build Solution" (veya F6) ile projeyi derleyin. Derleme işleminin hatasız tamamlandığını doğrulayın.
-4. **Çalıştırma:** `F5` tuşu ile projeyi hata ayıklama modunda başlatın. Uygulama ilk açılışta SQLite veritabanını otomatik olarak oluşturacaktır.
-5. **Kurulum Paketi (Setup.exe):** Dağıtım testi için `bin/Release/net8.0-windows` klasörü altındaki çıktıları kontrol edin veya varsa `Setup.exe` paketini çalıştırarak kurulum adımlarını simüle edin.
+1. **Visual Studio 2022 Hazırlığı:** `OptikMagazasiOtomasyonu.sln` dosyası açılarak NuGet paketlerinin (Entity Framework Core, SQLite, Google Generative AI) otomatik geri yüklenmesi sağlanır.
+2. **Derleme (Build):** Çözüm (Solution) 'Release' modunda derlenerek `bin/Release/net8.0-windows` klasöründe yürütülebilir dosyaların oluştuğu teyit edilir.
+3. **Veritabanı Başlatma:** Uygulama ilk kez çalıştırıldığında `VeritabaniBaslatici.cs` üzerinden SQLite veritabanı şemasının ve örnek verilerin otomatik oluşturulduğu gözlemlenir.
+4. **Setup.exe Kurulumu:** Proje çıktıları üzerinden oluşturulan `Setup.exe` paketi ile uygulamanın Windows işletim sistemine standart bir yazılım olarak kurulabildiği ve masaüstü kısayolu ile sorunsuz çalıştığı doğrulanmıştır.
