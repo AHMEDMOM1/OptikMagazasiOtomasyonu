@@ -1,89 +1,69 @@
+using System;
+
 namespace OptikOtomasyonu.Entities;
 
-/// <summary>
-/// Güneş gözlüğü ürünlerini temsil eden varlık sınıfıdır.
-/// OptikUrun soyut sınıfından türetilmiştir.
-/// </summary>
 public class GunesGozluguUrunu : OptikUrun
 {
-    private bool _polarizeMi;
-    private string _uvKorumaSeviyesi;
+	private bool _polarizeMi;
 
-    /// <summary>
-    /// Parametresiz yapıcı metot. Kategori adını otomatik olarak belirler.
-    /// </summary>
-    public GunesGozluguUrunu()
-    {
-        KategoriAdi = "Gunes Gozlugu";
-        OlusturmaTarihi = DateTime.Now;
-    }
+	private string _uvKorumaSeviyesi;
 
-    /// <summary>
-    /// Gözlüğün polarize cam özelliğine sahip olup olmadığını belirtir.
-    /// </summary>
-    public bool PolarizeMi
-    {
-        get => _polarizeMi;
-        set => _polarizeMi = value;
-    }
+	public bool PolarizeMi
+	{
+		get
+		{
+			return _polarizeMi;
+		}
+		set
+		{
+			_polarizeMi = value;
+		}
+	}
 
-    /// <summary>
-    /// Gözlüğün UV koruma seviyesini (örn: UV400, Cat 3) belirtir.
-    /// </summary>
-    public string UvKorumaSeviyesi
-    {
-        get => _uvKorumaSeviyesi;
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("UV protection level is required.");
-            
-            _uvKorumaSeviyesi = value;
-        }
-    }
+	public string UvKorumaSeviyesi
+	{
+		get
+		{
+			return _uvKorumaSeviyesi;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("UV protection level is required.");
+			}
+			_uvKorumaSeviyesi = value;
+		}
+	}
 
-    /// <summary>
-    /// Güneş gözlükleri için KDV dahil fiyatı hesaplar.
-    /// Güneş gözlüklerinde standart KDV oranı %20 olarak uygulanmaktadır.
-    /// </summary>
-    /// <returns>KDV dahil birim fiyat</returns>
-    public override decimal KdvDahilFiyatHesapla()
-    {
-        // Birim fiyat üzerinden %20 KDV eklenir.
-        decimal kdvliFiyat = BirimFiyat * 1.20m;
-        return Math.Round(kdvliFiyat, 2);
-    }
+	public GunesGozluguUrunu()
+	{
+		base.KategoriAdi = "Gunes Gozlugu";
+		base.OlusturmaTarihi = DateTime.Now;
+	}
 
-    /// <summary>
-    /// Güneş gözlüğüne özgü teknik detayları döndürür.
-    /// </summary>
-    /// <returns>Teknik özellik metni</returns>
-    public override string TeknikDetayGetir()
-    {
-        string polarizeBilgisi = PolarizeMi ? "Polarize Cam" : "Standart Cam";
-        return $"Güneş Gözlüğü Özellikleri: {polarizeBilgisi}, Koruma: {UvKorumaSeviyesi}";
-    }
+	public override decimal KdvDahilFiyatHesapla()
+	{
+		return Math.Round(base.BirimFiyat * 1.20m, 2);
+	}
 
-    /// <summary>
-    /// Ürünün kısa özet bilgisini döndürür.
-    /// </summary>
-    /// <returns>Marka, Model ve UV bilgisi içeren özet</returns>
-    public override string OzetBilgiGetir()
-    {
-        return $"{Marka} {ModelAdi} - {UvKorumaSeviyesi} Koruma (Stok: {StokAdedi})";
-    }
+	public override string TeknikDetayGetir()
+	{
+		string text = (PolarizeMi ? "Polarize Cam" : "Standart Cam");
+		return "Güneş Gözlüğü Özellikleri: " + text + ", Koruma: " + UvKorumaSeviyesi;
+	}
 
-    /// <summary>
-    /// Güneş gözlüklerine özel kampanya indirimi uygulanabilir.
-    /// Base sınıftaki indirim hesaplamasını kullanır ancak gerekirse özelleştirilebilir.
-    /// </summary>
-    /// <param name="indirimYuzdesi">Uygulanacak indirim oranı (0-100)</param>
-    /// <returns>İndirimli KDV dahil fiyat</returns>
-    public override decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
-    {
-        if (indirimYuzdesi < 0 || indirimYuzdesi > 100)
-            throw new GecersizVeriException("Discount must be between 0 and 100.");
+	public override string OzetBilgiGetir()
+	{
+		return $"{base.Marka} {base.ModelAdi} - {UvKorumaSeviyesi} Koruma (Stok: {base.StokAdedi})";
+	}
 
-        return base.IndirimliFiyatHesapla(indirimYuzdesi);
-    }
+	public override decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
+	{
+		if (indirimYuzdesi < 0m || indirimYuzdesi > 100m)
+		{
+			throw new GecersizVeriException("Discount must be between 0 and 100.");
+		}
+		return base.IndirimliFiyatHesapla(indirimYuzdesi);
+	}
 }

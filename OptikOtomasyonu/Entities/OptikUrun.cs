@@ -1,102 +1,120 @@
 using System;
 
-namespace OptikOtomasyonu.Entities
+namespace OptikOtomasyonu.Entities;
+
+public abstract class OptikUrun : IKayitVarligi, IFiyatHesaplanabilir
 {
-    /// <summary>
-    /// Optik mağazasındaki tüm ürünlerin temel özelliklerini içeren soyut sınıftır.
-    /// IKayitVarligi ve IFiyatHesaplanabilir arayüzlerini uygular.
-    /// </summary>
-    public abstract class OptikUrun : IKayitVarligi, IFiyatHesaplanabilir
-    {
-        // Backing fields for encapsulation and validation
-        private string _barkod;
-        private string _marka;
-        private string _modelAdi;
-        private decimal _birimFiyat;
-        private int _stokAdedi;
+	private string _barkod;
 
-        // IKayitVarligi implementation
-        public int Id { get; set; }
-        public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
+	private string _marka;
 
-        public string Barkod
-        {
-            get => _barkod;
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Barcode is required.");
-                _barkod = value;
-            }
-        }
+	private string _modelAdi;
 
-        public string Marka
-        {
-            get => _marka;
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Brand is required.");
-                _marka = value;
-            }
-        }
+	private decimal _birimFiyat;
 
-        public string ModelAdi
-        {
-            get => _modelAdi;
-            set
-            {
-                if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizVeriException("Model name is required.");
-                _modelAdi = value;
-            }
-        }
+	private int _stokAdedi;
 
-        public decimal BirimFiyat
-        {
-            get => _birimFiyat;
-            set
-            {
-                if (value < 0)
-                    throw new GecersizVeriException("Unit price cannot be negative.");
-                _birimFiyat = value;
-            }
-        }
+	public int Id { get; set; }
 
-        public int StokAdedi
-        {
-            get => _stokAdedi;
-            set
-            {
-                if (value < 0)
-                    throw new GecersizVeriException("Stock quantity cannot be negative.");
-                _stokAdedi = value;
-            }
-        }
+	public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
-        // Kategori adı sadece türetilmiş sınıflar tarafından set edilebilir (Encapsulation)
-        public string KategoriAdi { get; protected set; }
+	public string Barkod
+	{
+		get
+		{
+			return _barkod;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Barcode is required.");
+			}
+			_barkod = value;
+		}
+	}
 
-        // IFiyatHesaplanabilir - Soyut metod: Her ürün tipi kendi KDV oranını uygular
-        public abstract decimal KdvDahilFiyatHesapla();
+	public string Marka
+	{
+		get
+		{
+			return _marka;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Brand is required.");
+			}
+			_marka = value;
+		}
+	}
 
-        // Ürüne özgü teknik detayları döndüren soyut metod
-        public abstract string TeknikDetayGetir();
+	public string ModelAdi
+	{
+		get
+		{
+			return _modelAdi;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Model name is required.");
+			}
+			_modelAdi = value;
+		}
+	}
 
-        // IFiyatHesaplanabilir - Sanal metod: İndirim hesaplama mantığı geneldir, gerekirse override edilebilir
-        public virtual decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
-        {
-            if (indirimYuzdesi < 0 || indirimYuzdesi > 100)
-                throw new GecersizVeriException("Discount must be between 0 and 100.");
+	public decimal BirimFiyat
+	{
+		get
+		{
+			return _birimFiyat;
+		}
+		set
+		{
+			if (value < 0m)
+			{
+				throw new GecersizVeriException("Unit price cannot be negative.");
+			}
+			_birimFiyat = value;
+		}
+	}
 
-            decimal kdvliFiyat = KdvDahilFiyatHesapla();
-            return Math.Round(kdvliFiyat * (1 - indirimYuzdesi / 100m), 2);
-        }
+	public int StokAdedi
+	{
+		get
+		{
+			return _stokAdedi;
+		}
+		set
+		{
+			if (value < 0)
+			{
+				throw new GecersizVeriException("Stock quantity cannot be negative.");
+			}
+			_stokAdedi = value;
+		}
+	}
 
-        // IKayitVarligi - Sanal metod: Ürünün temel bilgilerini özet olarak döner
-        public virtual string OzetBilgiGetir()
-        {
-            return $"[{KategoriAdi}] {Marka} {ModelAdi} - Barkod: {Barkod} - Stok: {StokAdedi}";
-        }
-    }
+	public string KategoriAdi { get; protected set; }
+
+	public abstract decimal KdvDahilFiyatHesapla();
+
+	public abstract string TeknikDetayGetir();
+
+	public virtual decimal IndirimliFiyatHesapla(decimal indirimYuzdesi)
+	{
+		if (indirimYuzdesi < 0m || indirimYuzdesi > 100m)
+		{
+			throw new GecersizVeriException("Discount must be between 0 and 100.");
+		}
+		return Math.Round(KdvDahilFiyatHesapla() * (1m - indirimYuzdesi / 100m), 2);
+	}
+
+	public virtual string OzetBilgiGetir()
+	{
+		return $"[{KategoriAdi}] {Marka} {ModelAdi} - Barkod: {Barkod} - Stok: {StokAdedi}";
+	}
 }

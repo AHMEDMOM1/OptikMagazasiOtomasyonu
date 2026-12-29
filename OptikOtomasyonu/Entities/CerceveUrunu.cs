@@ -1,91 +1,81 @@
+using System;
+
 namespace OptikOtomasyonu.Entities;
 
-/// <summary>
-/// Optik mağazasındaki gözlük çerçevesi ürünlerini temsil eden varlık sınıfı.
-/// OptikUrun sınıfından türetilmiştir ve çerçeveye özgü teknik özellikleri barındırır.
-/// </summary>
 public class CerceveUrunu : OptikUrun
 {
-    private string _malzemeTipi;
-    private string _yuzTipiUyumu;
-    private int _ekartmanOlcusu;
+	private string _malzemeTipi;
 
-    /// <summary>
-    /// CerceveUrunu sınıfı için varsayılan yapıcı metot.
-    /// TPH (Table-per-Hierarchy) yapısı için kategori adını sabitler.
-    /// </summary>
-    public CerceveUrunu()
-    {
-        KategoriAdi = "Cerceve";
-        OlusturmaTarihi = DateTime.Now;
-    }
+	private string _yuzTipiUyumu;
 
-    /// <summary>
-    /// Çerçevenin üretildiği malzeme (Örn: Titanyum, Kemik, Metal, Asetat).
-    /// </summary>
-    public string MalzemeTipi
-    {
-        get => _malzemeTipi;
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Frame material is required.");
-            _malzemeTipi = value;
-        }
-    }
+	private int _ekartmanOlcusu;
 
-    /// <summary>
-    /// Çerçevenin estetik olarak en uygun olduğu yüz şekli (Örn: Oval, Kare, Kalp).
-    /// </summary>
-    public string YuzTipiUyumu
-    {
-        get => _yuzTipiUyumu;
-        set
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                throw new GecersizVeriException("Face-shape compatibility is required.");
-            _yuzTipiUyumu = value;
-        }
-    }
+	public string MalzemeTipi
+	{
+		get
+		{
+			return _malzemeTipi;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Frame material is required.");
+			}
+			_malzemeTipi = value;
+		}
+	}
 
-    /// <summary>
-    /// Çerçevenin ekartman (cam genişliği) ölçüsü (mm).
-    /// </summary>
-    public int EkartmanOlcusu
-    {
-        get => _ekartmanOlcusu;
-        set
-        {
-            if (value <= 0)
-                throw new GecersizVeriException("Lens width must be a positive whole number.");
-            _ekartmanOlcusu = value;
-        }
-    }
+	public string YuzTipiUyumu
+	{
+		get
+		{
+			return _yuzTipiUyumu;
+		}
+		set
+		{
+			if (string.IsNullOrWhiteSpace(value))
+			{
+				throw new GecersizVeriException("Face-shape compatibility is required.");
+			}
+			_yuzTipiUyumu = value;
+		}
+	}
 
-    /// <summary>
-    /// Çerçeve ürünleri için %20 KDV oranı uygulanarak hesaplama yapılır.
-    /// </summary>
-    /// <returns>KDV dahil birim fiyat.</returns>
-    public override decimal KdvDahilFiyatHesapla()
-    {
-        // Genel KDV oranı %20 olarak baz alınmıştır.
-        const decimal kdvOrani = 1.20m;
-        return Math.Round(BirimFiyat * kdvOrani, 2);
-    }
+	public int EkartmanOlcusu
+	{
+		get
+		{
+			return _ekartmanOlcusu;
+		}
+		set
+		{
+			if (value <= 0)
+			{
+				throw new GecersizVeriException("Lens width must be a positive whole number.");
+			}
+			_ekartmanOlcusu = value;
+		}
+	}
 
-    /// <summary>
-    /// Çerçeveye özgü teknik detayları formatlı bir metin olarak döndürür.
-    /// </summary>
-    public override string TeknikDetayGetir()
-    {
-        return $"Malzeme: {MalzemeTipi} | Yüz Uyumu: {YuzTipiUyumu} | Ekartman: {EkartmanOlcusu}mm";
-    }
+	public CerceveUrunu()
+	{
+		base.KategoriAdi = "Cerceve";
+		base.OlusturmaTarihi = DateTime.Now;
+	}
 
-    /// <summary>
-    /// Ürünün temel bilgilerini ve stok durumunu içeren özet bilgiyi döndürür.
-    /// </summary>
-    public override string OzetBilgiGetir()
-    {
-        return $"{Marka} {ModelAdi} [{MalzemeTipi}] - Stok: {StokAdedi} Adet";
-    }
+	public override decimal KdvDahilFiyatHesapla()
+	{
+		return Math.Round(base.BirimFiyat * 1.20m, 2);
+	}
+
+	public override string TeknikDetayGetir()
+	{
+		return $"Malzeme: {MalzemeTipi} | Yüz Uyumu: {YuzTipiUyumu} | Ekartman: {EkartmanOlcusu}mm";
+	}
+
+	public override string OzetBilgiGetir()
+	{
+		return $"{base.Marka} {base.ModelAdi} [{MalzemeTipi}] - Stok: {base.StokAdedi} Adet";
+	}
 }
