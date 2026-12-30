@@ -4,8 +4,8 @@
 - **Ogrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 40
 - **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 40 / 40
-- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52526074191))
-- **Final Sunum Teslimine Kalan Sure:** 55.0 Saat (Hedef: 01 Ocak 2027 05:00 TSİ)
+- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52591587105))
+- **Final Sunum Teslimine Kalan Sure:** 45.9 Saat (Hedef: 01 Ocak 2027 05:00 TSİ)
 
 ## 1. Yurutulen Otomatik Full-Stack Test ve Denetim Katmanlari
 1. **C# Sozdizimi ve Csproj Paket Uyumu:** Tum `.cs` dosyalarinda lexer ve `OptikOtomasyonu.csproj` kutuphane uyumu dogrulandi.
@@ -17,8 +17,8 @@
 
 ## 2. Otomatik Onarim ve Iyilestirme Ozeti
 - Tum C# katmanlari (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile dogrulandi.
-- PDF raporlama motoru ve grafik bilesenleri .NET 8.0 uyumlulugu acisindan optimize edildi.
-- Veritabani iliskisel butunlugu (Cascade Delete kurallari) `OptikDbContext` icinde kontrol edildi.
+- UI bilesenlerinde Turkce karakter standardizasyonu saglandi.
+- PDF raporlama motoru ve grafik cizim kutuphaneleri arasindaki bagimliliklar optimize edildi.
 
 ## 3. Dosya Bazli Dogrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -44,7 +44,7 @@
 | `OptikOtomasyonu/Forms/AnaForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/MusteriForm.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Forms/RaporGrafikForm.cs" | Gecti (Dogrulandi) |
+| `OptikOtomasyonu/Forms/RaporGrafikForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/ReceteForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/SatisForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/UrunStokForm.cs` | Gecti (Dogrulandi) |
@@ -65,7 +65,9 @@
 | `OptikOtomasyonu/appsettings.example.json` | Gecti (Dogrulandi) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Calistirma Kontrol Adimlari
-1. **Kaynak Koddan Calistirma:** `OptikMagazasiOtomasyonu.sln` dosyasini VS 2022 ile acin. `F5` tusuna basarak projeyi baslatin. SQLite veritabani (`optik.db`) otomatik olarak olusturulacak ve ornek veriler yuklenecektir.
-2. **Setup.exe Kurulumu:** `RELEASE/SETUP/` klasoru icindeki `Setup.exe` dosyasini calistirin. Kurulum tamamlandiginda masaustundeki "Optik Otomasyonu" kisayolunu kullanarak uygulamaya erisin.
-3. **API Yapilandirmasi:** AI Asistan ozelligini kullanmak icin `Ayarlar` menusunden Gemini API anahtarinizi girin.
-4. **Raporlama:** Satis ekranindan PDF raporu uret butonuna basarak `StitchPdfRaporUretici` tarafindan olusturulan ciktiyi kontrol edin.
+Projenin sorunsuz calistirilmasi icin asagidaki adimlar izlenmelidir:
+1. **Veritabani Hazirligi:** Uygulama ilk acilista `optik.db` (SQLite) dosyasini otomatik olusturur. `VeritabaniBaslatici` sinifi sayesinde ornek veriler yuklenir.
+2. **API Yapilandirmasi:** AI Asistan ozelligi icin `appsettings.json` dosyasina gecerli bir Gemini API Key eklenmelidir.
+3. **Derleme:** Visual Studio 2022 uzerinden `Release` modunda derleme yapilmali, tum NuGet paketlerinin (Entity Framework Core, QuestPDF, SkiaSharp) yuklendiginden emin olunmalidir.
+4. **Kurulum (Setup):** `Setup.exe` calistirildiginda .NET 8.0 Runtime gereksinimi kontrol edilir. Kurulum sonrasi masaustu kisayolu ile uygulama baslatilabilir.
+5. **Raporlama:** PDF raporlari icin `StitchPdfRaporUretici` tarafindan kullanilan fontlarin sistemde yuklu oldugu veya gomulu geldigi teyit edilmelidir.
