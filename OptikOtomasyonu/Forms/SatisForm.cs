@@ -15,7 +15,7 @@ using OptikOtomasyonu.UI;
 namespace OptikOtomasyonu.Forms;
 
 // XtraForm'dan kalıtım alır; kullanıcı etkileşimini yönetir, satış iş kurallarını servise devreder.
-public class SatisForm : XtraForm
+public partial class SatisForm : XtraForm
 {
     private readonly OptikDbContext _db;
     private readonly SatisServisi _satisServis;
@@ -37,6 +37,11 @@ public class SatisForm : XtraForm
 
     private List<OptikUrun> _urunler = new();
     private bool _islemSuruyor;
+
+    public SatisForm()
+    {
+        InitializeComponent();
+    }
 
     // Bağımlılıklar dışarıdan alınır; paylaşılan DbContext'in yaşam süresini bu form yönetmez.
     public SatisForm(OptikDbContext db, SatisServisi satisServis)

@@ -12,12 +12,17 @@ namespace OptikOtomasyonu.Forms
     /// <summary>
     /// Google Stitch yuvarlak kart ve rozet tasarımına sahip Ayarlar ekranı.
     /// </summary>
-    public class AyarlarForm : XtraForm
+    public partial class AyarlarForm : XtraForm
     {
         private readonly OptikDbContext _db;
         private YuvarlakRozet _veritabaniDurumRozeti;
         private readonly Label[] _tabloSayilari = new Label[5];
         private SimpleButton _yenileButton;
+
+        public AyarlarForm()
+        {
+            InitializeComponent();
+        }
 
         public AyarlarForm(OptikDbContext db)
         {

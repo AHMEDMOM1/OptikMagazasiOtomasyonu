@@ -15,7 +15,7 @@ using OptikOtomasyonu.UI;
 namespace OptikOtomasyonu.Forms;
 
 // XtraForm'dan kalıtım alır; reçete ekranının kontrollerini ve olaylarını kapsüller.
-public class ReceteForm : XtraForm
+public partial class ReceteForm : XtraForm
 {
     private const string OneriAciklamasi =
         "Yapay zekâ önerileri bilgilendirme amaçlıdır; hekim değerlendirmesinin yerine geçmez.";
@@ -54,6 +54,11 @@ public class ReceteForm : XtraForm
     private bool _yukleniyor;
     private bool _aiCalisiyor;
     private long _formSurumu;
+
+    public ReceteForm()
+    {
+        InitializeComponent();
+    }
 
     // Bağımlılıklar dışarıdan verilir; paylaşılan DbContext'in yaşam süresini bu form yönetmez.
     public ReceteForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis)

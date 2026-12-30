@@ -22,7 +22,7 @@ namespace OptikOtomasyonu.Forms
     /// Google Stitch Luxury-Clinical tasarımına birebir uyumlu, tek pencereli (Single-Window)
     /// ana çalışma alanı kabuğu. Sol menüdeki her ekran pop-up açmadan doğrudan gömülür.
     /// </summary>
-    public class AnaForm : XtraForm
+    public partial class AnaForm : XtraForm
     {
         private const int KritikStokEsigi = 5;
         private static readonly Color SidebarArkaPlan = Color.FromArgb(28, 35, 41);     // #1C2329 (Stitch dark slate)
@@ -60,8 +60,35 @@ namespace OptikOtomasyonu.Forms
         private XtraForm _aktifGomuluForm;
         private Control _aktifOzelGorunum;
 
-        public AnaForm() : this(new OptikDbContext(), dbDisposible: true)
+        public AnaForm()
         {
+            InitializeComponent();
+            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                return;
+
+            _db = new OptikDbContext();
+            _dbDisposible = true;
+            _urunServis = new UrunYonetimServisi(_db);
+            _satisServis = new SatisServisi(_db);
+            _aiServis = new GeminiOptikAsistanServisi();
+
+            Controls.Clear();
+            InitializeUi();
+
+            try
+            {
+                VeritabaniBaslatici.BaslatVeOrnekVeriEkle(_db);
+                VerileriYenile();
+            }
+            catch (Exception ex)
+            {
+                StitchMesajKutusu.Show(
+                    this,
+                    "Veritabanı başlatılamadı. Uygulama sınırlı verilerle açıldı.\n" + ex.Message,
+                    "Başlangıç hatası",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
         }
 
         public AnaForm(OptikDbContext db, bool dbDisposible = false)

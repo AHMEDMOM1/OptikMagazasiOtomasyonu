@@ -16,7 +16,7 @@ namespace OptikOtomasyonu.Forms
     /// Google Stitch 2 sütunlu yuvarlak kart tasarımına sahip Yapay Zekâ Optik Asistanı ekranı.
     /// Reçete analizi ve mağaza verileri üzerine AI tabanlı danışmanlık sağlar.
     /// </summary>
-    public class AiAsistanForm : XtraForm
+    public partial class AiAsistanForm : XtraForm
     {
         private readonly OptikDbContext _db;
         private readonly GeminiOptikAsistanServisi _aiServis;
@@ -28,6 +28,11 @@ namespace OptikOtomasyonu.Forms
         private SimpleButton btnOneriGetir;
         private SimpleButton btnSoruSor;
         private LabelControl lblDurum;
+
+        public AiAsistanForm()
+        {
+            InitializeComponent();
+        }
 
         public AiAsistanForm(OptikDbContext db, GeminiOptikAsistanServisi aiServis, SatisServisi satisServis)
         {

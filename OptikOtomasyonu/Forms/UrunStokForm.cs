@@ -19,7 +19,7 @@ namespace OptikOtomasyonu.Forms
     /// <summary>
     /// Ürün ve Stok Yönetimi Formu (Google Stitch Luxury-Clinical Tasarımı).
     /// </summary>
-    public class UrunStokForm : XtraForm
+    public partial class UrunStokForm : XtraForm
     {
         private const int KritikStokEsigi = 5;
 
@@ -38,6 +38,11 @@ namespace OptikOtomasyonu.Forms
         private List<OptikUrun> _filtrelenmisUrunler = new();
         private string _aktifKategori = "Tumu";
         private readonly Dictionary<string, SimpleButton> _kategoriButonlari = new();
+
+        public UrunStokForm()
+        {
+            InitializeComponent();
+        }
 
         public UrunStokForm(OptikDbContext db, UrunYonetimServisi urunServis)
         {

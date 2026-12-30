@@ -19,7 +19,7 @@ namespace OptikOtomasyonu.Forms
     /// <summary>
     /// Müşteri kayıtlarını, optik geçmişini ve iletişim bilgilerini Google Stitch tasarımıyla yönetir.
     /// </summary>
-    public class MusteriForm : XtraForm
+    public partial class MusteriForm : XtraForm
     {
         private readonly OptikDbContext _db;
         private readonly GridControl _grid = new();
@@ -35,6 +35,11 @@ namespace OptikOtomasyonu.Forms
         private LabelControl _buAyDeger;
         private LabelControl _siparisDeger;
         private List<Musteri> _musteriler = new();
+
+        public MusteriForm()
+        {
+            InitializeComponent();
+        }
 
         public MusteriForm(OptikDbContext db)
         {

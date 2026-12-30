@@ -17,7 +17,7 @@ namespace OptikOtomasyonu.Forms
     /// <summary>
     /// Mağaza performans verilerini, Stitch renk paletli grafikleri ve zorunlu PDF rapor çıktısını sunar.
     /// </summary>
-    public class RaporGrafikForm : XtraForm
+    public partial class RaporGrafikForm : XtraForm
     {
         private readonly OptikDbContext _db;
         private readonly UrunYonetimServisi _urunServis;
@@ -29,6 +29,11 @@ namespace OptikOtomasyonu.Forms
         private GridView _viewKritikStok;
         private GridControl _gridSonSatislar;
         private GridView _viewSonSatislar;
+
+        public RaporGrafikForm()
+        {
+            InitializeComponent();
+        }
 
         public RaporGrafikForm(OptikDbContext db, UrunYonetimServisi urunServis, SatisServisi satisServis)
         {
