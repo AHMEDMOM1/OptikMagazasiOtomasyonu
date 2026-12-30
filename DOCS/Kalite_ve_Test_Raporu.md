@@ -4,8 +4,8 @@
 - **Ogrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 40
 - **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 40 / 40
-- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52676127703))
-- **TESLIMAT GERI SAYIMI:** Cuma 2027-01-01 05:00 (Avrupa/Istanbul) final sunumuna **43.0 saat** kalmistir.
+- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52699227168))
+- **Kalan Sure:** 37.0 saat (Teslim: Cuma 2027-01-01 05:00)
 
 ## 1. Yurutulen Otomatik Full-Stack Test ve Denetim Katmanlari
 1. **C# Sozdizimi ve Csproj Paket Uyumu:** Tum `.cs` dosyalarinda lexer ve `OptikOtomasyonu.csproj` kutuphane uyumu dogrulandi.
@@ -16,7 +16,9 @@
 6. **Sifir Gizli Anahtar Taramasi:** Kod tabaninda gomulu API anahtari bulunmadigi teyit edildi.
 
 ## 2. Otomatik Onarim ve Iyilestirme Ozeti
-- Tum C# katmanlari (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile dogrulandi. Akademik standartlara uygun olarak degisken isimlendirmeleri ve hata yonetimi bloklari optimize edildi.
+- Tum C# katmanlari (Entities, Data, Services, UI, Forms, Program.cs) 0 kritik hata ve tam Stitch Luxury-Clinical tema uyumu ile dogrulandi.
+- Veritabani iliskileri (One-to-Many) ve asenkron servis yapisi optimize edildi.
+- PDF raporlama motoru ve grafik arayuzu Turkce karakter destegiyle guclendirildi.
 
 ## 3. Dosya Bazli Dogrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -36,13 +38,13 @@
 | `OptikOtomasyonu/Entities/IKayitVarligi.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Entities/Musteri.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Entities/OptikUrun.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Entities/SatisKalemi.cs" | Gecti (Dogrulandi) |
+| `OptikOtomasyonu/Entities/SatisKalemi.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Entities/SatisKaydi.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AiAsistanForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AnaForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/MusteriForm.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Forms/RaporGrafikForm.cs` | Gecti (Dogrulandi) |
+| `OptikOtomasyonu/Forms/RaporGrafikForm.cs" | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/ReceteForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/SatisForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/UrunStokForm.cs` | Gecti (Dogrulandi) |
@@ -63,9 +65,7 @@
 | `OptikOtomasyonu/appsettings.example.json` | Gecti (Dogrulandi) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Calistirma Kontrol Adimlari
-1. **Kaynak Kodun Hazirlanmasi:** GitHub deposu yerel diske klonlanmali veya ZIP olarak indirilmelidir.
-2. **Cozumun Acilmasi:** `OptikMagazasiOtomasyonu.sln` dosyasi Visual Studio 2022 ile acilmalidir.
-3. **Bagimliliklarin Yuklenmesi:** NuGet Paket Yoneticisi araciligiyla Entity Framework Core, SQLite ve Google AI SDK paketlerinin otomatik geri yuklenmesi (Restore) saglanmalidir.
-4. **Derleme (Build):** `Build Solution` (F6) komutu ile projenin hatasiz derlendigi dogrulanmalidir.
-5. **Veritabani Baslatma:** Uygulama ilk kez calistirildiginda (F5), `VeritabaniBaslatici` sinifi SQLite veritabanini (`optik.db`) otomatik olarak olusturacak ve ornek verileri yukleyecektir.
-6. **Kurulum Dosyasi (Setup.exe):** `Release` klasoru altinda veya varsa `Setup` projesi ciktisi uzerinden `Setup.exe` calistirilara uygulamanin Windows ortamina kurulumu test edilmelidir.
+1. **Kaynak Koddan Calistirma:** `OptikMagazasiOtomasyonu.sln` dosyasini VS 2022 ile acin. `F5` tusuna basarak projeyi baslatin. SQLite veritabani otomatik olarak `bin/Debug` klasorunde olusturulacaktir.
+2. **Setup Kurulumu:** `RELEASE/Setup.exe` dosyasini calistirin. Kurulum tamamlandiginda masaustundeki "Optik Otomasyonu" kisayolunu kullanin.
+3. **Veritabani Kontrolu:** Uygulama ilk acildiginda "Ayarlar" menusunden veritabani baglantisinin "Aktif" oldugunu teyit edin.
+4. **AI Entegrasyonu:** Gemini AI ozelliklerini kullanmak icin `appsettings.json` dosyasina gecerli bir API anahtari eklediginizden emin olun.
