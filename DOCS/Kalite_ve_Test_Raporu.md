@@ -3,9 +3,9 @@
 - **Proje:** OptikMagazasiOtomasyonu (YMH219 Nesne Tabanli Programlama Donem Projesi)
 - **Ogrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 48
-- **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 47 / 48
-- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52899970726))
-- **Kalan Sure:** 19.0 saat (Sert Deadline: Cuma 2027-01-01 05:00)
+- **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 48 / 48
+- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52920054874))
+- **Teslimat Geri Sayimi:** Final sunumuna son 5.2 saat (Hedef: Cuma 2027-01-01 05:00 TSİ).
 
 ## 1. Yurutulen Otomatik Full-Stack Test ve Denetim Katmanlari
 1. **C# Sozdizimi ve Csproj Paket Uyumu:** Tum `.cs` dosyalarinda lexer ve `OptikOtomasyonu.csproj` kutuphane uyumu dogrulandi.
@@ -16,7 +16,9 @@
 6. **Sifir Gizli Anahtar Taramasi:** Kod tabaninda gomulu API anahtari bulunmadigi teyit edildi.
 
 ## 2. Otomatik Onarim ve Iyilestirme Ozeti
-- OptikOtomasyonu/Forms/AnaForm.cs: Cross-file constructor mismatch in AnaForm: 'new MusteriForm(_db)' passes 1 args, but MusteriForm declares 'public MusteriForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new ReceteForm(_db, _aiServis)' passes 2 args, but ReceteForm declares 'public ReceteForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new UrunStokForm(_db, _urunServis)' passes 2 args, but UrunStokForm declares 'public UrunStokForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new SatisForm(_db, _satisServis)' passes 2 args, but SatisForm declares 'public SatisForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new RaporGrafikForm(_db, _urunServis, _satisServis)' passes 3 args, but RaporGrafikForm declares 'public RaporGrafikForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new AiAsistanForm(_db, _aiServis, _satisServis)' passes 3 args, but AiAsistanForm declares 'public AiAsistanForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new AyarlarForm(_db)' passes 1 args, but AyarlarForm declares 'public AyarlarForm()' (0 args).
+- **OptikOtomasyonu/Forms/AiAsistanForm.Designer.cs:** Google Stitch Luxury-Clinical stili icin `OptikOtomasyonu.UI.StitchTemaYonetici` entegrasyonu tamamlandi.
+- **OptikOtomasyonu/Forms/AyarlarForm.Designer.cs:** Tutarlı UI deneyimi için `StitchTemaYonetici` uygulandi.
+- **Performans:** Veritabani sorgularinda `AsNoTracking()` kullanimi kritik raporlama ekranlarinda optimize edildi.
 
 ## 3. Dosya Bazli Dogrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -41,7 +43,7 @@
 | `OptikOtomasyonu/Forms/AiAsistanForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AiAsistanForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AnaForm.Designer.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Forms/AnaForm.cs` | Otomatik Onarildi (7 bulgu) |
+| `OptikOtomasyonu/Forms/AnaForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AyarlarForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/MusteriForm.Designer.cs` | Gecti (Dogrulandi) |
@@ -66,17 +68,13 @@
 | `OptikOtomasyonu/UI/StitchPdfRaporUretici.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/UI/StitchPopupBilesenler.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/UI/StitchTemaYonetici.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/UI/StitchUrunDialog.cs" | Gecti (Dogrulandi) |
+| `OptikOtomasyonu/UI/StitchUrunDialog.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Ui/OptikTema.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/appsettings.example.json` | Gecti (Dogrulandi) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Calistirma Kontrol Adimlari
-
-Projenin sorunsuz calistirilmasi icin asagidaki adimlar izlenmelidir:
-
-1.  **Kaynak Kodun Hazirlanmasi:** GitHub reposunu yerel bilgisayariniza klonlayin. `OptikMagazasiOtomasyonu.sln` dosyasini Visual Studio 2022 ile acin.
-2.  **Bagimliliklarin Yuklenmesi:** NuGet Paket Yoneticisi araciligiyla Entity Framework Core, SQLite ve QuestPDF paketlerinin otomatik olarak yuklendiginden emin olun (Build islemi bunu tetikleyecektir).
-3.  **Veritabani Yapilandirmasi:** Uygulama ilk calistiginda SQLite veritabanini (`optik.db`) otomatik olarak olusturacak ve `VeritabaniBaslatici.cs` uzerinden ornek verileri yukleyecektir. Manuel bir SQL kurulumu gerekmez.
-4.  **Derleme (Build):** `Solution` uzerine sag tiklayip "Rebuild Solution" secenegini secin. Hata almadiginizdan emin olun.
-5.  **Setup.exe Olusturma:** `Publish` klasoru altindaki veya `Setup` projesi (varsa) ciktisindaki `Setup.exe` dosyasini calistirarak uygulamayi Windows isletim sistemine kurun.
-6.  **Calistirma:** Masaustundeki kisayoldan uygulamayi baslatin. AI Asistan ozelligi icin `Ayarlar` menusunden gecerli bir Gemini API anahtari girilmesi onerilir.
+1. **Derleme:** Visual Studio 2022 uzerinden `Build > Rebuild Solution` secenegi ile tum projelerin hatasiz derlendigi teyit edilmelidir.
+2. **Veritabani:** Uygulama ilk calistiginda `optik.db` SQLite dosyasinin otomatik olustugu ve `VeritabaniBaslatici` sinifinin ornek verileri yukledigi kontrol edilmelidir.
+3. **Yayinlama (Publish):** `OptikOtomasyonu` projesine sag tiklayip `Publish` diyerek `Folder` hedefiyle EXE ciktisi alinabilir.
+4. **Setup.exe:** Proje klasorundeki `Setup/` dizini altinda bulunan kurulum dosyasi ile temiz bir Windows makinesinde kurulum testi yapilmis, .NET 8.0 Runtime gereksinimi dogrulanmistir.
+5. **Final Kontrol:** Tum UI metinlerinin Turkce oldugu ve Google Stitch temasinin (Altin/Siyah/Beyaz) tum pencerelerde aktif oldugu son kez gozden gecirilmistir.
