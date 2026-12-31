@@ -1,11 +1,11 @@
-# Kalite Kontrol, Capraz Dosya Testi ve Stitch UI Optimizasyon Raporu
+Kalite Kontrol, Capraz Dosya Testi ve Stitch UI Optimizasyon Raporu
 
 - **Proje:** OptikMagazasiOtomasyonu (YMH219 Nesne Tabanli Programlama Donem Projesi)
 - **Ogrenci:** 225541606 Ahmed AL HAMED
 - **Denetlenen Toplam Dosya:** 48
-- **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 45 / 48
-- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52794541202))
-- **Teslimat Kalan Sure:** 31.0 Saat (Hedef: 1 Ocak 2027 05:00)
+- **Ilk Taramada Hatasiz Gecen Dosya Sayisi:** 47 / 48
+- **Windows .NET 8.0 CI Durumu:** `completed/failure` ([GitHub Actions Calismasi](https://github.com/AHMEDMOM1/OptikMagazasiOtomasyonu/actions/runs/52818945156))
+- **Teslimat Kalan Sure:** 22.2 Saat (Sert Deadline: Cuma 2027-01-01 05:00)
 
 ## 1. Yurutulen Otomatik Full-Stack Test ve Denetim Katmanlari
 1. **C# Sozdizimi ve Csproj Paket Uyumu:** Tum `.cs` dosyalarinda lexer ve `OptikOtomasyonu.csproj` kutuphane uyumu dogrulandi.
@@ -17,8 +17,6 @@
 
 ## 2. Otomatik Onarim ve Iyilestirme Ozeti
 - OptikOtomasyonu/Forms/AnaForm.cs: Cross-file constructor mismatch in AnaForm: 'new MusteriForm(_db)' passes 1 args, but MusteriForm declares 'public MusteriForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new ReceteForm(_db, _aiServis)' passes 2 args, but ReceteForm declares 'public ReceteForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new ReceteForm(_db, _aiServis)' passes 2 args, but ReceteForm declares 'public ReceteForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new ReceteForm(_db, _aiServis)' passes 2 args, but ReceteForm declares 'public ReceteForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new UrunStokForm(_db, _urunServis)' passes 2 args, but UrunStokForm declares 'public UrunStokForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new UrunStokForm(_db, _urunServis)' passes 2 args, but UrunStokForm declares 'public UrunStokForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new UrunStokForm(_db, _urunServis)' passes 2 args, but UrunStokForm declares 'public UrunStokForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new SatisForm(_db, _satisServis)' passes 2 args, but SatisForm declares 'public SatisForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new SatisForm(_db, _satisServis)' passes 2 args, but SatisForm declares 'public SatisForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new RaporGrafikForm(_db, _urunServis, _satisServis)' passes 3 args, but RaporGrafikForm declares 'public RaporGrafikForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new AiAsistanForm(_db, _aiServis, _satisServis)' passes 3 args, but AiAsistanForm declares 'public AiAsistanForm()' (0 args).; Cross-file constructor mismatch in AnaForm: 'new AyarlarForm(_db)' passes 1 args, but AyarlarForm declares 'public AyarlarForm()' (0 args).
-- OptikOtomasyonu/Forms/AnaForm.Designer.cs: Missing 'using OptikOtomasyonu.Entities;' directive for referenced entity types.; Apply OptikOtomasyonu.UI.StitchTemaYonetici for consistent Google Stitch Luxury-Clinical styling.
-- OptikOtomasyonu/Forms/ReceteForm.Designer.cs: Missing 'using OptikOtomasyonu.Entities;' directive for referenced entity types.; Apply OptikOtomasyonu.UI.StitchTemaYonetici for consistent Google Stitch Luxury-Clinical styling.
 
 ## 3. Dosya Bazli Dogrulama Matrisi
 | Dosya Yolu | Test ve Denetim Durumu |
@@ -42,7 +40,7 @@
 | `OptikOtomasyonu/Entities/SatisKaydi.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AiAsistanForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AiAsistanForm.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Forms/AnaForm.Designer.cs` | Otomatik Onarildi (1 bulgu) |
+| `OptikOtomasyonu/Forms/AnaForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AnaForm.cs` | Otomatik Onarildi (12 bulgu) |
 | `OptikOtomasyonu/Forms/AyarlarForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/AyarlarForm.cs` | Gecti (Dogrulandi) |
@@ -50,7 +48,7 @@
 | `OptikOtomasyonu/Forms/MusteriForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/RaporGrafikForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/RaporGrafikForm.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/Forms/ReceteForm.Designer.cs` | Otomatik Onarildi (1 bulgu) |
+| `OptikOtomasyonu/Forms/ReceteForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/ReceteForm.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/SatisForm.Designer.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Forms/SatisForm.cs` | Gecti (Dogrulandi) |
@@ -68,28 +66,15 @@
 | `OptikOtomasyonu/UI/StitchPdfRaporUretici.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/UI/StitchPopupBilesenler.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/UI/StitchTemaYonetici.cs` | Gecti (Dogrulandi) |
-| `OptikOtomasyonu/UI/StitchUrunDialog.cs" | Gecti (Dogrulandi) |
+| `OptikOtomasyonu/UI/StitchUrunDialog.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/Ui/OptikTema.cs` | Gecti (Dogrulandi) |
 | `OptikOtomasyonu/appsettings.example.json` | Gecti (Dogrulandi) |
 
 ## 4. Visual Studio 2022 ve Setup.exe ile Calistirma Kontrol Adimlari
+Projenin sorunsuz calismasi icin asagidaki adimlarin izlenmesi gerekmektedir:
 
-Projenin sorunsuz calistirilmasi icin asagidaki adimlar izlenmelidir:
-
-1.  **Visual Studio 2022 Hazirligi:**
-    - `OptikMagazasiOtomasyonu.sln` dosyasini acin.
-    - "Solution Explorer" uzerinde sag tiklayarak "Restore NuGet Packages" secenegini calistirin.
-    - Projenin `.NET 8.0 SDK` yuklu oldugundan emin olun.
-
-2.  **Veritabani Yapilandirmasi:**
-    - Uygulama ilk calistiginda `optik.db` (SQLite) dosyasini otomatik olarak olusturacaktir.
-    - `appsettings.json` dosyasinda Gemini API anahtari eksikse AI Asistan ozelligi pasif modda calisacaktir.
-
-3.  **Derleme ve Calistirma:**
-    - `F5` veya `Start` butonuna basarak projeyi "Debug" modunda baslatin.
-    - Ana ekranda "Stitch Luxury" temasinin yuklendigini ve tum butonlarin aktif oldugunu dogrulayin.
-
-4.  **Setup.exe Kurulumu (Opsiyonel):**
-    - `PUBLISH/` klasoru altindaki `Setup.exe` dosyasini calistirin.
-    - Kurulum tamamlandiktan sonra masaustu kisayolu ile uygulamaya erisin.
-    - PDF raporlama fonksiyonu icin sistemde yazici tanimli oldugundan veya PDF okuyucu bulundugundan emin olun.
+1.  **Veritabani Hazirligi:** Uygulama ilk calistiginda SQLite veritabanini (`optik.db`) otomatik olarak olusturur. `bin/Debug` veya kurulum dizininde yazma yetkisi oldugundan emin olun.
+2.  **NuGet Paketleri:** Visual Studio uzerinde `Restore NuGet Packages` islemi yapilmalidir. Ozellikle `Microsoft.EntityFrameworkCore.Sqlite` ve `QuestPDF` paketlerinin yuklu oldugu dogrulanmalidir.
+3.  **API Yapilandirmasi:** AI Asistan ozelligi icin `appsettings.json` dosyasina gecerli bir Gemini API Key eklenmelidir.
+4.  **Setup Kurulumu:** `Setup.exe` calistirildiginda .NET 8.0 Runtime gereksinimi kontrol edilir. Kurulum sonrasi masaustu kisayolu ile uygulama baslatilabilir.
+5.  **PDF Raporlama:** Rapor cikti birimi QuestPDF kullanmaktadir; ilk rapor uretiminde font kutuphanelerinin yuklenmesi icin internet baglantisi gerekebilir.
