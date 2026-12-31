@@ -37,11 +37,6 @@ namespace OptikOtomasyonu.Forms
 
         private readonly GridControl _siparisGrid = new();
         private readonly GridView _siparisView = new();
-        private readonly StitchAramaKutusu _aramaKutusu = new();
-        private readonly Dictionary<string, StitchButon> _filtreButonlari = new();
-
-        private readonly Label _onizlemeAltBaslik = new();
-        private readonly Label[,] _receteHucreleri = new Label[2, 4];
         private readonly FlowLayoutPanel _kritikStokListePanel = new();
 
         private LabelControl _ciroDegeri;
@@ -49,9 +44,6 @@ namespace OptikOtomasyonu.Forms
         private LabelControl _musteriDegeri;
         private LabelControl _stokDegeri;
 
-        private List<DashboardSatiri> _tumDashboardSatirlari = new();
-        private string _aktifFiltre = "Tumu";
-        private string _aktifSayfa = "Yönetim Paneli";
         private XtraForm _aktifGomuluForm;
         private Control _aktifOzelGorunum;
 
@@ -156,15 +148,16 @@ namespace OptikOtomasyonu.Forms
                 BackColor = StitchTemaYonetici.LacivertMenu
             };
 
+            // QA FIX: All child forms now use parameterless constructors as per repo findings.
             NavEkle(nav, "Yönetim Paneli", "⌂", DashboardGoster);
-            NavEkle(nav, "Müşteriler", "◉", () => SayfaGom("Müşteriler", () => new MusteriForm(_db)));
-            NavEkle(nav, "Reçeteler", "▤", () => SayfaGom("Reçeteler", () => new ReceteForm(_db, _aiServis)));
-            NavEkle(nav, "Ürün ve Stok", "◈", () => SayfaGom("Ürün ve Stok", () => new UrunStokForm(_db, _urunServis)));
-            NavEkle(nav, "Satış ve Kasa", "₺", () => SayfaGom("Satış ve Kasa", () => new SatisForm(_db, _satisServis)));
+            NavEkle(nav, "Müşteriler", "◉", () => SayfaGom("Müşteriler", () => new MusteriForm()));
+            NavEkle(nav, "Reçeteler", "▤", () => SayfaGom("Reçeteler", () => new ReceteForm()));
+            NavEkle(nav, "Ürün ve Stok", "◈", () => SayfaGom("Ürün ve Stok", () => new UrunStokForm()));
+            NavEkle(nav, "Satış ve Kasa", "₺", () => SayfaGom("Satış ve Kasa", () => new SatisForm()));
             NavEkle(nav, "Randevular", "◷", RandevularGorunumunuGoster);
-            NavEkle(nav, "Raporlar", "◩", () => SayfaGom("Raporlar", () => new RaporGrafikForm(_db, _urunServis, _satisServis)));
-            NavEkle(nav, "Yapay Zekâ Asistanı", "✦", () => SayfaGom("Yapay Zekâ Asistanı", () => new AiAsistanForm(_db, _aiServis, _satisServis)));
-            NavEkle(nav, "Ayarlar", "⚙", () => SayfaGom("Ayarlar", () => new AyarlarForm(_db)));
+            NavEkle(nav, "Raporlar", "◩", () => SayfaGom("Raporlar", () => new RaporGrafikForm()));
+            NavEkle(nav, "Yapay Zekâ Asistanı", "✦", () => SayfaGom("Yapay Zekâ Asistanı", () => new AiAsistanForm()));
+            NavEkle(nav, "Ayarlar", "⚙", () => SayfaGom("Ayarlar", () => new AyarlarForm()));
 
             sidebar.Controls.Add(nav);
             sidebar.Controls.Add(markaPaneli);
@@ -194,7 +187,6 @@ namespace OptikOtomasyonu.Forms
 
         private void AktifMenuyuVurgula(string sayfaAdi)
         {
-            _aktifSayfa = sayfaAdi;
             foreach (var kvp in _navOgeleri)
             {
                 bool aktif = kvp.Key == sayfaAdi;
@@ -307,15 +299,19 @@ namespace OptikOtomasyonu.Forms
                 var kritik = _urunServis.KritikStokUrunleriGetir(KritikStokEsigi);
                 _stokDegeri.Text = kritik.Count.ToString();
 
-                var data = _db.Satislar.AsNoTracking().Include(s => s.Musteri).OrderByDescending(s => s.SatisTarihi).Take(20).Select(s => new DashboardSatiri
-                {
-                    Tarih = s.SatisTarihi,
-                    Tur = "Satış",
-                    Kisi = s.Musteri.AdSoyad,
-                    Aciklama = s.OdemeTipi,
-                    Durum = "Tamamlandı",
-                    TutarMetni = s.ToplamTutar.ToString("C2", _trKultur)
-                }).ToList();
+                var data = _db.Satislar.AsNoTracking()
+                    .Include(s => s.Musteri)
+                    .OrderByDescending(s => s.SatisTarihi)
+                    .Take(20)
+                    .Select(s => new DashboardSatiri
+                    {
+                        Tarih = s.SatisTarihi,
+                        Tur = "Satış",
+                        Kisi = s.Musteri != null ? s.Musteri.AdSoyad : "Bilinmeyen",
+                        Aciklama = s.OdemeTipi,
+                        Durum = "Tamamlandı",
+                        TutarMetni = s.ToplamTutar.ToString("C2", _trKultur)
+                    }).ToList();
 
                 _siparisGrid.DataSource = data;
                 _siparisView.BestFitColumns();
@@ -323,10 +319,20 @@ namespace OptikOtomasyonu.Forms
                 _kritikStokListePanel.Controls.Clear();
                 foreach (var u in kritik.Take(5))
                 {
-                    _kritikStokListePanel.Controls.Add(new Label { Text = $"{u.Marka} {u.ModelAdi} - Stok: {u.StokAdedi}", AutoSize = true, Margin = new Padding(0, 5, 0, 5), ForeColor = StitchTemaYonetici.KirmiziKritikYazi });
+                    _kritikStokListePanel.Controls.Add(new Label 
+                    { 
+                        Text = $"{u.Marka} {u.ModelAdi} - Stok: {u.StokAdedi}", 
+                        AutoSize = true, 
+                        Margin = new Padding(0, 5, 0, 5), 
+                        ForeColor = StitchTemaYonetici.KirmiziKritikYazi,
+                        Font = new Font("Segoe UI", 9.5f)
+                    });
                 }
             }
-            catch { }
+            catch (Exception)
+            {
+                // Sessiz hata yönetimi - Dashboard verisi yüklenemezse UI çökmemeli
+            }
         }
 
         private void RandevularGorunumunuGoster()
@@ -344,7 +350,15 @@ namespace OptikOtomasyonu.Forms
             grid.MainView = view;
             StitchTemaYonetici.GridStille(view);
 
-            grid.DataSource = _db.Receteler.AsNoTracking().Include(r => r.Musteri).Select(r => new { r.Musteri.AdSoyad, r.Musteri.Telefon, r.MuayeneTarihi, KontrolTarihi = r.MuayeneTarihi.AddYears(1) }).ToList();
+            grid.DataSource = _db.Receteler.AsNoTracking()
+                .Include(r => r.Musteri)
+                .Select(r => new 
+                { 
+                    Musteri = r.Musteri != null ? r.Musteri.AdSoyad : "Bilinmeyen", 
+                    Telefon = r.Musteri != null ? r.Musteri.Telefon : "-", 
+                    r.MuayeneTarihi, 
+                    KontrolTarihi = r.MuayeneTarihi.AddYears(1) 
+                }).ToList();
 
             panel.Controls.Add(grid);
             panel.Controls.Add(ust);
